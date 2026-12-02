@@ -135,6 +135,10 @@
   .dn-side { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ---------- Chân trang: một dòng, căn giữa, chữ đậm ---------- */
+.app-foot { justify-content: center; text-align: center; }
+.app-foot p { font-size: 13px; font-weight: 700; color: var(--color-fg); }
+
 @media print {
   .dn-noi { position: static !important; }
   .dn-goi-y-bd { display: none; }
