@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="assets/css/mau-sac.css">
   <link rel="stylesheet" href="assets/css/nhip.css">
   <link rel="stylesheet" href="assets/css/ho-so.css">
+  <link rel="stylesheet" href="assets/css/bo-cuc.css">
   <script src="assets/js/config.js"></script>
   <script src="assets/js/vendor/d3.v7.min.js"></script>
   <script src="assets/js/dn-runtime.js"></script>
@@ -43,7 +44,7 @@
       <div class="app-brand">
         <span class="app-co"><svg class="co-bay" viewBox="1 -6 284 164" role="img" aria-label="Cờ Đảng Cộng sản Việt Nam và cờ Tổ quốc Việt Nam"><g class="co-bay-vien"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></g><g class="co-bay-do"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></g><g class="co-bay-vang"><use href="#co-bay-bl"/><use href="#co-bay-sao"/></g></svg></span>
         <div>
-          <p class="app-name">Theo dõi thực hiện Bộ tiêu chí 847</p>
+          <p class="app-name"><span class="app-name-dai">Theo dõi thực hiện </span>Bộ tiêu chí 847</p>
           <p class="app-org">Ban Tổ chức Thành ủy Đồng Nai</p>
         </div>
       </div>
@@ -116,7 +117,9 @@
       <section class="dn-sec" id="ban-do" role="tabpanel" aria-labelledby="tab-ban-do">
         <div class="dn-mapgrid">
           <div class="dn-mapcard" id="the-ban-do">
-            <div class="dn-ctrls">
+            <div class="dn-mapkhung">
+            <div class="dn-mapfig" id="ban-do-hinh" data-draw="ban_do" data-source="ban_do don_vi dg tiep_nhan" data-fetchpriority="high"></div>
+            <div class="dn-ctrls dn-ctrls-bd dn-noi">
               <label class="dn-ctl">Tô màu theo
                 <select class="dash-select" id="chon-chi-so">
                   <option value="xu_huong">Xu hướng xếp loại (tạm tính)</option>
@@ -140,15 +143,17 @@
                 </select>
               </label>
             </div>
-            <div class="dn-mapfig" id="ban-do-hinh" data-draw="ban_do" data-source="ban_do don_vi dg tiep_nhan" data-fetchpriority="high"></div>
-            <div class="dn-zoom">
-              <button type="button" class="dn-btn dn-btn-2" data-zoom="all">Toàn thành phố</button>
-              <button type="button" class="dn-btn dn-btn-2" data-zoom="bh">Khu vực Biên Hòa – Long Thành</button>
+            <div class="dn-zoom dn-zoom-pm dn-noi" role="group" aria-label="Phóng to, thu nhỏ bản đồ">
               <button type="button" class="dn-btn dn-btn-2 dn-btn-vuong" data-zoom="in" aria-label="Phóng to">+</button>
               <button type="button" class="dn-btn dn-btn-2 dn-btn-vuong" data-zoom="out" aria-label="Thu nhỏ">−</button>
-              <span class="dn-mo">Giữ Ctrl và cuộn chuột hoặc dùng hai ngón tay để phóng to; bấm vào xã, phường để xem chi tiết.</span>
             </div>
-            <div class="dn-legend" id="chu-giai" data-draw="chu_giai" data-source="don_vi dg tiep_nhan tieu_chi"></div>
+            <div class="dn-zoom dn-zoom-vung dn-noi" role="group" aria-label="Khung nhìn bản đồ">
+              <button type="button" class="dn-btn dn-btn-2" data-zoom="all">Toàn thành phố</button>
+              <button type="button" class="dn-btn dn-btn-2" data-zoom="bh">Biên Hòa – Long Thành</button>
+            </div>
+            <div class="dn-legend dn-noi" id="chu-giai" data-draw="chu_giai" data-source="don_vi dg tiep_nhan tieu_chi"></div>
+            </div>
+            <p class="dn-mo dn-goi-y-bd"><span class="dn-goi-y-chuot">Giữ Ctrl và cuộn chuột để phóng to; kéo để di chuyển.</span><span class="dn-goi-y-cham">Dùng hai ngón tay để phóng to.</span> Bấm vào xã, phường để mở hồ sơ đơn vị.</p>
           </div>
           <aside class="dn-side">
             <div class="dn-card">
