@@ -1,0 +1,182 @@
+/* Chuyển động và điều hướng: thẻ trượt, thanh chọn phần, hiệu ứng vào trang, khung chờ tải.
+   Mọi chuyển động tắt khi thiết bị đặt "giảm chuyển động". */
+:root {
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --nay: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- Thanh chọn phần kiểu iOS ---------- */
+.dn-tabs { position: sticky; isolation: isolate; }
+.dn-tabs button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; background: transparent !important; box-shadow: none !important; }
+.dn-tabs button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.dn-tabs .tab-ngan { display: none; }
+.app-tab-chi {
+  position: absolute; z-index: 0; top: 4px; left: 0; height: calc(100% - 8px); width: 0;
+  border-radius: 9px; background: var(--color-panel);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--color-fg) 14%, transparent), 0 3px 10px color-mix(in oklab, var(--color-fg) 8%, transparent), inset 0 -2px 0 var(--dn-accent);
+  transition: transform 0.42s var(--ios), width 0.42s var(--ios);
+}
+.app-tab-chi.khong-truot { transition: none; }
+
+@media (max-width: 720px) {
+  /* Thanh dưới cùng như ứng dụng điện thoại */
+  .dn-tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto !important; z-index: 35;
+    width: 100%; max-width: none; margin: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    border-radius: 0; gap: 0; justify-content: space-around; overflow: visible;
+    background: color-mix(in oklab, var(--color-panel) 86%, transparent);
+    -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
+    border-top: 1px solid var(--color-border-line);
+    box-shadow: 0 -4px 20px color-mix(in oklab, var(--color-fg) 6%, transparent);
+  }
+  .dn-tabs button { flex: 1 1 0; flex-direction: column; gap: 3px; min-height: 52px; padding: 6px 2px; font-size: 11px; font-weight: 600; border-radius: 10px; }
+  .dn-tabs button svg { width: 23px; height: 23px; transition: transform 0.3s var(--nay); }
+  .dn-tabs button[aria-selected="true"] { color: var(--dn-accent); }
+  .dn-tabs button[aria-selected="true"] svg { transform: translateY(-1px) scale(1.08); }
+  .dn-tabs .tab-dai { display: none; }
+  .dn-tabs .tab-ngan { display: block; }
+  .app-tab-chi { display: none; }
+  .app-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .app-foot { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Thẻ trượt (hồ sơ đơn vị, chi tiết nội dung) ---------- */
+.app-sheet { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
+.app-sheet[hidden] { display: none; }
+.app-sheet-nen { position: absolute; inset: 0; background: rgba(10, 12, 16, 0.38); opacity: 0; transition: opacity 0.34s var(--ios); pointer-events: auto; }
+.app-sheet.mo .app-sheet-nen { opacity: 1; }
+.app-sheet-khung {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(620px, 94vw);
+  display: flex; flex-direction: column; pointer-events: auto;
+  background: var(--color-bg); border-left: 1px solid var(--color-border-line);
+  box-shadow: -20px 0 60px rgba(10, 12, 16, 0.18);
+  transform: translateX(104%); transition: transform 0.42s var(--ios);
+}
+.app-sheet.mo .app-sheet-khung { transform: none; }
+.app-sheet-khung.dang-keo { transition: none; }
+.app-sheet-dau {
+  position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 16px 12px 22px;
+  border-bottom: 1px solid var(--color-border-line); background: color-mix(in oklab, var(--color-panel) 90%, transparent);
+}
+.app-sheet-tay { display: none; }
+.app-sheet-nhan { margin: 0; flex: 1; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-fg-muted); }
+.app-sheet-x {
+  appearance: none; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  border: 0; cursor: pointer; color: var(--color-fg); background: color-mix(in oklab, var(--color-fg) 8%, var(--color-panel));
+  transition: background-color 0.15s, transform 0.15s;
+}
+.app-sheet-x:hover { background: color-mix(in oklab, var(--color-fg) 14%, var(--color-panel)); }
+.app-sheet-x:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.app-sheet-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.app-sheet-than { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 22px 40px; display: grid; align-content: start; gap: 16px; }
+.app-sheet-than > * { min-width: 0; }
+.app-sheet-than > #the-don-vi, .app-khoi { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--dn-r); padding: 16px; box-shadow: var(--app-shadow); }
+.app-khoi[hidden] { display: none; }
+.app-khoi:empty { display: none; }
+@media (min-width: 901px) {
+  /* Màn hình rộng: thẻ trượt bên phải, bản đồ vẫn bấm được */
+  .app-sheet-nen { display: none; }
+  .app-sheet:not(#sheet-nd) .app-sheet-khung { width: min(560px, 44vw); }
+}
+@media (max-width: 900px) {
+  .app-sheet-khung {
+    top: auto; left: 0; right: 0; width: 100%; height: min(92vh, 100% - 28px);
+    border-left: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -16px 50px rgba(10, 12, 16, 0.22);
+    transform: translateY(104%);
+  }
+  .app-sheet-dau { justify-content: space-between; padding: 18px 14px 10px 18px; border-radius: 18px 18px 0 0; touch-action: none; cursor: grab; }
+  .app-sheet-tay { display: block; position: absolute; top: 7px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: color-mix(in oklab, var(--color-fg) 22%, transparent); }
+  .app-sheet-than { padding: 14px 14px calc(40px + env(safe-area-inset-bottom)); }
+  html.co-sheet, html.co-sheet body { overflow: hidden; }
+}
+
+/* ---------- Danh sách cần quan tâm ở cột bên ---------- */
+.app-goi-y { margin: 2px 0 4px; font-size: 13px; color: var(--color-fg-muted); }
+.app-ds { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.app-ds-b {
+  appearance: none; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border-radius: 12px; border: 1px solid var(--color-border-line); background: var(--color-panel);
+  color: var(--color-fg); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.15s var(--nay);
+}
+.app-ds-b:hover { border-color: color-mix(in oklab, var(--color-fg) 26%, var(--color-border-line)); background: color-mix(in oklab, var(--color-fg) 3%, var(--color-panel)); }
+.app-ds-b:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.app-ds-t { display: grid; min-width: 0; }
+.app-ds-t b { font-size: 14px; font-weight: 600; }
+.app-ds-t small { font-size: 12px; color: var(--color-fg-muted); }
+.app-ds-so { flex: none; min-width: 28px; height: 28px; padding: 0 8px; display: grid; place-items: center; border-radius: 14px; font-size: 13px; font-weight: 700; color: var(--color-fg); background: color-mix(in oklab, var(--color-bad) 16%, var(--color-panel)); }
+
+/* ---------- Khung chờ tải ---------- */
+.dash-skeleton { position: relative; min-height: 1.3em; }
+.dash-skeleton::after {
+  content: ""; position: absolute; inset: 2px 0; border-radius: 8px;
+  background: linear-gradient(90deg, var(--dn-track) 0%, color-mix(in oklab, var(--color-fg) 3%, var(--color-panel)) 50%, var(--dn-track) 100%);
+  background-size: 200% 100%;
+}
+tbody.dash-skeleton::after { inset: 4px 0; min-height: 120px; }
+
+/* ---------- Phản hồi khi bấm ---------- */
+.app-btn, .dn-btn, .dn-khoi-o, .dn-ndc-r, .dn-tabs button, .app-ds-b, .dn-r-bam { transition: transform 0.15s var(--nay), background-color 0.15s, border-color 0.15s, color 0.2s; }
+.dn-p { transition: fill 0.55s var(--nay), stroke 0.2s; }
+body, .dn-tile, .dn-card, .dn-mapcard, .app-bar, .app-sheet-khung { transition-property: background-color, border-color, box-shadow, transform; transition-duration: 0.3s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-btn:active, .dn-btn:active, .dn-khoi-o:active, .dn-ndc-r:active, .dn-tabs button:active, .app-ds-b:active, .app-sheet-x:active { transform: scale(0.965); }
+  .dash-skeleton::after { animation: dn-anh 1.3s ease-in-out infinite; }
+
+  /* Đổi phần */
+  .dn-sec.vao { animation: dn-vao 0.38s var(--nay) both; }
+
+  /* Lần đầu hiện số liệu: các khối nối nhau trồi lên */
+  .dn-head.lan-dau .dn-tile { animation: dn-troi 0.62s var(--nay) both; }
+  .dn-head.lan-dau .dn-tile:nth-child(2) { animation-delay: 0.06s; }
+  .dn-head.lan-dau .dn-tile:nth-child(3) { animation-delay: 0.12s; }
+  .dn-head.lan-dau .dn-tile:nth-child(4) { animation-delay: 0.18s; }
+  .lan-dau .dn-ring svg path:last-child { transform-box: view-box; transform-origin: 50% 50%; animation: dn-vong 1s var(--nay) both 0.15s; }
+  .lan-dau .dn-seg { animation: dn-keo 0.9s var(--nay) both 0.2s; }
+  .lan-dau .dn-ndc-r:nth-child(n) .dn-seg { animation-duration: 0.8s; }
+  .lan-dau .dn-cot path, .lan-dau .dn-cot .dn-val { transform-box: fill-box; transform-origin: 50% 100%; animation: dn-moc 0.75s var(--nay) both; }
+  .lan-dau .dn-cot:nth-of-type(2) path { animation-delay: 0.03s; }
+  .lan-dau .dn-cot:nth-of-type(3) path { animation-delay: 0.06s; }
+  .lan-dau .dn-cot:nth-of-type(4) path { animation-delay: 0.09s; }
+  .lan-dau .dn-cot:nth-of-type(5) path { animation-delay: 0.12s; }
+  .lan-dau .dn-cot:nth-of-type(6) path { animation-delay: 0.15s; }
+  .lan-dau .dn-cot:nth-of-type(7) path { animation-delay: 0.18s; }
+  .lan-dau .dn-cot:nth-of-type(8) path { animation-delay: 0.21s; }
+  .lan-dau .dn-cot:nth-of-type(9) path { animation-delay: 0.24s; }
+  .lan-dau .dn-cot:nth-of-type(10) path { animation-delay: 0.27s; }
+  .lan-dau .dn-cot:nth-of-type(11) path { animation-delay: 0.3s; }
+  .lan-dau .dn-cot:nth-of-type(12) path { animation-delay: 0.33s; }
+  .lan-dau .dn-cham { transform-box: fill-box; transform-origin: 50% 50%; animation: dn-no 0.55s var(--nay) both 0.15s; }
+  .lan-dau .dn-svg { animation: dn-ban-do 0.8s var(--nay) both; }
+  .lan-dau .dn-ndc-r, .lan-dau .app-ds li, .lan-dau .dn-lv-r, .lan-dau .dn-lgi li { animation: dn-troi-nhe 0.5s var(--nay) both; }
+  .lan-dau .dn-ndc-r:nth-child(-n+8) { animation-delay: 0.04s; }
+  .lan-dau .dn-lv-r:nth-child(2), .lan-dau .dn-lgi li:nth-child(2), .lan-dau .app-ds li:nth-child(2) { animation-delay: 0.05s; }
+  .lan-dau .dn-lv-r:nth-child(3), .lan-dau .dn-lgi li:nth-child(3), .lan-dau .app-ds li:nth-child(3) { animation-delay: 0.1s; }
+  .lan-dau .dn-lv-r:nth-child(4), .lan-dau .dn-lgi li:nth-child(4), .lan-dau .app-ds li:nth-child(4) { animation-delay: 0.15s; }
+  .lan-dau .dn-lv-r:nth-child(5), .lan-dau .dn-lgi li:nth-child(5), .lan-dau .app-ds li:nth-child(5) { animation-delay: 0.2s; }
+  .lan-dau .dn-lv-r:nth-child(n+6), .lan-dau .app-ds li:nth-child(n+6) { animation-delay: 0.25s; }
+  .app-sheet-than.lan-dau > * { animation: dn-troi-nhe 0.5s var(--nay) both; }
+  .app-sheet-than.lan-dau > *:nth-child(2) { animation-delay: 0.06s; }
+  .app-sheet-than.lan-dau > *:nth-child(3) { animation-delay: 0.12s; }
+  .app-sheet-than.lan-dau > *:nth-child(n+4) { animation-delay: 0.18s; }
+  .app-cua:not([hidden]) .app-cua-the { animation: dn-hop 0.5s var(--nay) both; }
+  .dn-tip:not([hidden]) { animation: dn-hien 0.14s ease-out both; }
+}
+
+@keyframes dn-anh { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes dn-vao { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes dn-troi { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes dn-troi-nhe { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes dn-vong { from { opacity: 0; transform: rotate(-120deg) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes dn-keo { from { clip-path: inset(0 100% 0 0 round 7px); } to { clip-path: inset(0 0 0 0 round 7px); } }
+@keyframes dn-moc { from { transform: scaleY(0); opacity: 0.3; } to { transform: none; opacity: 1; } }
+@keyframes dn-no { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: none; } }
+@keyframes dn-ban-do { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes dn-hop { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes dn-hien { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+@media print {
+  .app-sheet { display: none !important; }
+  .dn-tabs { position: static !important; }
+}

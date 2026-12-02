@@ -1,0 +1,124 @@
+# Bản đồ thực hiện nhiệm vụ – Đảng bộ thành phố Đồng Nai
+
+Trang tĩnh theo dõi thực hiện Bộ tiêu chí ban hành kèm Quy định số 847-QĐ/TU của 101 đảng bộ trực thuộc Thành ủy. Trang đọc trực tiếp CSDL đánh giá trên Google Sheets và thư mục "Báo cáo đơn vị" trên Google Drive **bằng quyền của chính tài khoản Google đăng nhập**. Không có máy chủ, không cơ sở dữ liệu riêng, không lưu bản sao số liệu.
+
+Đưa lên Netlify hoặc GitHub Pages như một thư mục tĩnh: không cần cài đặt, không cần lệnh build.
+
+## Cấu trúc thư mục
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `index.html` | Trang chính |
+| `assets/js/config.js` | **Tệp cấu hình duy nhất cần sửa**: Client ID, mã bảng tính, mã thư mục, mốc năm, vùng đọc |
+| `assets/js/dn-runtime.js` | Đọc Google Sheets, Google Drive; chạy các phép tính và biểu đồ |
+| `assets/js/dn-khoi-dong.js` | Đăng nhập Google, làm mới; giao diện màu mặc định cho mọi người (không theo cài đặt sáng/tối của trình duyệt), người xem bấm nút **Đảo màu** để chuyển sang giao diện tối |
+| `assets/js/dn-dau.js` | Chạy sớm trong `<head>`: đặt giao diện người xem đã chọn, quyết định có chạy màn mở đầu hay không (tránh nháy màu) |
+| `assets/js/dn-nhip.js`, `assets/css/nhip.css` | Nhịp chuyển động: màn mở đầu kéo rèm, chữ trồi lên theo từng từ, chữ cuộn khi rê chuột, ô lớn dần từ góc, số cuộn kiểu đồng hồ cơ, đồng hồ giờ Việt Nam, chuyển phần và đổi màu hòa sắc; cờ tung bay |
+| `assets/js/dn-giao-dien.js`, `assets/css/chuyen-dong.css` | Thẻ trượt hồ sơ đơn vị, chi tiết nội dung; thanh chọn phần; hiệu ứng chuyển động (tự tắt khi thiết bị đặt giảm chuyển động) |
+| `assets/js/dn-*.js` | Bản đồ, biểu đồ, bảng, cách tính xu hướng xếp loại, điểm |
+| `assets/js/dn-hieu-ung.js`, `assets/css/hieu-ung.css` | Bấm vào ô tổng quan thì phóng to thành khung chi tiết; bề mặt kính mờ |
+| `assets/css/mau-sac.css` | Bảng màu: thanh trên đỏ cờ viền vàng, cờ Đảng và cờ Tổ quốc, điểm nhấn đỏ – vàng |
+| `assets/css/` | Giao diện; `fonts.css` khai báo phông Be Vietnam Pro, JetBrains Mono tự lưu trữ |
+| `assets/fonts/` | Phông Be Vietnam Pro, JetBrains Mono (giấy phép SIL Open Font License, tệp `OFL.txt`, `OFL-JetBrainsMono.txt`) |
+| `assets/js/dn-ho-so.js`, `assets/css/ho-so.css` | Hồ sơ đơn vị dạng khung nổi: tổng quan (số liệu chính, toàn cảnh các nội dung theo màu mức, danh sách cần đôn đốc), chi tiết từng nội dung |
+| `assets/js/dn-bao-cao.js` | Xuất báo cáo Word (.docx) của từng đảng bộ và toàn thành phố, tạo ngay trên trình duyệt |
+| `assets/co-bay.svg` | Biểu tượng hai lá cờ tung bay dạng tệp riêng, dùng khi cần in ấn, tài liệu |
+| `data/dong_nai_ban_do.json` | Ranh giới 95 xã, phường (dữ liệu địa giới công khai, đã giản lược) |
+| `netlify.toml` | Tiêu đề bảo mật khi đưa lên Netlify |
+
+## Bước 1. Tạo Client ID đăng nhập Google (làm một lần)
+
+1. Vào https://console.cloud.google.com bằng tài khoản quản trị CSDL, tạo một dự án mới (ví dụ `btc-tu-dong-nai-ban-do`).
+2. Mục **APIs & Services → Library**: bật **Google Sheets API** và **Google Drive API**.
+3. Mục **Google Auth Platform** (hoặc **OAuth consent screen**):
+   - Đối tượng sử dụng: chọn **Internal** nếu tài khoản thuộc Google Workspace của cơ quan; chọn **External** nếu dùng Gmail cá nhân, giữ trạng thái **Testing** và thêm email từng người được xem vào **Test users**.
+   - Phạm vi truy cập (Data access): `.../auth/spreadsheets.readonly`, `.../auth/drive.metadata.readonly`, `.../auth/userinfo.email`. Đều là quyền **chỉ đọc**; trang không đọc nội dung tệp trên Drive, chỉ đọc tên tệp và ngày tạo.
+4. Mục **Clients → Create client**: loại **Web application**. Ở **Authorized JavaScript origins** thêm đúng địa chỉ trang (không có dấu `/` cuối), ví dụ:
+   - `https://ten-trang.netlify.app` (Netlify) hoặc `https://ten-tai-khoan.github.io` (GitHub Pages);
+   - `http://localhost:8000` nếu muốn thử trên máy.
+   Không cần Authorized redirect URIs.
+5. Sao chép **Client ID** (dạng `....apps.googleusercontent.com`) dán vào `clientId` trong `assets/js/config.js`.
+
+Với ứng dụng External ở trạng thái Testing, lần đầu đăng nhập Google hiện thông báo ứng dụng chưa được xác minh; người xem bấm **Tiếp tục**. Chỉ những email có trong Test users mới đăng nhập được.
+
+### Chỉ xin quyền đọc Google Sheets (tùy chọn)
+
+Đặt `dungDrive: false` trong `config.js` thì trang chỉ xin một quyền đọc Google Sheets, không xin quyền xem tên tệp trên Drive; khi đó bỏ phạm vi `drive.metadata.readonly` ở Bước 1. Phần Tiếp nhận báo cáo chỉ dựa vào sổ BAO_CAO của CSDL, không còn trạng thái "đã nộp lên Drive nhưng chưa xử lý".
+
+## Bước 2. Đưa trang lên mạng
+
+### Cách A – Netlify (khuyến nghị)
+
+- Nhanh nhất: vào https://app.netlify.com/drop, kéo thả cả thư mục này.
+- Hoặc đẩy thư mục lên một kho GitHub **riêng tư** (private), rồi trên Netlify chọn **Add new site → Import an existing project**, chọn kho; mục *Build command* để trống, *Publish directory* là `.`. Mỗi lần sửa `config.js` và đẩy lên GitHub, Netlify tự cập nhật.
+- Đổi tên trang trong **Site configuration → Change site name**, rồi thêm địa chỉ `https://<tên>.netlify.app` vào Authorized JavaScript origins (Bước 1, mục 4).
+
+### Cách B – GitHub Pages
+
+1. Tạo kho trên GitHub, tải toàn bộ thư mục này lên nhánh `main` (giữ tệp `.nojekyll`).
+2. **Settings → Pages → Build and deployment**: Source *Deploy from a branch*, Branch `main`, thư mục `/ (root)`.
+3. Địa chỉ trang có dạng `https://<tài-khoản>.github.io/<tên-kho>/`; thêm `https://<tài-khoản>.github.io` vào Authorized JavaScript origins.
+
+Lưu ý: với gói GitHub miễn phí, kho dùng cho GitHub Pages phải để công khai, tức mã nguồn (kể cả mã bảng tính, mã thư mục trong `config.js`) ai cũng xem được. Mã này không cấp quyền đọc số liệu, nhưng nếu muốn kín hơn thì dùng Cách A với kho riêng tư.
+
+## Bước 3. Cấp quyền xem cho từng người
+
+- Chia sẻ **đích danh** bảng tính CSDL (quyền Người xem) và thư mục "Báo cáo đơn vị" (quyền Người xem) cho email từng thành viên Tổ thẩm định, lãnh đạo cần theo dõi.
+- Không bật "Bất kỳ ai có đường liên kết".
+- Nếu ứng dụng là External: thêm các email này vào Test users (tối đa 100 người).
+- Người chưa được chia sẻ vẫn mở được trang nhưng chỉ thấy khung trang và thông báo chưa có quyền.
+
+## Thử trên máy trước khi đưa lên
+
+```
+cd thu-muc-trang
+python -m http.server 8000
+```
+
+Mở http://localhost:8000 (đã thêm vào Authorized JavaScript origins ở Bước 1). Mở trực tiếp tệp `index.html` bằng đường dẫn `file://` sẽ không chạy được.
+
+## Việc đầu mỗi năm
+
+- Sửa `tuNgay` trong `config.js` thành ngày 01/01 của năm mới (ví dụ `'2027-01-01T00:00:00Z'`).
+- Cập nhật Năm đánh giá tại bảng THAM_SO; nhập chỉ tiêu giao vào CHI_TIEU.
+- Bộ tiêu chí hoặc số đơn vị thay đổi số dòng thì nới các vùng trong `vung` của `config.js` (ví dụ `BAO_CAO!A1:N3000` khi sổ báo cáo vượt 3.000 dòng).
+- Trang đọc cột theo tên tiêu đề ở dòng 1 của từng bảng: đổi tên, chèn hoặc xóa cột trong CSDL thì phải sửa bộ đọc tương ứng trong `assets/js/dn-du-lieu.js`.
+
+## Cờ Đảng, cờ Tổ quốc trên thanh trên
+
+- Biểu tượng hai lá cờ tung bay (cờ Đảng bên trái, cờ Tổ quốc bên phải theo hướng người xem, lá cờ Tổ quốc phủ một phần lá cờ Đảng) dựng lại bằng nét vẽ SVG từ hình mẫu do Ban cung cấp: cạnh lượn trơn, nền đỏ tươi `#DA251D`, búa liềm và ngôi sao vàng tươi `#FFFF00`; ngôi sao năm cánh đều, búa liềm dò nét theo hình mẫu. Trên thanh đỏ, cờ có viền trắng để tách nền.
+- Không kéo giãn, không tạo hiệu ứng làm biến dạng hình cờ; màn mở đầu chỉ có vệt sáng lướt qua mặt cờ.
+- Biểu tượng nhỏ trên thẻ trình duyệt (`assets/favicon.svg`) là cờ Đảng tỷ lệ 2:3, búa liềm đường kính bằng 4/10 chiều ngang (Quy định số 99-QĐ/TW năm 2023), hình búa liềm theo biểu tượng "hammer-sickle" của bộ Material Design Icons (giấy phép Pictogrammers Free License).
+
+## Xuất báo cáo
+
+- **Toàn thành phố:** nút *Xuất báo cáo toàn thành phố* ở đầu trang. Tệp Word gồm: tình hình chung; tiếp nhận báo cáo theo tháng (kèm danh sách đơn vị chưa có báo cáo tháng đang chọn ở mục Tiếp nhận báo cáo); kết quả theo nhóm; kết quả 26 nội dung của đảng bộ xã, phường; đảng bộ cần tập trung đôn đốc; phụ lục khổ ngang toàn bộ 101 đảng bộ.
+- **Từng đơn vị:** mở hồ sơ đơn vị (bấm xã, phường trên bản đồ hoặc chọn trong danh sách), bấm *Xuất báo cáo đơn vị*. Tệp gồm: tình hình chung; kết quả theo lĩnh vực; nội dung cần tập trung chỉ đạo, đôn đốc; kết quả từng nội dung.
+- Thể thức văn bản Đảng: khổ A4, Times New Roman, lề trên, dưới 2 cm, trái 3 cm, phải 1,5 cm, số trang giữa đầu trang từ trang 2. Số ký hiệu, nơi nhận, chữ ký để trống hoặc ghi sẵn để chỉnh trong Word trước khi ban hành.
+- Tệp tạo ngay trên máy người xem từ số liệu đang hiển thị, không gửi đi đâu; số liệu là tạm tính phục vụ theo dõi tiến độ, không gồm kết quả thẩm định.
+
+## Chuyển động
+
+- Màn mở đầu (rèm đỏ, hai lá cờ, dòng "Ban Tổ chức · Thành ủy Đồng Nai · Theo dõi Bộ tiêu chí 847") chạy khoảng 2 giây, mỗi thẻ trình duyệt một lần; không chặn thao tác bấm.
+- Bấm thanh chọn phần: phần cũ lùi lên mờ dần, phần mới trồi lên; bấm **Đảo màu**: toàn trang hòa sắc sang giao diện kia. Hai hiệu ứng này dùng View Transitions của trình duyệt (Chrome, Edge, Safari bản mới); trình duyệt chưa hỗ trợ thì đổi ngay, không lỗi.
+- Thiết bị đặt "giảm chuyển động" (Windows: Cài đặt › Trợ năng › Hiệu ứng hình ảnh; iPhone: Cài đặt › Trợ năng › Chuyển động) thì trang bỏ màn mở đầu và mọi hiệu ứng, nội dung hiện ngay.
+- Màu bản đồ, biểu đồ lấy theo biến màu của giao diện nên đổi giao diện không phải tải hoặc vẽ lại số liệu.
+
+## Bảo mật
+
+- Trang chỉ xin quyền đọc; không ghi, không sửa, không xóa dữ liệu trên Sheets hay Drive.
+- Mã truy cập do Google cấp chỉ lưu trong thẻ trình duyệt đang mở (sessionStorage), hết hạn sau khoảng 1 giờ, mất khi đóng thẻ hoặc bấm Đăng xuất (đồng thời thu hồi với Google).
+- Số liệu chỉ nằm trong bộ nhớ của trình duyệt khi đang xem; không gửi tới máy chủ nào khác ngoài Google.
+- Trang khai báo Content-Security-Policy chỉ cho phép tải mã từ chính trang và thư viện đăng nhập của Google; chặn nhúng trang vào khung (Netlify).
+- Không đưa văn bản có độ mật lên CSDL và thư mục báo cáo; CSDL chỉ ghi số liệu tổng hợp cấp đơn vị, không ghi thông tin cá nhân đảng viên.
+- Thu hồi quyền của trang với một tài khoản: https://myaccount.google.com/connections.
+
+## Xử lý sự cố
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Google báo `origin_mismatch` hoặc `redirect_uri_mismatch` | Địa chỉ trang chưa có trong Authorized JavaScript origins, hoặc thừa dấu `/` cuối |
+| "chưa được chia sẻ CSDL hoặc thư mục báo cáo" | Chia sẻ đích danh bảng tính và thư mục cho email đó; với External, thêm vào Test users |
+| Bấm Đăng nhập không có gì xảy ra | Trình duyệt chặn cửa sổ bật lên, hoặc tiện ích chặn quảng cáo chặn `accounts.google.com` |
+| Bản đồ không hiện | Mở trang qua `http(s)://`, không mở bằng `file://` |
+| Phần Tiếp nhận báo cáo thiếu tệp | Tên tệp chưa đúng quy ước `Mã_Kỳ_Loại_Số ký hiệu`, hoặc tệp tạo trước mốc `tuNgay` |

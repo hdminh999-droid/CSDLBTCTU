@@ -1,0 +1,68 @@
+/* Bảng màu của trang: thanh trên đỏ cờ viền vàng, cờ Đảng và cờ Tổ quốc, điểm nhấn đỏ – vàng. Nạp sau cùng. */
+:root {
+  --nen-1: rgba(200, 16, 46, 0.17);
+  --nen-2: rgba(242, 194, 48, 0.24);
+  --nen-3: rgba(200, 16, 46, 0.07);
+  --glass-vien-duoi: rgba(90, 30, 20, 0.08);
+}
+:root[data-theme="dark"] {
+  --nen-1: rgba(200, 16, 46, 0.26);
+  --nen-2: rgba(242, 194, 48, 0.09);
+  --nen-3: rgba(120, 20, 40, 0.22);
+}
+
+/* Cờ Đảng (trái), cờ Tổ quốc (phải) tung bay: kiểu dáng ở nhip.css */
+
+/* Thanh trên: đỏ cờ, viền vàng */
+.app-bar {
+  color: #fff;
+  background: linear-gradient(100deg, color-mix(in oklab, var(--app-red-dam) 94%, transparent), color-mix(in oklab, var(--app-red) 90%, transparent));
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 0;
+  box-shadow: 0 6px 24px -10px rgba(120, 10, 25, 0.55);
+}
+.app-bar::before { display: none; }
+.app-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--app-gold) 12%, #ffe58a 50%, var(--app-gold) 88%, transparent); opacity: 0.95; }
+.app-name { color: #fff; letter-spacing: 0.005em; }
+.app-org, .app-cap, .app-tk, #app-email { color: rgba(255, 244, 228, 0.86); }
+.app-bar .app-btn {
+  color: #fff; background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.app-bar .app-btn:hover { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 230, 150, 0.7); }
+.app-bar .app-btn:focus-visible { outline-color: #ffe58a; }
+
+/* Tiêu đề trang: chữ đỏ sẫm */
+.dn-title {
+  background: linear-gradient(100deg, #8e0c1f 0%, var(--app-red) 55%, #b3402a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+:root[data-theme="dark"] .dn-title { background: linear-gradient(100deg, #ffd9d2, #ffb4a6 60%, #ffd77a); -webkit-background-clip: text; background-clip: text; }
+.dn-kicker::before { background: linear-gradient(90deg, var(--app-red) 0 70%, var(--app-gold) 70%); width: 34px; }
+.dn-tile-t { color: color-mix(in oklab, var(--app-red-dam) 70%, var(--color-fg-muted)); }
+:root[data-theme="dark"] .dn-tile-t { color: var(--color-fg-muted); }
+
+/* Thanh chọn phần: viên trượt đỏ, chữ trắng */
+@media (min-width: 721px) {
+  .app-tab-chi {
+    background: linear-gradient(135deg, #b30e27, var(--app-red) 60%, #d4372b);
+    box-shadow: 0 6px 16px -6px rgba(160, 12, 32, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(242, 194, 48, 0.85);
+  }
+  .dn-tabs button[aria-selected="true"] { color: #fff; }
+  .dn-tabs button[aria-selected="true"] svg { stroke: #ffe58a; }
+}
+
+/* Nút chính, điểm nhấn */
+.app-btn-chinh { background: linear-gradient(135deg, #a50f25, var(--app-red)); color: #fff; }
+.app-btn-chinh:hover { background: linear-gradient(135deg, #b8122a, #d81f37); }
+.dn-phong-k, .dn-ndc-g { color: var(--app-red); }
+:root[data-theme="dark"] .dn-phong-k, :root[data-theme="dark"] .dn-ndc-g { color: #ff9c8c; }
+.app-foot { border-top: 2px solid color-mix(in oklab, var(--app-gold) 55%, transparent); }
+
+@media (max-width: 720px) {
+  .dn-tabs button[aria-selected="true"] { color: var(--app-red); }
+  :root[data-theme="dark"] .dn-tabs button[aria-selected="true"] { color: #ff9c8c; }
+}
+@media print {
+  .dn-title { color: #8e0c1f; background: none; }
+}

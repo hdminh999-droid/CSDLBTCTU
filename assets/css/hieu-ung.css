@@ -1,0 +1,173 @@
+/* Kính mờ kiểu "liquid glass" và chuyển động; giữ nguyên bố cục, tỷ lệ của trang */
+:root {
+  --glass: color-mix(in oklab, var(--color-panel) 60%, transparent);
+  --glass-dam: color-mix(in oklab, var(--color-panel) 78%, transparent);
+  --glass-vien: rgba(255, 255, 255, 0.7);
+  --glass-vien-duoi: rgba(20, 22, 28, 0.08);
+  --glass-sang: rgba(255, 255, 255, 0.9);
+  --glass-bong: 0 1px 1px rgba(20, 22, 28, 0.04), 0 10px 30px -6px rgba(20, 22, 28, 0.12);
+  --glass-mo: blur(24px) saturate(185%);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --nen-1: rgba(200, 16, 46, 0.13);
+  --nen-2: rgba(242, 194, 48, 0.16);
+  --nen-3: rgba(33, 96, 196, 0.11);
+}
+:root[data-theme="dark"] {
+  --glass: color-mix(in oklab, var(--color-panel) 55%, transparent);
+  --glass-dam: color-mix(in oklab, var(--color-panel) 74%, transparent);
+  --glass-vien: rgba(255, 255, 255, 0.12);
+  --glass-vien-duoi: rgba(0, 0, 0, 0.35);
+  --glass-sang: rgba(255, 255, 255, 0.16);
+  --glass-bong: 0 1px 1px rgba(0, 0, 0, 0.3), 0 12px 34px -8px rgba(0, 0, 0, 0.6);
+  --nen-1: rgba(220, 40, 70, 0.16);
+  --nen-2: rgba(242, 194, 48, 0.08);
+  --nen-3: rgba(80, 140, 240, 0.14);
+}
+
+/* Nền có các mảng màu dịu để lớp kính có chiều sâu */
+body::before {
+  content: ""; position: fixed; inset: -10vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(42vmax 34vmax at 8% 6%, var(--nen-1), transparent 70%),
+    radial-gradient(38vmax 30vmax at 92% 10%, var(--nen-2), transparent 70%),
+    radial-gradient(48vmax 38vmax at 70% 92%, var(--nen-3), transparent 70%),
+    var(--color-bg);
+}
+body { background: transparent; }
+
+/* Bề mặt kính */
+.dn-tile, .dn-card, .dn-mapcard, .dn-sl, .dn-detail, .app-cua-the, .dn-phong-the {
+  position: relative;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-mo);
+  backdrop-filter: var(--glass-mo);
+  border: 1px solid var(--glass-vien);
+  border-bottom-color: color-mix(in oklab, var(--glass-vien) 50%, var(--glass-vien-duoi));
+  box-shadow: inset 0 1px 0 var(--glass-sang), inset 0 0 0 1px rgba(255, 255, 255, 0.04), var(--glass-bong);
+  border-radius: 22px;
+}
+.dn-card, .dn-mapcard, .dn-sl, .dn-detail { border-radius: 20px; }
+/* Ánh sáng chạy theo con trỏ trên mặt kính */
+.dn-tile::after, .dn-card::after, .dn-mapcard::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, -40%), rgba(255, 255, 255, 0.22), transparent 60%);
+  opacity: 0; transition: opacity 0.35s var(--ease);
+}
+.dn-tile:hover::after, .dn-card:hover::after, .dn-mapcard:hover::after { opacity: 1; }
+:root[data-theme="dark"] .dn-tile::after, :root[data-theme="dark"] .dn-card::after, :root[data-theme="dark"] .dn-mapcard::after { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, -40%), rgba(255, 255, 255, 0.07), transparent 60%); }
+.dn-mapfig { background: var(--glass-dam); border-radius: 14px; border-color: var(--glass-vien); }
+.app-bar { background: var(--glass); -webkit-backdrop-filter: var(--glass-mo); backdrop-filter: var(--glass-mo); border-bottom-color: var(--glass-vien); box-shadow: 0 1px 0 var(--glass-vien-duoi); }
+.dn-tip { background: var(--glass-dam); -webkit-backdrop-filter: var(--glass-mo); backdrop-filter: var(--glass-mo); border: 1px solid var(--glass-vien); border-radius: 12px; box-shadow: inset 0 1px 0 var(--glass-sang), var(--glass-bong); }
+.dn-trong { background: var(--glass-dam); border-radius: 14px; }
+.app-btn { background: var(--glass-dam); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-color: var(--glass-vien); box-shadow: inset 0 1px 0 var(--glass-sang), 0 1px 2px rgba(0, 0, 0, 0.06); border-radius: 12px; }
+.app-btn-chinh { background: var(--color-fg); box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.35); }
+.dash-select, .dn .dash-select, .dn select { border-radius: 12px; }
+
+/* Thanh chọn phần: mặt kính, viên trượt dạng kính (màn hình rộng) */
+@media (min-width: 721px) {
+  .dn-tabs {
+    padding: 5px; border-radius: 16px;
+    background: var(--glass); -webkit-backdrop-filter: var(--glass-mo); backdrop-filter: var(--glass-mo);
+    border: 1px solid var(--glass-vien); box-shadow: inset 0 1px 0 var(--glass-sang), var(--glass-bong);
+  }
+  .dn-tabs button { border-radius: 12px; }
+  .app-tab-chi {
+    top: 5px; height: calc(100% - 10px); border-radius: 12px;
+    background: var(--color-panel);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 6px 16px -6px rgba(0, 0, 0, 0.2), inset 0 1px 0 var(--glass-sang), inset 0 -2px 0 var(--dn-accent);
+  }
+}
+@media (max-width: 720px) {
+  .dn-tabs { background: var(--glass); -webkit-backdrop-filter: var(--glass-mo); backdrop-filter: var(--glass-mo); border-top-color: var(--glass-vien); }
+}
+
+/* Thẻ trượt (hồ sơ đơn vị, chi tiết nội dung) dạng kính */
+.app-sheet-khung {
+  background: var(--glass-dam); -webkit-backdrop-filter: blur(30px) saturate(190%); backdrop-filter: blur(30px) saturate(190%);
+  border-left-color: var(--glass-vien); box-shadow: inset 1px 0 0 var(--glass-sang), -24px 0 70px rgba(10, 12, 16, 0.2);
+}
+.app-sheet-dau { background: transparent; border-bottom-color: var(--glass-vien-duoi); }
+.app-sheet-than > #the-don-vi, .app-khoi, .app-ds-b {
+  background: var(--glass); border-color: var(--glass-vien); box-shadow: inset 0 1px 0 var(--glass-sang), var(--glass-bong);
+}
+.app-sheet-than > #the-don-vi, .app-khoi { border-radius: 20px; }
+.app-sheet-x { background: var(--glass); border: 1px solid var(--glass-vien); box-shadow: inset 0 1px 0 var(--glass-sang); }
+@media (max-width: 900px) { .app-sheet-khung { border-radius: 24px 24px 0 0; box-shadow: inset 0 1px 0 var(--glass-sang), 0 -18px 60px rgba(10, 12, 16, 0.25); } }
+
+/* Ô tổng quan bấm được, có biểu tượng phóng to */
+.dn-tile[data-phong-o] { cursor: pointer; outline: none; }
+.dn-tile[data-phong-o]:focus-visible { box-shadow: 0 0 0 3px color-mix(in oklab, var(--c1) 55%, transparent), var(--glass-bong); }
+.dn-tile-mo {
+  position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px;
+  color: var(--color-fg-muted); background: var(--glass-dam); border: 1px solid var(--glass-vien);
+  opacity: 0.55; transition: opacity 0.25s var(--ease), transform 0.35s var(--ease), color 0.25s;
+}
+.dn-tile-mo svg { width: 14px; height: 14px; }
+.dn-tile:hover .dn-tile-mo, .dn-tile:focus-visible .dn-tile-mo { opacity: 1; color: var(--color-fg); transform: scale(1.08); }
+.dn-tile-t { padding-right: 34px; }
+.dn-tile-dang-mo { visibility: hidden; }
+
+/* Khung phóng to */
+.dn-phong { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: clamp(10px, 3vw, 40px); }
+.dn-phong[hidden] { display: none; }
+.dn-phong-nen { position: absolute; inset: 0; background: color-mix(in oklab, var(--color-bg) 45%, transparent); -webkit-backdrop-filter: blur(10px) saturate(140%); backdrop-filter: blur(10px) saturate(140%); }
+.dn-phong-the {
+  position: relative; width: min(1100px, 100%); max-height: calc(100vh - 2 * clamp(10px, 3vw, 40px)); overflow: auto;
+  border-radius: 26px; padding: 0 clamp(16px, 2.6vw, 30px) clamp(18px, 2.6vw, 28px);
+  background: var(--glass-dam); transform-origin: top left; will-change: transform;
+}
+.dn-phong-dau {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  margin: 0 calc(-1 * clamp(16px, 2.6vw, 30px)); padding: 20px clamp(16px, 2.6vw, 30px) 14px;
+  background: linear-gradient(var(--glass-dam) 70%, transparent);
+}
+.dn-phong-k { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--dn-accent); letter-spacing: 0.02em; }
+.dn-phong-dau h2 { margin: 2px 0 0; font-size: clamp(19px, 2.2vw, 26px); line-height: 1.2; font-weight: 800; letter-spacing: -0.015em; }
+.dn-phong-x {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  color: var(--color-fg); background: var(--glass); border: 1px solid var(--glass-vien); box-shadow: inset 0 1px 0 var(--glass-sang);
+  transition: transform 0.3s var(--ease), background-color 0.2s;
+}
+.dn-phong-x:hover { transform: rotate(90deg); }
+.dn-phong-x:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.dn-phong-noi > div { display: grid; gap: 14px; }
+.dn-phong-noi > div[hidden] { display: none; }
+.dn-phong-noi .dn-h3 { margin: 10px 0 0; }
+.dn-phong-noi .dn-mo { margin: 0; }
+.dn-phong-tom { max-width: 560px; }
+.dn-phong-cuoi { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.dn-lv-to .dn-lv-r { font-size: 14px; grid-template-columns: minmax(0, 1fr) minmax(120px, 2fr) 56px; }
+.dn-lv-to .dn-seg { height: 16px; }
+:root.dn-khoa-cuon, :root.dn-khoa-cuon body { overflow: hidden; }
+
+/* Phản hồi khi rê, chạm vào ô tổng quan (chuyển động khác ở chuyen-dong.css) */
+@media (prefers-reduced-motion: no-preference) {
+  .dn-tile[data-phong-o] { transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease); }
+  .dn-tile[data-phong-o]:hover { transform: translateY(-3px) scale(1.008); }
+  .dn-tile[data-phong-o]:active { transform: scale(0.985); transition-duration: 0.12s; }
+}
+
+@media (max-width: 720px) {
+  .dn-tile, .dn-card, .dn-mapcard, .dn-sl { border-radius: 18px; }
+  .dn-phong-the { border-radius: 22px; }
+}
+@media print {
+  body::before { display: none; }
+  .dn-phong { display: none !important; }
+  .dn-tile, .dn-card, .dn-mapcard, .dn-sl { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .dn-tile-mo { display: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dn-tile, .dn-card, .dn-mapcard, .dn-sl, .dn-detail, .app-cua-the, .dn-phong-the, .dn-tabs, .app-bar, .app-sheet-khung { background: var(--color-panel); }
+}
+
+/* Khung phóng to nằm ngoài .dn nên khai báo lại các biến màu dùng chung */
+.dn-phong {
+  --dn-none: color-mix(in oklab, var(--color-fg) 9%, var(--color-panel));
+  --dn-v: color-mix(in oklab, var(--color-ok) 92%, var(--color-panel));
+  --dn-d: color-mix(in oklab, var(--color-ok) 40%, var(--color-panel));
+  --dn-kd: color-mix(in oklab, var(--color-bad) 85%, var(--color-panel));
+  --dn-r: var(--cds-radius, 10px);
+  --dn-accent: color-mix(in oklab, #c8102e 78%, var(--color-fg));
+}
+.dn-phong, .dn { --dn-track: color-mix(in oklab, var(--color-fg) 9%, transparent); }
