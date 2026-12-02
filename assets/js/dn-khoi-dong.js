@@ -10,6 +10,14 @@
   const cua = $('app-cua');
   const loi = $('app-loi');
   const nutVao = $('app-dang-nhap');
+  /* Đăng nhập bằng email công vụ: email phải là tài khoản Google tạo bằng địa chỉ @dongnai.gov.vn
+     (Google cho tạo tài khoản bằng email sẵn có). Trang gợi ý đúng tài khoản cho Google và kiểm tra lại sau khi đăng nhập. */
+  const DUOI_CV = '@dongnai.gov.vn';
+  const KHOA_CV = 'dn_email_cv';
+  const formCv = $('cua-form');
+  const oCv = $('cua-email');
+  const nutCv = $('cua-vao');
+  let muonCv = '';
   const nutMoi = $('app-lam-moi');
   const tk = $('app-tai-khoan');
   const cap = $('app-cap-nhat');
@@ -47,10 +55,15 @@
     loi.textContent = chu || '';
     if (!daCauHinh()) {
       nutVao.disabled = true;
+      if (nutCv) nutCv.disabled = true;
       loi.hidden = false;
       loi.textContent = 'Trang chưa được cấu hình Client ID. Người quản trị cần điền Client ID vào tệp assets/js/config.js theo hướng dẫn trong README.md.';
     }
-    setTimeout(() => { if (!nutVao.disabled) nutVao.focus(); }, 30);
+    if (oCv && !oCv.value) { try { oCv.value = localStorage.getItem(KHOA_CV) || ''; } catch (e) { /* bỏ qua */ } }
+    setTimeout(() => {
+      if (oCv && !nutVao.disabled && window.matchMedia('(pointer: fine)').matches) oCv.focus();
+      else if (!nutVao.disabled) nutVao.focus();
+    }, 30);
   };
   const dongCua = () => { cua.hidden = true; };
   const baoTam = (chu, kieu) => {
@@ -106,7 +119,7 @@
     thu();
   });
 
-  nutVao.addEventListener('click', async () => {
+  const dangNhap = async () => {
     loi.hidden = true;
     try {
       await choGoogle();
@@ -125,16 +138,54 @@
             return;
           }
           const p = {t: r.access_token, het: Date.now() + (Number(r.expires_in) || 3600) * 1000, email: ''};
-          luuPhien(p);
-          vaoPhien(p);
+          const muon = muonCv;
+          if (!muon) { luuPhien(p); vaoPhien(p); return; }
+          /* Đăng nhập bằng email công vụ: tài khoản vừa chọn phải đúng địa chỉ đã nhập */
+          fetch('https://www.googleapis.com/oauth2/v3/userinfo', {headers: {Authorization: `Bearer ${p.t}`}})
+            .then((x) => (x.ok ? x.json() : {}))
+            .catch(() => ({}))
+            .then((j) => {
+              const thuc = String(j.email || '').toLowerCase();
+              if (thuc !== muon) {
+                google.accounts.oauth2.revoke(p.t, () => {});
+                moCua(thuc
+                  ? `Bạn vừa chọn tài khoản ${thuc}, không phải ${muon}. Vui lòng chọn đúng tài khoản email công vụ.`
+                  : 'Chưa xác nhận được email của tài khoản vừa đăng nhập. Vui lòng thử lại.');
+                return;
+              }
+              p.email = thuc;
+              luuPhien(p);
+              vaoPhien(p);
+            });
         },
         error_callback: (e) => {
           moCua(e && e.type === 'popup_closed' ? 'Cửa sổ đăng nhập đã đóng trước khi hoàn tất.' : 'Trình duyệt chặn cửa sổ đăng nhập. Cho phép cửa sổ bật lên rồi thử lại.');
         },
       });
     }
-    tokenClient.requestAccessToken({prompt: phien ? '' : 'select_account', hint: email || undefined});
-  });
+    if (muonCv) tokenClient.requestAccessToken({prompt: '', hint: muonCv});
+    else tokenClient.requestAccessToken({prompt: phien ? '' : 'select_account', hint: email || undefined});
+  };
+
+  nutVao.addEventListener('click', () => { muonCv = ''; dangNhap(); });
+
+  if (formCv) {
+    const oVien = oCv.closest('.cua-o');
+    oCv.addEventListener('input', () => { oVien.removeAttribute('data-loi'); });
+    formCv.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      let ten = oCv.value.trim().toLowerCase();
+      if (ten.endsWith(DUOI_CV)) ten = ten.slice(0, -DUOI_CV.length);
+      const sai = (chu) => { oVien.setAttribute('data-loi', ''); loi.hidden = false; loi.textContent = chu; oCv.focus(); };
+      if (!ten) { sai('Nhập tên email công vụ, ví dụ: ten.donvi'); return; }
+      if (ten.includes('@')) { sai(`Chỉ nhận email công vụ có đuôi ${DUOI_CV}. Tài khoản khác dùng nút Đăng nhập bằng Google.`); return; }
+      if (!/^[a-z0-9][a-z0-9._-]*$/.test(ten)) { sai('Tên email chỉ gồm chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang.'); return; }
+      oCv.value = ten;
+      try { localStorage.setItem(KHOA_CV, ten); } catch (e) { /* bỏ qua */ }
+      muonCv = ten + DUOI_CV;
+      dangNhap();
+    });
+  }
 
   $('app-dang-xuat').addEventListener('click', () => {
     const t = phien && phien.t;

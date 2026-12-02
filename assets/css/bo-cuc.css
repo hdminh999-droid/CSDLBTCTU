@@ -139,6 +139,54 @@
 .app-foot { justify-content: center; text-align: center; }
 .app-foot p { font-size: 13px; font-weight: 700; color: var(--color-fg); }
 
+/* ---------- Cửa đăng nhập: nhận diện cơ quan, email công vụ, tài khoản Google ---------- */
+.app-cua-the {
+  width: min(400px, 100%); gap: 16px; padding: 34px 30px 28px; text-align: center;
+  grid-template-columns: minmax(0, 1fr);
+  background-image: radial-gradient(130% 55% at 50% 0%, color-mix(in oklab, var(--app-red, #c8102e) 11%, transparent), transparent 70%);
+}
+.app-cua-the::before { margin: -34px -30px 14px; }
+.cua-dau { display: grid; justify-items: center; gap: 4px; margin-bottom: 4px; }
+.app-cua-the .cua-dau .app-co { justify-self: center; margin-bottom: 8px; }
+.app-cua-the .cua-dau .co-bay { height: 54px; }
+.app-cua-the .cua-to-chuc { font-family: var(--chu-don, inherit); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: color-mix(in oklab, var(--app-red, #c8102e) 75%, var(--color-fg)); }
+.app-cua-the .cua-ten { font-size: 21px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: var(--color-fg); }
+
+.cua-form { display: grid; gap: 10px; text-align: left; }
+.cua-nhan { font-size: 12.5px; font-weight: 600; color: var(--color-fg-muted); }
+.cua-o {
+  display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 12px;
+  border-radius: 14px; border: 1.5px solid var(--color-border-line); background: var(--color-panel);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cua-o:focus-within { border-color: color-mix(in oklab, var(--app-red, #c8102e) 70%, var(--color-border-line)); box-shadow: 0 0 0 4px color-mix(in oklab, var(--app-red, #c8102e) 14%, transparent); }
+.cua-o[data-loi] { border-color: color-mix(in oklab, var(--color-bad) 80%, var(--color-border-line)); }
+.cua-o svg { flex: none; width: 19px; height: 19px; fill: none; stroke: var(--color-fg-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cua-o input { flex: 1 1 auto; width: 0; min-width: 0; height: 46px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--color-fg); font: inherit; font-size: 16px; }
+.cua-o input::placeholder { color: color-mix(in oklab, var(--color-fg-muted) 70%, transparent); }
+.cua-duoi { flex: none; font-size: 14.5px; font-weight: 500; color: var(--color-fg-muted); }
+.cua-vao {
+  width: 100%; min-height: 50px; margin-top: 4px; gap: 10px; border: 0; border-radius: 14px;
+  font-size: 15.5px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #a50f25, var(--app-red, #c8102e));
+  box-shadow: 0 10px 24px -12px rgba(160, 12, 32, 0.85), inset 0 -2px 0 rgba(242, 194, 48, 0.85);
+}
+.cua-vao:hover { filter: brightness(1.06); border-color: transparent; }
+.cua-vao svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+.cua-vao:hover svg { transform: translateX(3px); }
+.cua-vao:disabled { opacity: 0.6; }
+
+.cua-hoac { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--color-fg-muted) !important; }
+.cua-hoac::before, .cua-hoac::after { content: ""; flex: 1; height: 1px; background: var(--color-border-line); }
+.cua-gg { width: 100%; min-height: 48px; gap: 10px; border-radius: 14px; font-size: 14.5px; font-weight: 600; background: var(--color-panel); }
+.cua-gg svg { width: 19px; height: 19px; flex: none; }
+.app-cua-the .app-loi { text-align: left; }
+@media (max-width: 420px) {
+  .app-cua-the { padding: 28px 20px 22px; }
+  .app-cua-the::before { margin: -28px -20px 12px; }
+  .cua-duoi { font-size: 13.5px; }
+}
+
 @media print {
   .dn-noi { position: static !important; }
   .dn-goi-y-bd { display: none; }
