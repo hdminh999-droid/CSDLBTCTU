@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="assets/css/mau-sac.css">
   <link rel="stylesheet" href="assets/css/nhip.css">
   <link rel="stylesheet" href="assets/css/ho-so.css">
-  <link rel="stylesheet" href="assets/css/bo-cuc.css?v=5">
+  <link rel="stylesheet" href="assets/css/bo-cuc.css?v=7">
   <script src="assets/js/config.js"></script>
   <script src="assets/js/vendor/d3.v7.min.js"></script>
   <script src="assets/js/dn-runtime.js"></script>
@@ -33,8 +33,8 @@
         <span class="mm-l mm-1"><span class="mm-m"><span class="mm-in" style="--d:.1s">Ban Tổ chức</span></span></span>
         <span class="mm-co"><svg class="co-bay" viewBox="1 -6 284 164" role="img" aria-label="Cờ Đảng Cộng sản Việt Nam và cờ Tổ quốc Việt Nam"><g class="co-bay-vien"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></g><g class="co-bay-do"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></g><g class="co-bay-vang"><use href="#co-bay-bl"/><use href="#co-bay-sao"/></g><defs><clipPath id="mm-cat"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></clipPath><linearGradient id="mm-anh-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#mm-cat)"><rect class="mm-anh" x="-120" y="-20" width="80" height="200" fill="url(#mm-anh-g)"/></g></svg></span>
         <span class="mm-r mm-1"><span class="mm-m"><span class="mm-in" style="--d:.16s">Thành ủy Đồng Nai</span></span></span>
-        <span class="mm-l mm-2"><span class="mm-m"><span class="mm-in" style="--d:.22s">Theo dõi</span></span></span>
-        <span class="mm-r mm-2"><span class="mm-m"><span class="mm-in" style="--d:.28s">Bộ tiêu chí 847</span></span></span>
+        <span class="mm-l mm-2"><span class="mm-m"><span class="mm-in" style="--d:.22s">Cơ sở</span></span></span>
+        <span class="mm-r mm-2"><span class="mm-m"><span class="mm-in" style="--d:.28s">dữ liệu</span></span></span>
       </div>
     </div>
   </div>
@@ -44,10 +44,17 @@
       <div class="app-brand">
         <span class="app-co"><svg class="co-bay" viewBox="1 -6 284 164" role="img" aria-label="Cờ Đảng Cộng sản Việt Nam và cờ Tổ quốc Việt Nam"><g class="co-bay-vien"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></g><g class="co-bay-do"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></g><g class="co-bay-vang"><use href="#co-bay-bl"/><use href="#co-bay-sao"/></g></svg></span>
         <div>
-          <p class="app-name"><span class="app-name-dai">Theo dõi thực hiện </span>Bộ tiêu chí 847</p>
-          <p class="app-org">Ban Tổ chức Thành ủy Đồng Nai</p>
+          <p class="app-name">Cơ sở dữ liệu<span class="app-name-dai"> Ban Tổ chức Thành ủy</span></p>
+          <p class="app-org">Thành ủy Đồng Nai</p>
         </div>
       </div>
+      <nav class="dn-tabs" role="tablist" aria-label="Các phần của trang">
+        <span class="app-tab-chi" aria-hidden="true"></span>
+        <button type="button" role="tab" id="tab-ban-do" data-tab="ban-do" aria-controls="ban-do" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span class="tab-dai">Bản đồ</span><span class="tab-ngan">Bản đồ</span></button>
+        <button type="button" role="tab" id="tab-noi-dung" data-tab="noi-dung" aria-controls="noi-dung" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7"/></svg><span class="tab-dai">26 nội dung</span><span class="tab-ngan">Nội dung</span></button>
+        <button type="button" role="tab" id="tab-xep-hang" data-tab="xep-hang" aria-controls="xep-hang" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="tab-dai">Xếp hạng</span><span class="tab-ngan">Xếp hạng</span></button>
+        <button type="button" role="tab" id="tab-tiep-nhan" data-tab="tiep-nhan" aria-controls="tiep-nhan" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="tab-dai">Tiếp nhận báo cáo</span><span class="tab-ngan">Báo cáo</span></button>
+      </nav>
       <div class="app-act">
         <span class="app-cap" id="app-cap-nhat" aria-live="polite"></span>
         <button class="app-btn" id="app-lam-moi" type="button" aria-label="Làm mới số liệu" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Làm mới</span></button>
@@ -63,8 +70,6 @@
   <main class="app-main" id="noi-dung-chinh">
     <div class="dn" lang="vi">
       <header class="dn-head" id="tong-quan">
-        <p class="dn-gio" aria-hidden="true"><span>Đồng Nai, Việt Nam</span><span class="dn-gio-so" id="dn-gio-so">--:--</span></p>
-        <p class="dn-kicker"><span class="dn-kicker-chu">Ban Tổ chức Thành ủy · Theo dõi thực hiện Bộ tiêu chí ban hành kèm Quy định số 847-QĐ/TU</span></p>
         <h1 class="dn-title">Bản đồ thực hiện nhiệm vụ năm <span data-draw="kpi" data-k="nam" data-source="tong_quan" data-field="nam" data-row="0">—</span> của các đảng bộ trực thuộc Thành ủy Đồng Nai</h1>
         <p class="dn-lede" data-read lang="vi">
           <span data-lede="co">Đã có số liệu của <b data-draw="kpi" data-k="co_du_lieu" data-source="tong_quan" data-field="co_du_lieu" data-row="0">—</b>/<b data-draw="kpi" data-k="tong_don_vi" data-source="tong_quan" data-field="tong_don_vi" data-row="0">—</b> đảng bộ; <b data-draw="kpi" data-k="ty_le_dat" data-source="tong_quan" data-field="ty_le_dat" data-row="0">—</b>% số nội dung đã có mức đạt từ mức “Đạt” trở lên; <b data-draw="kpi" data-k="so_canh_bao" data-source="tong_quan" data-field="so_canh_bao" data-row="0">—</b> nội dung có cảnh báo cần theo dõi.</span>
@@ -105,14 +110,6 @@
           </div>
         </div>
       </header>
-
-      <nav class="dn-tabs" role="tablist" aria-label="Các phần của trang">
-        <span class="app-tab-chi" aria-hidden="true"></span>
-        <button type="button" role="tab" id="tab-ban-do" data-tab="ban-do" aria-controls="ban-do" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span class="tab-dai">Bản đồ</span><span class="tab-ngan">Bản đồ</span></button>
-        <button type="button" role="tab" id="tab-noi-dung" data-tab="noi-dung" aria-controls="noi-dung" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7"/></svg><span class="tab-dai">26 nội dung</span><span class="tab-ngan">Nội dung</span></button>
-        <button type="button" role="tab" id="tab-xep-hang" data-tab="xep-hang" aria-controls="xep-hang" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="tab-dai">Xếp hạng</span><span class="tab-ngan">Xếp hạng</span></button>
-        <button type="button" role="tab" id="tab-tiep-nhan" data-tab="tiep-nhan" aria-controls="tiep-nhan" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="tab-dai">Tiếp nhận báo cáo</span><span class="tab-ngan">Báo cáo</span></button>
-      </nav>
 
       <section class="dn-sec" id="ban-do" role="tabpanel" aria-labelledby="tab-ban-do">
         <div class="dn-mapgrid">
@@ -171,6 +168,27 @@
           </aside>
         </div>
 
+        <div class="dn-card tt-the" id="tot-te">
+          <div class="tt-dau">
+            <div>
+              <h3 class="dn-h3">Đơn vị làm tốt và đơn vị cần quan tâm</h3>
+              <p class="dn-mo">Thanh chia theo số nội dung đã có mức: <span class="tt-chu-v">Vượt</span>, <span class="tt-chu-d">Đạt</span>, <span class="tt-chu-kd">Không đạt</span>. Vạch dọc là ngưỡng 70%. Bấm vào một đơn vị để mở hồ sơ.</p>
+            </div>
+            <div class="tt-loc">
+              <div class="tt-nhom" role="group" aria-label="Xếp theo">
+                <button type="button" data-tt-theo="ty_le" aria-pressed="true">Tỷ lệ đạt</button>
+                <button type="button" data-tt-theo="diem" aria-pressed="false">Điểm</button>
+              </div>
+              <div class="tt-nhom" role="group" aria-label="Nhóm đơn vị">
+                <button type="button" data-tt-nhom="tat_ca" aria-pressed="true">Tất cả</button>
+                <button type="button" data-tt-nhom="phuong" aria-pressed="false">Phường</button>
+                <button type="button" data-tt-nhom="xa" aria-pressed="false">Xã</button>
+                <button type="button" data-tt-nhom="khac" aria-pressed="false">Khối, LLVT</button>
+              </div>
+            </div>
+          </div>
+          <div class="tt-bieu" data-draw="tot_te" data-source="don_vi"></div>
+        </div>
       </section>
 
       <section class="dn-sec" id="noi-dung" role="tabpanel" aria-labelledby="tab-noi-dung" hidden>
@@ -204,7 +222,7 @@
 
       <section class="dn-sec" id="xep-hang" role="tabpanel" aria-labelledby="tab-xep-hang" hidden>
         <h2 class="dn-h2">Xếp hạng theo điểm tạm tính trong từng nhóm</h2>
-        <p class="dn-mo">Nhóm theo Điều 16. Điểm phục vụ so sánh, xếp thứ tự trong nhóm; không thay thế điều kiện xếp loại tại Điều 12–15. Bấm vào một dòng để xem đơn vị trên bản đồ.</p>
+        <p class="dn-mo">Điểm phục vụ so sánh, xếp thứ tự trong nhóm; không thay thế kết quả xếp loại chính thức. Bấm vào một dòng để xem đơn vị trên bản đồ.</p>
         <div class="dn-ctrls">
           <label class="dn-ctl">Nhóm
             <select class="dash-select" id="loc-nhom">
@@ -445,6 +463,7 @@
   <script src="assets/js/dn-nhip.js"></script>
   <script src="assets/js/dn-ho-so.js"></script>
   <script src="assets/js/dn-bao-cao.js"></script>
+  <script src="assets/js/dn-tot-te.js?v=1"></script>
   <script src="assets/js/dn-khoi-dong.js?v=4"></script>
 </body>
 </html>
