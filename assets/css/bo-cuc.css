@@ -67,21 +67,29 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .app-name { font-size: 15.5px; font-weight: 700; }
 .app-org { font-size: 12px; }
 @media (min-width: 721px) {
+  /* Các phần nằm trên nền đỏ; phần đang chọn tụt xuống thành thẻ trắng thò ra dưới mép thanh đỏ.
+     Bấm phần khác: thẻ trắng nhấc lên, trượt sang rồi tụt xuống ở phần mới. */
   .app-bar .dn-tabs {
-    position: relative; top: auto; width: auto; max-width: none; margin: 0; padding: 4px; gap: 2px;
-    border-radius: 14px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); -webkit-backdrop-filter: none; backdrop-filter: none;
+    position: relative; top: auto; z-index: 2; align-self: stretch; align-items: center; overflow: visible;
+    width: auto; max-width: none; margin: 0; padding: 0 4px; gap: 4px;
+    border-radius: 0; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
   }
-  .app-bar .dn-tabs button { min-height: 38px; padding: 7px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; color: rgba(255, 246, 232, 0.86); }
+  .app-bar .dn-tabs button {
+    min-height: 40px; padding: 8px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; color: rgba(255, 246, 232, 0.88);
+    transition: translate 0.45s cubic-bezier(0.34, 1.45, 0.64, 1), color 0.2s, background-color 0.2s;
+  }
   .app-bar .dn-tabs button:hover { color: #fff; }
+  .app-bar .dn-tabs button:not([aria-selected="true"]):hover { background: rgba(255, 255, 255, 0.13) !important; }
   .app-bar .dn-tabs button svg { width: 17px; height: 17px; }
+  /* Thẻ trắng: từ gần đỉnh thanh chọn phần xuống quá mép dưới thanh đỏ 10px (9px lề dưới + 10px) */
   .app-bar .app-tab-chi {
-    top: 4px; height: calc(100% - 8px); border-radius: 10px;
-    background: #fff; box-shadow: 0 4px 14px -6px rgba(80, 0, 10, 0.55), inset 0 -2px 0 var(--app-gold, #f2c230);
+    top: 4px; height: calc(100% + 15px); border-radius: 14px;
+    background: #fff; box-shadow: 0 14px 26px -12px rgba(80, 0, 10, 0.65), inset 0 -3px 0 var(--app-gold, #f2c230);
   }
-  .app-bar .dn-tabs button[aria-selected="true"] { color: var(--app-red-dam, #8e0c1f); }
+  /* Chữ của phần đang chọn tụt xuống theo, nằm giữa thẻ trắng */
+  .app-bar .dn-tabs button[aria-selected="true"] { translate: 0 9px; color: var(--app-red-dam, #8e0c1f); }
   .app-bar .dn-tabs button[aria-selected="true"] svg { stroke: var(--app-red, #c8102e); }
-  :root[data-theme="dark"] .app-bar .app-tab-chi { background: rgba(20, 8, 10, 0.55); }
+  :root[data-theme="dark"] .app-bar .app-tab-chi { background: #2b0c12; box-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.75), inset 0 -3px 0 #ffe58a; }
   :root[data-theme="dark"] .app-bar .dn-tabs button[aria-selected="true"] { color: #fff; }
   :root[data-theme="dark"] .app-bar .dn-tabs button[aria-selected="true"] svg { stroke: #ffe58a; }
 }
@@ -235,22 +243,18 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .dn-tip { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in oklab, var(--color-panel) 96%, transparent); }
 .dn-mapcard::after { display: none; }
 
-/* ---------- Thanh chọn phần: bấm thì ô trắng nhún xuống rồi bật lại ---------- */
+/* ---------- Thanh chọn phần: bấm thì thẻ trắng nhấc lên, trượt sang phần mới rồi tụt xuống ---------- */
 @keyframes tab-nhun {
-  0% { translate: 0 0; }
-  38% { translate: 0 3px; box-shadow: 0 1px 3px -1px rgba(80, 0, 10, 0.45), inset 0 -1px 0 var(--app-gold, #f2c230); }
-  72% { translate: 0 -1px; }
+  0% { translate: 0 -14px; }
+  55% { translate: 0 4px; }
+  80% { translate: 0 -1px; }
   100% { translate: 0 0; }
 }
-@keyframes tab-nhun-chu {
-  0% { translate: 0 0; scale: 1; }
-  38% { translate: 0 3px; scale: 0.96; }
-  72% { translate: 0 -1px; scale: 1.01; }
-  100% { translate: 0 0; scale: 1; }
+.app-tab-chi.nhun { animation: tab-nhun 0.5s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .app-tab-chi.nhun { animation: none; }
+  .app-bar .dn-tabs button { transition: none; }
 }
-.app-tab-chi.nhun { animation: tab-nhun 0.46s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
-.dn-tabs button.nhun { animation: tab-nhun-chu 0.46s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
-@media (prefers-reduced-motion: reduce) { .app-tab-chi.nhun, .dn-tabs button.nhun { animation: none; } }
 
 /* ---------- Chân trang: một dòng, căn giữa, chữ đậm ---------- */
 .app-foot { justify-content: center; text-align: center; }
