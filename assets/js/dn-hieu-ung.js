@@ -129,23 +129,56 @@
     };
   }
 
-  /* ---------- Ánh sáng trên mặt kính chạy theo con trỏ ---------- */
-  /* Gom về một lần mỗi khung hình; bỏ khung bản đồ (vùng lớn, đã có chú thích nổi) để kéo, rê bản đồ không phải vẽ lại cả khung */
+  /* ---------- Ánh sáng trên mặt kính chạy theo con trỏ ----------
+     Một đốm sáng chung phủ lên thẻ đang rê chuột và chỉ dời bằng transform. Cách cũ đặt biến --mx, --my cho cả thẻ,
+     nên mỗi khung hình trình duyệt phải tính lại kiểu chữ và vẽ lại toàn bộ nội dung thẻ (bảng, bảng màu hàng nghìn ô).
+     Gom về một lần mỗi khung hình; bỏ khung bản đồ (vùng lớn, đã có chú thích nổi). */
   if (!window.matchMedia || window.matchMedia('(hover: hover)').matches) {
+    const khung = document.createElement('div');
+    khung.className = 'dn-sang-khung';
+    khung.setAttribute('aria-hidden', 'true');
+    const dom = document.createElement('div');
+    dom.className = 'dn-sang';
+    khung.append(dom);
+    document.body.append(khung);
+    let the = null;
+    let hop = '';
     let henSang = 0;
     let cuoi = null;
+    /* Tắt thì mờ dần rồi thu khung về 0, để khung nằm lại chỗ cũ không làm trang rộng ra khi bố cục đổi */
+    let henTat = 0;
+    const thuGon = () => { khung.style.cssText = ''; hop = ''; };
+    const tat = () => {
+      if (!the) return;
+      the = null;
+      khung.classList.remove('bat');
+      clearTimeout(henTat);
+      henTat = setTimeout(() => { if (!the) thuGon(); }, 400);
+    };
+    window.addEventListener('resize', () => { tat(); thuGon(); });
+    const capNhat = () => {
+      henSang = 0;
+      const t = cuoi.target && cuoi.target.closest && cuoi.target.closest('.dn-tile, .dn-card');
+      if (!t || t.closest('#dn-phong, .app-sheet, .app-cua')) { tat(); return; }
+      const r = t.getBoundingClientRect();
+      const x = window.scrollX + r.left;
+      const y = window.scrollY + r.top;
+      const h = `${x}|${y}|${r.width}|${r.height}`;
+      if (h !== hop) {
+        hop = h;
+        khung.style.cssText = `left:${x}px;top:${y}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(t).borderRadius}`;
+        /* Thẻ còn đang nhấc lên hay đổi cỡ: bám theo ở khung hình sau cho tới khi đứng yên */
+        henSang = requestAnimationFrame(capNhat);
+      }
+      dom.style.transform = `translate(${cuoi.clientX - r.left}px, ${cuoi.clientY - r.top}px)`;
+      if (the !== t) { the = t; khung.classList.add('bat'); }
+    };
     document.addEventListener('pointermove', (e) => {
       cuoi = e;
-      if (henSang) return;
-      henSang = requestAnimationFrame(() => {
-        henSang = 0;
-        const t = cuoi.target && cuoi.target.closest && cuoi.target.closest('.dn-tile, .dn-card');
-        if (!t) return;
-        const r = t.getBoundingClientRect();
-        t.style.setProperty('--mx', `${cuoi.clientX - r.left}px`);
-        t.style.setProperty('--my', `${cuoi.clientY - r.top}px`);
-      });
+      if (!henSang) henSang = requestAnimationFrame(capNhat);
     }, {passive: true});
+    document.documentElement.addEventListener('mouseleave', tat);
+    window.addEventListener('blur', tat);
   }
 
 })();

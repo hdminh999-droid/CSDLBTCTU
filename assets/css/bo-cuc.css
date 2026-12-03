@@ -330,6 +330,28 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .dn-tile, .dn-card, .dn-mapcard, .dn-sl, .dn-detail, .dn-phong-the, .app-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .dn-tip { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in oklab, var(--color-panel) 96%, transparent); }
 .dn-mapcard::after { display: none; }
+/* Thanh đỏ trên cùng: trước là đỏ đục 90–94% kèm làm mờ phần trang cuộn bên dưới (làm lại ở mỗi khung hình khi cuộn).
+   Nay pha sẵn đỏ với màu nền trang thành nền đặc: nhìn như cũ, cuộn không còn phải làm mờ. */
+.app-bar {
+  background: linear-gradient(100deg, color-mix(in oklab, var(--app-red-dam) 94%, var(--color-bg)), color-mix(in oklab, var(--app-red) 90%, var(--color-bg)));
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+@media (max-width: 720px) {
+  .dn-tabs { background: color-mix(in oklab, var(--color-panel) 97%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Ánh sáng theo con trỏ: một đốm sáng chung (dn-hieu-ung.js) thay cho lớp ::after của từng thẻ */
+.dn-tile::after, .dn-card::after { display: none; }
+.dn-sang-khung {
+  position: absolute; z-index: 0; left: 0; top: 0; width: 0; height: 0; overflow: hidden; pointer-events: none;
+  opacity: 0; transition: opacity 0.35s var(--ease, ease);
+}
+.dn-sang-khung.bat { opacity: 1; }
+.dn-sang {
+  position: absolute; left: -360px; top: -360px; width: 720px; height: 720px; will-change: transform;
+  background: radial-gradient(circle closest-side, rgba(255, 255, 255, 0.22), transparent 60%);
+}
+:root[data-theme="dark"] .dn-sang { background: radial-gradient(circle closest-side, rgba(255, 255, 255, 0.07), transparent 60%); }
+@media print { .dn-sang-khung { display: none; } }
 
 /* ---------- Thanh chọn phần: bấm thì thẻ trắng nhấc lên, trượt sang phần mới rồi tụt xuống ---------- */
 @keyframes tab-nhun {

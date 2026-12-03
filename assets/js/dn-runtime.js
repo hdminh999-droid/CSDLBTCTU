@@ -18,34 +18,78 @@
   const ngheLoi = [];
   const ngheXong = [];
 
-  /* ---------- Lập lịch vẽ lại ---------- */
-  let henVe = false;
-  const lich = () => {
-    if (henVe) return;
-    henVe = true;
-    requestAnimationFrame(() => { henVe = false; veLai(); });
+  /* ---------- Lập lịch vẽ lại ----------
+     "Đời" (doi) tăng mỗi khi số liệu hay lựa chọn đổi. Mỗi khối nhớ đời và bề ngang lúc được vẽ; một lượt vẽ
+     chỉ vẽ những khối đang hiện mà đã cũ (vẽ ở đời trước, hoặc bề ngang đã khác). Nhờ vậy chuyển qua lại các phần,
+     mở menu, hiện thông báo… không còn vẽ lại cả trang (nhất là bản đồ nhiều nét). */
+  let doi = 1;
+  const daVe = new WeakMap();
+  let henVe = 0;
+  const datHen = (muc) => {
+    if (henVe) { if (muc > henVe) henVe = muc; return; }
+    henVe = muc;
+    requestAnimationFrame(() => { const m = henVe; henVe = 0; veLai(m > 1); });
   };
+  /* Số liệu đổi: mọi khối thành cũ */
+  const lich = () => { doi++; datHen(2); };
+  /* Chỉ ẩn, hiện hay đổi kích thước: vẽ các khối đang hiện mà còn cũ */
+  const lichCu = () => datHen(1);
+  /* Một lần DN.ve(a, b, c) chỉ tăng đời một lần */
+  let daTang = false;
+  const tangDoi = () => { if (daTang) return; daTang = true; doi++; queueMicrotask(() => { daTang = false; }); };
   const hien = (el) => { for (let e = el; e; e = e.parentElement) if (e.hidden) return false; return true; };
-  const chayVe = (ten) => {
-    const d = draws[ten];
-    if (!d) return;
-    document.querySelectorAll(`[data-draw="${ten}"]`).forEach((el) => {
-      if (!hien(el)) return;
-      try {
-        if (typeof d.fn === 'function') d.fn(el);
-        else {
-          let made = d.els.get(el);
-          if (!d.els.has(el)) { el.replaceChildren(); made = d.fn.mount ? d.fn.mount(el) : undefined; d.els.set(el, made); }
-          if (d.fn.update) d.fn.update(el, made);
-        }
-      } catch (e) {
-        console.error(`Lỗi khi vẽ "${ten}"`, e);
-      }
-    });
+  /* Bề ngang khối đổi (khung bên cạnh hiện ra, thanh cuộn xuất hiện…) thì vẽ lại khối đó, gom sau 120ms */
+  let henCo = 0;
+  let henDoi = false;
+  const henSau = (doiMoi) => {
+    if (doiMoi) henDoi = true;
+    clearTimeout(henCo);
+    henCo = setTimeout(() => { const t = henDoi; henDoi = false; if (t) lich(); else lichCu(); }, 120);
   };
-  const veLai = () => {
-    for (const f of onDatas) { try { f(); } catch (e) { console.error(e); } }
-    Object.keys(draws).forEach(chayVe);
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => {
+    for (const x of es) {
+      const c = daVe.get(x.target);
+      if (c && x.target.clientWidth !== c[1] && hien(x.target)) { henSau(false); return; }
+    }
+  }) : null;
+  const theoDoi = new WeakSet();
+  const veMot = (ten, el, r) => {
+    const d = draws[ten];
+    daVe.set(el, [doi, r]);
+    if (ro && !theoDoi.has(el)) { theoDoi.add(el); ro.observe(el); }
+    try {
+      if (typeof d.fn === 'function') d.fn(el);
+      else {
+        let made = d.els.get(el);
+        if (!d.els.has(el)) { el.replaceChildren(); made = d.fn.mount ? d.fn.mount(el) : undefined; d.els.set(el, made); }
+        if (d.fn.update) d.fn.update(el, made);
+      }
+    } catch (e) {
+      console.error(`Lỗi khi vẽ "${ten}"`, e);
+    }
+  };
+  /* Vẽ ngay một bản vẽ (DN.ve gọi khi lựa chọn đổi); các khối khác thành cũ, sẽ vẽ khi lộ ra */
+  const chayVe = (ten) => {
+    if (!draws[ten]) return;
+    tangDoi();
+    const ds = [...document.querySelectorAll(`[data-draw="${ten}"]`)].filter(hien);
+    const rs = ds.map((el) => el.clientWidth);
+    ds.forEach((el, i) => veMot(ten, el, rs[i]));
+  };
+  const veLai = (tatCa) => {
+    if (tatCa) for (const f of onDatas) { try { f(); } catch (e) { console.error(e); } }
+    /* Đọc hết kích thước trước rồi mới vẽ, để trình duyệt chỉ tính bố cục một lần */
+    const viec = [];
+    for (const ten of Object.keys(draws)) {
+      document.querySelectorAll(`[data-draw="${ten}"]`).forEach((el) => {
+        if (!hien(el)) return;
+        const r = el.clientWidth;
+        const c = daVe.get(el);
+        if (c && c[0] === doi && c[1] === r) return;
+        viec.push([ten, el, r]);
+      });
+    }
+    for (const [ten, el, r] of viec) veMot(ten, el, r);
   };
 
   /* ---------- Trạng thái nguồn dữ liệu ---------- */
@@ -215,23 +259,22 @@
       lich();
     },
     veLai: lich,
-    veNgay: () => { try { veLai(); } catch (e) { console.error(e); } },
+    veNgay: () => { doi++; try { veLai(true); } catch (e) { console.error(e); } },
   };
 
   window.addEventListener('DOMContentLoaded', () => {
     napBanDo();
     lich();
+    /* Chỉ ẩn, hiện những vùng có chứa bản vẽ mới cần một lượt vẽ (và lượt đó chỉ vẽ khối còn cũ) */
     new MutationObserver((ms) => {
-      if (ms.some((m) => m.oldValue !== m.target.getAttribute('hidden') && !m.target.closest('[data-draw]'))) lich();
+      if (ms.some((m) => m.oldValue !== m.target.getAttribute('hidden') && !m.target.closest('[data-draw]') && m.target.querySelector('[data-draw]'))) lichCu();
     }).observe(document.body, {attributes: true, subtree: true, attributeFilter: ['hidden'], attributeOldValue: true});
     let w = document.documentElement.clientWidth;
-    let hen = 0;
     new ResizeObserver(() => {
       const w2 = document.documentElement.clientWidth;
       if (w2 === w) return;
       w = w2;
-      clearTimeout(hen);
-      hen = setTimeout(lich, 120);
+      henSau(true);
     }).observe(document.documentElement);
   });
 })();

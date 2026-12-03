@@ -22,14 +22,19 @@
 
   /* Chú thích nổi, đặt trong khung của biểu đồ */
   const anTip = (host) => { const t = host.querySelector(':scope > .dn-tip'); if (t) t.hidden = true; };
+  /* Rê chuột trong cùng một khối chỉ dời vị trí; nội dung và kích thước chỉ tính lại khi sang khối khác */
   const hienTip = (host, ev, dong) => {
     let t = host.querySelector(':scope > .dn-tip');
     if (!t) { t = el('div', 'dn-tip'); host.append(t); }
-    t.replaceChildren(...dong.map((x, i) => el(i ? 'div' : 'strong', i ? 'dn-tip-phu' : 'dn-tip-h', x)));
-    t.hidden = false;
+    const khoa = dong.join('\n');
+    if (t.hidden || t.dnKhoa !== khoa) {
+      t.replaceChildren(...dong.map((x, i) => el(i ? 'div' : 'strong', i ? 'dn-tip-phu' : 'dn-tip-h', x)));
+      t.hidden = false;
+      t.dnKhoa = khoa;
+      t.dnCo = [t.offsetWidth, t.offsetHeight];
+    }
     const r = host.getBoundingClientRect();
-    const w = t.offsetWidth;
-    const h = t.offsetHeight;
+    const [w, h] = t.dnCo;
     let x = ev.clientX - r.left + 14;
     let y = ev.clientY - r.top + 14;
     if (x + w > r.width - 4) x = ev.clientX - r.left - w - 14;
