@@ -13,6 +13,21 @@
   const nutMoi = $('app-lam-moi');
   const tk = $('app-tai-khoan');
   const cap = $('app-cap-nhat');
+  /* Nút tài khoản: chữ cái đầu của email, email đầy đủ nằm trong menu thả xuống */
+  const datEmail = (s) => {
+    $('app-email').textContent = s || 'Đã đăng nhập';
+    const a = $('app-tk-anh');
+    if (a) a.textContent = ((s || '').trim().charAt(0) || '•').toUpperCase();
+    const n = tk.querySelector('summary');
+    if (n) n.title = s ? `Tài khoản: ${s}` : 'Tài khoản';
+  };
+  document.addEventListener('click', (ev) => { if (tk.open && !tk.contains(ev.target)) tk.open = false; });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape' || !tk.open) return;
+    tk.open = false;
+    const n = tk.querySelector('summary');
+    if (n) n.focus();
+  });
   const thongBao = $('app-thong-bao');
   let tokenClient = null;
   let phien = null;
@@ -74,13 +89,13 @@
     dongCua();
     tk.hidden = false;
     nutMoi.hidden = false;
-    $('app-email').textContent = p.email || 'Đã đăng nhập';
+    datEmail(p.email);
     baoTam('');
     cap.textContent = 'Đang tải số liệu…';
     if (!p.email) {
       try {
         const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {headers: {Authorization: `Bearer ${p.t}`}});
-        if (r.ok) { const j = await r.json(); p.email = j.email || ''; luuPhien(p); $('app-email').textContent = p.email || 'Đã đăng nhập'; }
+        if (r.ok) { const j = await r.json(); p.email = j.email || ''; luuPhien(p); datEmail(p.email); }
       } catch (e) { /* bỏ qua */ }
     }
     email = p.email || '';
@@ -90,6 +105,7 @@
     phien = null;
     xoaPhien();
     APP.xoa();
+    tk.open = false;
     tk.hidden = true;
     nutMoi.hidden = true;
     cap.textContent = '';

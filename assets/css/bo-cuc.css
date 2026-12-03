@@ -6,7 +6,7 @@
   --bc-trong: 14px;
   --dn-accent: color-mix(in oklab, #c8102e 78%, var(--color-fg));
 }
-@media (min-width: 721px) and (max-width: 1179px) { :root { --bc-dinh: 112px; } }
+@media (min-width: 721px) and (max-width: 1239px) { :root { --bc-dinh: 112px; } }
 
 /* ---------- Chữ: một họ Be Vietnam Pro cho toàn trang ----------
    Be Vietnam Pro được thiết kế riêng cho dấu tiếng Việt (dấu chồng, dấu kép như Ố, Ẩ, Ữ đặt gọn, không đè dòng).
@@ -24,8 +24,46 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .tq-xuat small, .dn-xuat-b small, .tq-o-n { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; }
 
 /* ---------- Thanh trên kiểu ứng dụng: thương hiệu | thanh chọn phần | tài khoản ---------- */
-.app-bar-in { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px 20px; padding-top: 9px; padding-bottom: 9px; }
-.app-act { justify-self: end; }
+/* Ba cột: thương hiệu và tài khoản theo đúng bề rộng nội dung, thanh chọn phần nằm giữa phần còn lại.
+   Cột giữa co giãn nên các nút bên phải không bao giờ đè lên thanh chọn phần. */
+.app-bar-in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; padding-top: 9px; padding-bottom: 9px; }
+.app-bar .dn-tabs { justify-self: center; }
+.app-act { justify-self: end; gap: 8px; }
+.app-bar .app-nut-o { width: 38px; padding: 0; }
+@media (max-width: 1359px) { .app-bar .app-dao { width: 38px; padding: 0; } .app-dao .dao-chu { display: none; } }
+
+/* Tài khoản: nút tròn chữ cái đầu, bấm mở menu có email và nút Đăng xuất */
+.app-tk { position: relative; display: block; }
+.app-tk > summary { list-style: none; cursor: pointer; }
+.app-tk > summary::-webkit-details-marker { display: none; }
+.app-bar .app-tk-nut { gap: 4px; padding: 0 8px 0 4px; border-radius: 999px; }
+.app-tk-anh {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(150deg, #fff3c2, var(--app-gold, #f2c230)); color: var(--app-red-dam, #8e0c1f);
+  font-size: 14px; font-weight: 800; line-height: 1; box-shadow: inset 0 -1px 0 rgba(120, 60, 0, 0.25);
+}
+.app-tk-mui { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+.app-tk[open] .app-tk-mui { transform: rotate(180deg); }
+.app-tk-menu {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 5; display: grid; gap: 2px;
+  width: max-content; min-width: 240px; max-width: min(320px, calc(100vw - 24px)); padding: 14px;
+  border-radius: 14px; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line);
+  box-shadow: 0 18px 40px -12px rgba(60, 0, 10, 0.38);
+}
+.app-tk[open] .app-tk-menu { animation: dn-hien 0.16s ease-out both; }
+.app-tk-nhan { margin: 0; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-fg-muted); }
+.app-bar .app-tk-menu #app-email {
+  display: block; max-width: none; margin: 0 0 10px; font-size: 14px; font-weight: 600;
+  color: var(--color-fg); white-space: normal; overflow-wrap: anywhere;
+}
+.app-bar .app-tk-menu .app-btn {
+  width: 100%; justify-content: center; color: var(--app-red-dam, #8e0c1f); box-shadow: none;
+  background: color-mix(in oklab, var(--app-red, #c8102e) 8%, var(--color-panel));
+  border-color: color-mix(in oklab, var(--app-red, #c8102e) 28%, transparent);
+}
+.app-bar .app-tk-menu .app-btn:hover { background: color-mix(in oklab, var(--app-red, #c8102e) 15%, var(--color-panel)); border-color: color-mix(in oklab, var(--app-red, #c8102e) 45%, transparent); }
+:root[data-theme="dark"] .app-bar .app-tk-menu .app-btn { color: #ffd6d6; }
+.app-tk-thoat svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .app-name { font-size: 15.5px; font-weight: 700; }
 .app-org { font-size: 12px; }
 @media (min-width: 721px) {
@@ -48,7 +86,7 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
   :root[data-theme="dark"] .app-bar .dn-tabs button[aria-selected="true"] svg { stroke: #ffe58a; }
 }
 /* Màn vừa: thanh chọn phần xuống hàng thứ hai của thanh trên, nhãn ngắn */
-@media (min-width: 721px) and (max-width: 1179px) {
+@media (min-width: 721px) and (max-width: 1239px) {
   .app-bar-in { grid-template-columns: minmax(0, 1fr) auto; }
   .app-bar .dn-tabs { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
   .app-bar .dn-tabs .tab-dai { display: none; }
@@ -71,6 +109,15 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .dn-lede { grid-area: lede; font-size: 14.5px; max-width: 90ch; color: var(--color-fg-muted); }
 .dn-xuat { grid-area: xuat; flex-direction: column; align-items: flex-end; gap: 6px; align-self: end; }
 .dn-xuat-g { max-width: 30ch; text-align: right; font-size: 12.5px; }
+/* Đồng hồ giờ Việt Nam và giờ cập nhật số liệu, góc phải đầu trang */
+.dn-gio-khoi { display: grid; justify-items: end; gap: 2px; margin-bottom: 6px; }
+.dn-head .dn-gio {
+  position: static; display: flex; align-items: baseline; gap: 10px; margin: 0;
+  font-family: var(--chu-don); font-size: 11.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-fg-muted);
+}
+.dn-head .dn-gio-so { font-size: 22px; font-weight: 700; letter-spacing: 0.02em; color: var(--dn-accent); }
+.dn-head .app-cap { display: block; margin: 0; font-size: 12px; color: var(--color-fg-muted); }
+.dn-head .app-cap:empty { display: none; }
 .dn-tiles { grid-area: tiles; margin-top: 12px; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 /* Thẻ số liệu thấp hơn */
@@ -147,8 +194,10 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
   .dn-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "lede" "xuat" "tiles"; row-gap: 10px; }
   .dn-title { font-size: 22px; }
   .dn-lede { font-size: 14px; }
-  .dn-xuat { flex-direction: row; align-items: center; }
+  .dn-xuat { flex-direction: row; flex-wrap: wrap; align-items: center; }
   .dn-xuat-g { display: none; }
+  .dn-gio-khoi { flex: 1 0 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin: 0; }
+  .dn-head .dn-gio-so { font-size: 18px; }
 
   /* Thẻ số liệu: dải vuốt ngang thay vì xếp dọc bốn thẻ */
   .dn-tiles {

@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="assets/css/mau-sac.css">
   <link rel="stylesheet" href="assets/css/nhip.css">
   <link rel="stylesheet" href="assets/css/ho-so.css">
-  <link rel="stylesheet" href="assets/css/bo-cuc.css?v=7">
+  <link rel="stylesheet" href="assets/css/bo-cuc.css?v=8">
   <script src="assets/js/config.js"></script>
   <script src="assets/js/vendor/d3.v7.min.js"></script>
   <script src="assets/js/dn-runtime.js"></script>
@@ -56,13 +56,16 @@
         <button type="button" role="tab" id="tab-tiep-nhan" data-tab="tiep-nhan" aria-controls="tiep-nhan" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="tab-dai">Tiếp nhận báo cáo</span><span class="tab-ngan">Báo cáo</span></button>
       </nav>
       <div class="app-act">
-        <span class="app-cap" id="app-cap-nhat" aria-live="polite"></span>
-        <button class="app-btn" id="app-lam-moi" type="button" aria-label="Làm mới số liệu" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Làm mới</span></button>
-        <button class="app-btn app-dao" id="app-giao-dien" type="button" aria-pressed="false" aria-label="Chuyển sang giao diện tối"><span class="dao-bieu" aria-hidden="true"><span class="dao-nua"></span><span class="dao-tay"><span class="dao-cham"></span></span></span><span class="dao-chu">Đảo màu</span></button>
-        <div class="app-tk" id="app-tai-khoan" hidden>
-          <span id="app-email"></span>
-          <button class="app-btn" id="app-dang-xuat" type="button">Đăng xuất</button>
-        </div>
+        <button class="app-btn app-nut-o" id="app-lam-moi" type="button" aria-label="Làm mới số liệu" title="Làm mới số liệu" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+        <button class="app-btn app-dao" id="app-giao-dien" type="button" aria-pressed="false" aria-label="Chuyển sang giao diện tối" title="Đảo màu giao diện"><span class="dao-bieu" aria-hidden="true"><span class="dao-nua"></span><span class="dao-tay"><span class="dao-cham"></span></span></span><span class="dao-chu">Đảo màu</span></button>
+        <details class="app-tk" id="app-tai-khoan" hidden>
+          <summary class="app-btn app-tk-nut" aria-label="Tài khoản đăng nhập" title="Tài khoản"><span class="app-tk-anh" id="app-tk-anh" aria-hidden="true"></span><svg class="app-tk-mui" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
+          <div class="app-tk-menu">
+            <p class="app-tk-nhan">Đang đăng nhập</p>
+            <p class="app-tk-email" id="app-email"></p>
+            <button class="app-btn app-tk-thoat" id="app-dang-xuat" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span>Đăng xuất</span></button>
+          </div>
+        </details>
       </div>
     </div>
   </header>
@@ -76,6 +79,10 @@
           <span data-lede="chua" hidden>CSDL chưa có số liệu báo cáo của các đảng bộ. Khi báo cáo tháng đầu tiên được xử lý vào CSDL, bản đồ, bảng xếp hạng và các biểu theo nội dung tự cập nhật.</span>
         </p>
         <div class="dn-xuat">
+          <div class="dn-gio-khoi">
+            <p class="dn-gio" aria-hidden="true"><span>Đồng Nai, Việt Nam</span><span class="dn-gio-so" id="dn-gio-so">--:--</span></p>
+            <p class="app-cap" id="app-cap-nhat" aria-live="polite"></p>
+          </div>
           <button class="app-btn dn-xuat-b" type="button" data-xuat="thanh-pho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span>Xuất báo cáo toàn thành phố</span><small>Word</small></button>
           <span class="dn-xuat-g">Bấm vào một xã, phường trên bản đồ để xuất báo cáo riêng của đơn vị.</span>
         </div>
@@ -464,6 +471,6 @@
   <script src="assets/js/dn-ho-so.js"></script>
   <script src="assets/js/dn-bao-cao.js?v=2"></script>
   <script src="assets/js/dn-tot-te.js?v=1"></script>
-  <script src="assets/js/dn-khoi-dong.js?v=4"></script>
+  <script src="assets/js/dn-khoi-dong.js?v=5"></script>
 </body>
 </html>
