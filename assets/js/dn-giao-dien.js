@@ -156,6 +156,17 @@
     vach.style.transform = `translateX(${b.offsetLeft}px)`;
     if (tucThi) requestAnimationFrame(() => vach.classList.remove('khong-truot'));
   };
+  /* Bấm một phần: ô trắng và chữ nhún xuống rồi bật lại */
+  let choNhun = false;
+  const nhun = () => {
+    if (giam()) return;
+    const b = nav.querySelector('[aria-selected="true"]');
+    [vach, b].forEach((x) => { if (!x) return; x.classList.remove('nhun'); void x.offsetWidth; x.classList.add('nhun'); });
+  };
+  if (nav) {
+    nav.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[role="tab"]')) choNhun = true; }, true);
+    nav.addEventListener('animationend', (e) => { if (e.animationName && e.animationName.startsWith('tab-nhun')) e.target.classList.remove('nhun'); });
+  }
   const daXem = new Set();
   const moTabGoc = DN.moTab;
   DN.moTab = (id) => {
@@ -164,6 +175,7 @@
     moTabGoc(id);
     const moi = document.getElementById(id);
     datVach(false);
+    if (choNhun) { choNhun = false; nhun(); }
     if (moi && moi !== cu) {
       if (!giam()) { moi.classList.remove('vao'); void moi.offsetWidth; moi.classList.add('vao'); }
       if (!daXem.has(id) && APP && daCoSoLieu) lanDau(moi);

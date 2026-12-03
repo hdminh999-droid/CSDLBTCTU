@@ -141,8 +141,7 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .dn-noi { position: absolute; z-index: 2; }
 .dn-noi.dn-ctrls, .dn-noi.dn-legend {
   padding: 10px 12px; border-radius: 14px;
-  background: color-mix(in oklab, var(--color-panel) 88%, transparent);
-  -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+  background: color-mix(in oklab, var(--color-panel) 95%, transparent);
   border: 1px solid var(--color-border-line);
   box-shadow: 0 6px 20px -8px color-mix(in oklab, var(--color-fg) 30%, transparent);
 }
@@ -157,7 +156,7 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .dn-zoom-pm .dn-btn:hover { background: var(--color-panel); }
 
 .dn-zoom-vung { right: 12px; bottom: 12px; display: flex; gap: 6px; }
-.dn-zoom-vung .dn-btn { min-height: 34px; padding: 6px 12px; font-size: 13px; border-radius: 999px; background: color-mix(in oklab, var(--color-panel) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 4px 14px -6px color-mix(in oklab, var(--color-fg) 30%, transparent); }
+.dn-zoom-vung .dn-btn { min-height: 34px; padding: 6px 12px; font-size: 13px; border-radius: 999px; background: color-mix(in oklab, var(--color-panel) 96%, transparent); box-shadow: 0 4px 14px -6px color-mix(in oklab, var(--color-fg) 30%, transparent); }
 
 .dn-noi.dn-legend { left: 12px; bottom: 12px; width: min(290px, calc(100% - 24px)); max-height: calc(100% - 140px); overflow: auto; border-top: 1px solid var(--color-border-line); }
 .dn-noi.dn-legend .dn-lg-t { font-size: 13px; line-height: 1.3; }
@@ -227,6 +226,31 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 
   .dn-side { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Nhẹ máy ----------
+   Lớp kính mờ (backdrop-filter) bắt trình duyệt làm mờ lại phần nền phía sau từng khối ở mỗi khung hình khi cuộn trang
+   hay kéo bản đồ, và mỗi khối giữ thêm một lớp ảnh trong bộ nhớ đồ họa. Sau các thẻ chỉ là mảng màu dịu nên bỏ làm mờ
+   nhìn gần như không khác. Vẫn giữ làm mờ cho thanh trên và các lớp phủ chỉ hiện khi mở (đăng nhập, phóng to, hồ sơ). */
+.dn-tile, .dn-card, .dn-mapcard, .dn-sl, .dn-detail, .dn-phong-the, .app-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dn-tip { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in oklab, var(--color-panel) 96%, transparent); }
+.dn-mapcard::after { display: none; }
+
+/* ---------- Thanh chọn phần: bấm thì ô trắng nhún xuống rồi bật lại ---------- */
+@keyframes tab-nhun {
+  0% { translate: 0 0; }
+  38% { translate: 0 3px; box-shadow: 0 1px 3px -1px rgba(80, 0, 10, 0.45), inset 0 -1px 0 var(--app-gold, #f2c230); }
+  72% { translate: 0 -1px; }
+  100% { translate: 0 0; }
+}
+@keyframes tab-nhun-chu {
+  0% { translate: 0 0; scale: 1; }
+  38% { translate: 0 3px; scale: 0.96; }
+  72% { translate: 0 -1px; scale: 1.01; }
+  100% { translate: 0 0; scale: 1; }
+}
+.app-tab-chi.nhun { animation: tab-nhun 0.46s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+.dn-tabs button.nhun { animation: tab-nhun-chu 0.46s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+@media (prefers-reduced-motion: reduce) { .app-tab-chi.nhun, .dn-tabs button.nhun { animation: none; } }
 
 /* ---------- Chân trang: một dòng, căn giữa, chữ đậm ---------- */
 .app-foot { justify-content: center; text-align: center; }

@@ -58,22 +58,25 @@
     });
   };
 
-  const anTip = (m) => { m.tip.attr('hidden', ''); };
+  const anTip = (m) => { m.tip.attr('hidden', ''); m.tipKhoa = null; };
+  /* Chỉ dựng lại nội dung và đo kích thước khi chuột sang đơn vị khác; di chuột trong cùng đơn vị chỉ dời vị trí */
   const hienTip = (m, ev, ma) => {
     const [x, y] = d3.pointer(ev, m.el);
     const mk = DN.st.metric;
-    const r = DN.dv(ma);
     const t = m.tip.node();
-    t.replaceChildren();
-    const h = el('div', 'dn-tip-h');
-    h.append(el('strong', null, r ? DN.tenDv(r.ten) : DN.tenNgan(ma)), el('span', 'dn-tip-ma', ` ${ma}`));
-    t.append(h, el('div', null, `${DN.M[mk].ngan}: ${DN.chu(mk, DN.giaTri(mk, ma))}`));
-    if (r) t.append(el('div', 'dn-tip-phu', `Có số liệu ${DN.so(r.so_co_dl, DN.f0)}/${DN.so(r.so_nd, DN.f0)} nội dung · kỳ gần nhất ${DN.ky(r.ky_moi_nhat)}`));
-    m.tip.attr('hidden', null);
-    const W = m.el.clientWidth;
-    const H = m.el.clientHeight;
-    const tw = t.offsetWidth;
-    const th = t.offsetHeight;
+    const khoa = `${ma}|${mk}`;
+    if (m.tipKhoa !== khoa) {
+      const r = DN.dv(ma);
+      t.replaceChildren();
+      const h = el('div', 'dn-tip-h');
+      h.append(el('strong', null, r ? DN.tenDv(r.ten) : DN.tenNgan(ma)), el('span', 'dn-tip-ma', ` ${ma}`));
+      t.append(h, el('div', null, `${DN.M[mk].ngan}: ${DN.chu(mk, DN.giaTri(mk, ma))}`));
+      if (r) t.append(el('div', 'dn-tip-phu', `Có số liệu ${DN.so(r.so_co_dl, DN.f0)}/${DN.so(r.so_nd, DN.f0)} nội dung · kỳ gần nhất ${DN.ky(r.ky_moi_nhat)}`));
+      m.tip.attr('hidden', null);
+      m.tipKhoa = khoa;
+      m.tipCo = [m.el.clientWidth, m.el.clientHeight, t.offsetWidth, t.offsetHeight];
+    }
+    const [W, H, tw, th] = m.tipCo;
     let lx = x + 14;
     let ly = y + 14;
     if (lx + tw > W - 6) lx = x - tw - 14;
@@ -196,7 +199,11 @@
       const m = {el: e, svg, goc, lop, tip, tb, k: 1, kich: '', dl: null, proj: null, path: null, nhanDs: []};
       m.zoom = d3.zoom().scaleExtent([1, 16])
         .filter((ev) => (ev.type === 'wheel' ? (ev.ctrlKey || ev.metaKey) : !ev.button) && ev.type !== 'dblclick')
-        .on('zoom', (ev) => { goc.attr('transform', ev.transform); m.t = ev.transform; m.k = ev.transform.k; capNhatNhan(m); });
+        .on('zoom', (ev) => {
+          goc.attr('transform', ev.transform); m.t = ev.transform; m.k = ev.transform.k;
+          /* Con lăn, kéo có thể bắn nhiều lần trong một khung hình: nhãn chỉ tính lại một lần mỗi khung */
+          if (!m.henNhan) m.henNhan = requestAnimationFrame(() => { m.henNhan = 0; capNhatNhan(m); });
+        });
       svg.call(m.zoom);
       svg.on('pointerleave', () => anTip(m));
       DN.banDo = m;

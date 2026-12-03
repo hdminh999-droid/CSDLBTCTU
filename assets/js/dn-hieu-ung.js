@@ -130,12 +130,22 @@
   }
 
   /* ---------- Ánh sáng trên mặt kính chạy theo con trỏ ---------- */
-  document.addEventListener('pointermove', (e) => {
-    const t = e.target.closest && e.target.closest('.dn-tile, .dn-card, .dn-mapcard');
-    if (!t) return;
-    const r = t.getBoundingClientRect();
-    t.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    t.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }, {passive: true});
+  /* Gom về một lần mỗi khung hình; bỏ khung bản đồ (vùng lớn, đã có chú thích nổi) để kéo, rê bản đồ không phải vẽ lại cả khung */
+  if (!window.matchMedia || window.matchMedia('(hover: hover)').matches) {
+    let henSang = 0;
+    let cuoi = null;
+    document.addEventListener('pointermove', (e) => {
+      cuoi = e;
+      if (henSang) return;
+      henSang = requestAnimationFrame(() => {
+        henSang = 0;
+        const t = cuoi.target && cuoi.target.closest && cuoi.target.closest('.dn-tile, .dn-card');
+        if (!t) return;
+        const r = t.getBoundingClientRect();
+        t.style.setProperty('--mx', `${cuoi.clientX - r.left}px`);
+        t.style.setProperty('--my', `${cuoi.clientY - r.top}px`);
+      });
+    }, {passive: true});
+  }
 
 })();
