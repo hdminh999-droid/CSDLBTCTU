@@ -104,7 +104,7 @@
     {runs: [[r('Nơi nhận:', {b: true, i: true, sz: 12})], ...noiNhan.map((x) => [r(x, {sz: 11})])], can: 'left'},
     {runs: [[r('BAN TỔ CHỨC THÀNH ỦY', {b: true, sz: 14})], [r('')], [r('')], [r('')]], can: 'center'},
   ]}], {khongVien: true});
-  const ghiChu = (ky) => doan([r(`Ghi chú: số liệu tạm tính theo báo cáo của các đơn vị đã cập nhật vào cơ sở dữ liệu theo dõi, đánh giá chất lượng${ky ? ` (kỳ gần nhất ${ky})` : ''}; phục vụ theo dõi, đôn đốc tiến độ thực hiện. Kết quả đánh giá, xếp loại chính thức do cấp có thẩm quyền quyết định theo Quy định số 847-QĐ/TU.`, {i: true, sz: 13})]);
+  const ghiChu = (ky) => doan([r(`Ghi chú: số liệu tạm tính theo báo cáo của các đơn vị đã cập nhật vào cơ sở dữ liệu theo dõi, đánh giá chất lượng${ky ? ` (kỳ gần nhất ${ky})` : ''}; phục vụ theo dõi, đôn đốc tiến độ thực hiện. Kết quả đánh giá, xếp loại chính thức do cấp có thẩm quyền quyết định.`, {i: true, sz: 13})]);
 
   const MUC_TEN = {V: 'Vượt', 'Đ': 'Đạt', 'KĐ': 'Không đạt'};
   const mucCua = (x) => x.muc_tam_tinh || x.muc_chot || x.muc_so_lieu || null;
@@ -148,7 +148,7 @@
     let b = dauVanBan(`tiến độ thực hiện Bộ tiêu chí đánh giá, xếp loại chất lượng năm ${nam} của ${ten}`, ky !== '—' ? `(số liệu đến kỳ ${ky})` : '');
 
     b += muc('I. TÌNH HÌNH CHUNG');
-    b += doan(`Theo báo cáo của ${ten} đã cập nhật vào cơ sở dữ liệu theo dõi, đánh giá chất lượng năm ${nam}${ky !== '—' ? ` (kỳ gần nhất tháng ${ky})` : ''}, kết quả thực hiện ${nNd} nội dung theo Bộ tiêu chí ban hành kèm theo Quy định số 847-QĐ/TU như sau:`);
+    b += doan(`Theo báo cáo của ${ten} đã cập nhật vào cơ sở dữ liệu theo dõi, đánh giá chất lượng năm ${nam}${ky !== '—' ? ` (kỳ gần nhất tháng ${ky})` : ''}, kết quả thực hiện ${nNd} nội dung theo Bộ tiêu chí đánh giá như sau:`);
     b += doan(`- Về số liệu: có số liệu ${nCo}/${nNd} nội dung (${pt(nCo, nNd)}); chưa có số liệu ${nNd - nCo} nội dung.`);
     b += doan(`- Về mức tạm tính: ${nV + nD} nội dung đạt mức “Đạt” trở lên (Vượt ${nV}; Đạt ${nD}), chiếm ${pt(nV + nD, nV + nD + nKD)} số nội dung đã có mức; ${nKD} nội dung chưa đạt.`);
     b += doan(`- Về tiến độ: ${nCham} nội dung chậm so với tiến độ thời gian; ${nCB} nội dung có cảnh báo cần theo dõi.`);
@@ -227,7 +227,7 @@
     let b = dauVanBan(`tiến độ thực hiện Bộ tiêu chí đánh giá, xếp loại chất lượng năm ${nam} của các đảng bộ trực thuộc Thành ủy`, ky !== '—' ? `(số liệu đến kỳ ${ky})` : '');
 
     b += muc('I. TÌNH HÌNH CHUNG');
-    b += doan(`Thực hiện Quy định số 847-QĐ/TU về Bộ tiêu chí đánh giá, xếp loại chất lượng đối với các đảng bộ và cơ quan, đơn vị trực thuộc Thành ủy năm ${nam}, Ban Tổ chức Thành ủy tổng hợp tiến độ thực hiện của ${dv.length} đảng bộ trực thuộc từ báo cáo của các đơn vị đã cập nhật vào cơ sở dữ liệu theo dõi${ky !== '—' ? ` (kỳ gần nhất tháng ${ky})` : ''} như sau:`);
+    b += doan(`Ban Tổ chức Thành ủy tổng hợp tiến độ thực hiện Bộ tiêu chí đánh giá, xếp loại chất lượng năm ${nam} của ${dv.length} đảng bộ trực thuộc từ báo cáo của các đơn vị đã cập nhật vào cơ sở dữ liệu theo dõi${ky !== '—' ? ` (kỳ gần nhất tháng ${ky})` : ''} như sau:`);
     b += doan(`- Về số liệu: ${so(tq.co_du_lieu, DN.f0)}/${dv.length} đảng bộ đã có số liệu; cơ sở dữ liệu đã xử lý ${so(tq.so_bao_cao, DN.f0)} báo cáo của các đơn vị trong năm.`);
     b += doan(`- Về mức tạm tính: trên tổng số ${DN.f0(nNd)} nội dung của các đảng bộ, có ${DN.f0(v + d + kd)} nội dung đã có mức (Vượt ${DN.f0(v)}; Đạt ${DN.f0(d)}; Không đạt ${DN.f0(kd)}), tỷ lệ đạt mức “Đạt” trở lên ${pt(v + d, v + d + kd)}; ${DN.f0(Math.max(0, nNd - v - d - kd))} nội dung chưa có số liệu, chưa có mức.`);
     b += doan(`- Về tiến độ: ${DN.f0(tong('so_cham'))} nội dung chậm so với tiến độ thời gian; ${DN.f0(tong('so_canh_bao'))} nội dung có cảnh báo cần theo dõi.`);
