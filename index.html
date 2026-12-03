@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="assets/css/mau-sac.css">
   <link rel="stylesheet" href="assets/css/nhip.css">
   <link rel="stylesheet" href="assets/css/ho-so.css">
-  <link rel="stylesheet" href="assets/css/bo-cuc.css?v=11">
+  <link rel="stylesheet" href="assets/css/bo-cuc.css?v=12">
   <script src="assets/js/config.js"></script>
   <script src="assets/js/vendor/d3.v7.min.js"></script>
   <script src="assets/js/dn-runtime.js"></script>
@@ -228,7 +228,7 @@
       </section>
 
       <section class="dn-sec" id="xep-hang" role="tabpanel" aria-labelledby="tab-xep-hang" hidden>
-        <h2 class="dn-h2">Xếp hạng theo điểm tạm tính trong từng nhóm</h2>
+        <h2 class="dn-h2">Xếp hạng các đảng bộ trong từng nhóm</h2>
         <p class="dn-mo">Điểm phục vụ so sánh, xếp thứ tự trong nhóm; không thay thế kết quả xếp loại chính thức. Bấm vào một dòng để xem đơn vị trên bản đồ.</p>
         <div class="dn-ctrls">
           <label class="dn-ctl">Nhóm
@@ -245,6 +245,28 @@
           <h3 class="dn-h3">Điểm tạm tính của từng đảng bộ</h3>
           <p class="dn-mo">Mỗi chấm là một đảng bộ, màu theo xu hướng xếp loại; bấm vào chấm để xem đơn vị trên bản đồ.</p>
           <div class="dn-chart" id="bieu-xep-hang" data-draw="xh_bieu" data-source="don_vi"></div>
+        </div>
+        <div class="dn-card tt-the xn-the" id="xh-noi-dung">
+          <div class="tt-dau">
+            <div>
+              <h3 class="dn-h3">Xếp hạng theo từng nội dung đánh giá</h3>
+              <p class="dn-mo">Xếp theo mức của nội dung (<span class="tt-chu-v">Vượt</span>, <span class="tt-chu-d">Đạt</span>, <span class="tt-chu-kd">Không đạt</span>); cùng mức thì tỷ lệ thực hiện so với chỉ tiêu cao hơn đứng trước. Lọc nhóm ở ô “Nhóm” phía trên.</p>
+            </div>
+            <div class="tt-nhom" role="group" aria-label="Cách xem">
+              <button type="button" data-xn-xem="nd" aria-pressed="true">Theo nội dung</button>
+              <button type="button" data-xn-xem="dv" aria-pressed="false">Theo đơn vị</button>
+              <button type="button" data-xn-xem="tat_ca" aria-pressed="false">Toàn bộ</button>
+            </div>
+          </div>
+          <div class="xn-chon">
+            <label class="dn-ctl" data-xn-cho="nd">Nội dung đánh giá
+              <select class="dash-select" id="xn-nd"><option>Đang tải…</option></select>
+            </label>
+            <label class="dn-ctl" data-xn-cho="dv" hidden>Đơn vị
+              <select class="dash-select" id="xn-dv"><option>Đang tải…</option></select>
+            </label>
+          </div>
+          <div class="xn-bieu" data-draw="xh_nd" data-source="dg don_vi tieu_chi"></div>
         </div>
         <details class="dn-sl">
           <summary>Bảng xếp hạng chi tiết</summary>
@@ -471,6 +493,7 @@
   <script src="assets/js/dn-ho-so.js"></script>
   <script src="assets/js/dn-bao-cao.js?v=2"></script>
   <script src="assets/js/dn-tot-te.js?v=1"></script>
+  <script src="assets/js/dn-xh-nd.js?v=1"></script>
   <script src="assets/js/dn-khoi-dong.js?v=5"></script>
 </body>
 </html>

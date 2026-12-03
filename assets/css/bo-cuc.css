@@ -235,6 +235,94 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
   .dn-side { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ---------- Xếp hạng theo từng nội dung đánh giá ---------- */
+.xn-the { margin-top: 16px; }
+.xn-chon { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.xn-chon .dn-ctl { flex: 1 1 420px; max-width: 820px; display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; }
+.xn-chon .dn-ctl[hidden] { display: none; }
+.xn-chon select { width: 100%; min-width: 0; }
+.xn-bieu { display: grid; gap: 12px; min-width: 0; }
+.xn-dau-nd, .xn-tom { display: grid; gap: 6px; }
+.xn-tieu-de { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.xn-tom-chu { margin: 0; font-size: 13.5px; color: var(--color-fg-muted); }
+.xn-tom-chu b { color: var(--color-fg); font-variant-numeric: tabular-nums; }
+.xn-dem b { margin-right: 1px; }
+.xn-dem-v b { color: color-mix(in oklab, var(--color-ok) 75%, var(--color-fg)); }
+.xn-dem-kd b { color: color-mix(in oklab, var(--color-bad) 80%, var(--color-fg)); }
+.xn-co { display: flex; gap: 1px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--dn-track); }
+.xn-co > span { display: block; height: 100%; }
+
+.xn-cuon {
+  max-height: min(640px, 72vh); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  border: 1px solid var(--color-border-line); border-radius: 12px; background: var(--color-panel);
+}
+.xn-ds { list-style: none; margin: 0; padding: 4px; display: grid; }
+.xn-dong {
+  appearance: none; width: 100%; border: 0; background: none; font: inherit; color: var(--color-fg); text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: 38px minmax(140px, 1.15fr) minmax(100px, 2fr) 64px 92px; align-items: center; gap: 12px;
+  padding: 6px 10px; border-radius: 9px;
+}
+.xn-dong:hover { background: color-mix(in oklab, var(--color-fg) 5%, transparent); }
+.xn-dong:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+.xn-cot-dau {
+  position: sticky; top: 0; z-index: 1; cursor: default; padding-top: 8px; padding-bottom: 8px;
+  background: var(--color-panel); border-bottom: 1px solid var(--color-border-line); border-radius: 0;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-fg-muted);
+}
+.xn-cot-dau:hover { background: var(--color-panel); }
+.xn-cot-dau > span:nth-child(1), .xn-cot-dau > span:nth-child(4) { text-align: right; }
+.xn-cot-dau > span:nth-child(5) { text-align: right; }
+.xn-hang { text-align: right; font-size: 13px; font-weight: 700; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.xn-dau .xn-hang { color: color-mix(in oklab, var(--color-ok) 72%, var(--color-fg)); }
+.xn-cuoi .xn-hang { color: color-mix(in oklab, var(--color-bad) 80%, var(--color-fg)); }
+.xn-ten { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.xn-ten b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xn-ten small { flex: none; font-size: 11.5px; color: var(--color-fg-muted); }
+.xn-nd-t { min-width: 0; font-size: 13.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.xn-thanh { position: relative; display: block; height: 12px; border-radius: 6px; background: var(--dn-track); overflow: hidden; }
+.xn-p { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; }
+.xn-thanh-dt { background: repeating-linear-gradient(135deg, var(--m) 0 6px, color-mix(in oklab, var(--m) 55%, var(--color-panel)) 6px 12px); }
+.xn-vach { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--color-fg); opacity: 0.45; }
+.xn-so { text-align: right; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.xn-muc, .xn-hang-nhom { justify-self: end; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.xn-hang-nhom b { font-size: 14px; color: var(--color-fg); }
+.xn-muc[data-m="V"], .xn-hang-nhom[data-m="V"] b { color: color-mix(in oklab, var(--color-ok) 75%, var(--color-fg)); }
+.xn-muc[data-m="Đ"] { color: color-mix(in oklab, var(--color-ok) 45%, var(--color-fg)); }
+.xn-muc[data-m="KĐ"], .xn-hang-nhom[data-m="KĐ"] b { color: color-mix(in oklab, var(--color-bad) 80%, var(--color-fg)); }
+.xn-chua { opacity: 0.6; }
+
+/* Bảng màu toàn bộ */
+.xn-chu { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; font-size: 12.5px; color: var(--color-fg-muted); }
+.xn-chu-o { display: inline-flex; align-items: center; gap: 6px; }
+.xn-chu-o i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid color-mix(in oklab, var(--color-fg) 10%, transparent); }
+.xn-cuon-nhiet { padding: 0 6px 6px 0; }
+.xn-nhiet { display: grid; grid-template-columns: minmax(118px, 150px) repeat(var(--c, 26), 20px); gap: 3px; width: max-content; }
+.xn-goc, .xn-cot, .xn-dv { position: sticky; background: var(--color-panel); font: inherit; border: 0; padding: 0; color: var(--color-fg-muted); }
+.xn-goc { top: 0; left: 0; z-index: 3; display: flex; align-items: end; padding: 6px 8px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.xn-cot { top: 0; z-index: 2; height: 30px; padding-top: 6px; font-size: 11px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; border-radius: 0 0 5px 5px; }
+.xn-lh { position: sticky; top: 0; z-index: 2; height: 24px; padding: 5px 4px 0; background: var(--color-panel); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-fg-muted); white-space: nowrap; border-bottom: 2px solid var(--dn-track); }
+.xn-nhiet-2 .xn-cot { top: 24px; }
+.xn-khe { display: block; }
+.xn-khe-dau { position: sticky; top: 0; z-index: 2; background: var(--color-panel); }
+.xn-nhiet-2 .xn-khe-2 { top: 24px; }
+.xn-dong-nd { grid-template-columns: 38px minmax(200px, 2fr) minmax(100px, 1.6fr) 64px 92px; }
+.xn-cot:hover, .xn-dv:hover { color: var(--color-fg); background: color-mix(in oklab, var(--color-fg) 6%, var(--color-panel)); }
+.xn-dv { left: 0; z-index: 1; height: 18px; padding: 0 8px; text-align: left; font-size: 12.5px; font-weight: 600; color: var(--color-fg); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 5px; }
+.xn-o { display: block; height: 18px; border-radius: 4px; cursor: pointer; }
+.xn-o:hover { outline: 2px solid var(--color-fg); outline-offset: 0; }
+.xn-o-k { cursor: default; background: none; box-shadow: inset 0 0 0 1px var(--dn-track); }
+.xn-o-k:hover { outline: 0; }
+.xn-cot:focus-visible, .xn-dv:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+
+@media (max-width: 720px) {
+  .xn-dong { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 6px; }
+  .xn-dong > .xn-thanh { grid-column: 2; grid-row: 2; }
+  .xn-dong > .xn-muc, .xn-dong > .xn-hang-nhom { grid-column: 3; grid-row: 1; }
+  .xn-dong > .xn-so { grid-column: 3; grid-row: 2; font-size: 13px; }
+  .xn-cot-dau { display: none; }
+  .xn-cuon { max-height: 70vh; }
+}
+
 /* ---------- Nhẹ máy ----------
    Lớp kính mờ (backdrop-filter) bắt trình duyệt làm mờ lại phần nền phía sau từng khối ở mỗi khung hình khi cuộn trang
    hay kéo bản đồ, và mỗi khối giữ thêm một lớp ảnh trong bộ nhớ đồ họa. Sau các thẻ chỉ là mảng màu dịu nên bỏ làm mờ
