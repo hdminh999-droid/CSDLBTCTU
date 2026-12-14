@@ -1,0 +1,173 @@
+/* NỀN — bảng màu, chữ, khoảng cách, bo góc, bóng dùng chung cho toàn trang.
+   Nguyên tắc:
+   1. Đỏ cờ, vàng sao dành cho thanh trên, nút chính và biểu tượng. Trong vùng số liệu, màu đỏ chỉ có một nghĩa: chưa đạt.
+   2. Kính mờ chỉ dùng cho lớp điều khiển nổi trên bản đồ; số liệu nằm trên mặt giấy đặc.
+   3. Hai phông: Archivo (dáng hẹp, đậm) cho tiêu đề và chữ số lớn; Be Vietnam Pro cho chữ đọc.
+   4. Bo góc bốn bậc, bóng ba bậc; không dùng ngoài thang. */
+:root {
+  /* Thương hiệu */
+  --do: #c4161c;
+  --do-dam: #a60f17;
+  --do-tham: #7f0b12;
+  --vang: #f4c542;
+  --vang-dam: #9a6f05;
+
+  /* Trung tính (tên biến giữ theo mã vẽ biểu đồ, bản đồ) */
+  --color-bg: #f3f0eb;
+  --color-panel: #ffffff;
+  --mat-2: #f8f6f2;
+  --color-fg: #1e1917;
+  --color-fg-muted: #635a55;
+  --muc-3: #8e8580;
+  --color-border-line: #e6e0d8;
+  --ke-dam: #d0c8be;
+  --san: #e4dfd6;
+  --san-lc: #ece8e1;
+
+  /* Thang mức (bản đồ, biểu đồ, nhãn mức). Bộ bốn màu xếp loại đã kiểm bằng phép đo khoảng cách màu:
+     mọi cặp tách nhau với mắt thường và với người khó phân biệt đỏ, lục (ΔE ≥ 8 theo mô phỏng). */
+  --m-xs: #08605a;
+  --m-tot: #66b998;
+  --m-lime: #d3e39a;
+  --m-ht: #f2c14e;
+  --m-vn: #f4d57a;
+  --m-cam: #e8923a;
+  --m-kht: #d2452e;
+  --m-xs-chu: #fff;
+  --m-kht-chu: #fff;
+
+  /* Trạng thái và dãy màu biểu đồ */
+  --color-ok: #0a6b5d;
+  --color-warn: #c98a12;
+  --color-bad: #d2452e;
+  --c1: #1f5fbf;
+  --c2: #b8661f;
+  --c3: #6a4fb3;
+  --c4: #2b8c8c;
+  --dn-none: color-mix(in oklab, var(--color-fg) 9%, var(--color-panel));
+  --dn-v: var(--m-xs);
+  --dn-d: var(--m-tot);
+  --dn-kd: var(--m-kht);
+  --dn-track: color-mix(in oklab, var(--color-fg) 8%, transparent);
+  --dn-accent: var(--color-fg);
+
+  /* Chữ */
+  --chu: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --chu-td: "Archivo", "Be Vietnam Pro", system-ui, "Segoe UI", Arial, sans-serif;
+  --c-12: 12px; --c-13: 13px; --c-14: 14px; --c-15: 15px; --c-17: 17px; --c-20: 20px; --c-24: 24px; --c-30: 30px; --c-38: 38px;
+
+  /* Khoảng cách theo bội số 4 */
+  --k-1: 4px; --k-2: 8px; --k-3: 12px; --k-4: 16px; --k-5: 20px; --k-6: 24px; --k-8: 32px; --k-10: 40px; --k-14: 56px;
+
+  /* Bo góc, bóng */
+  --r-1: 8px; --r-2: 12px; --r-3: 18px; --r-4: 26px;
+  --bong-1: 0 1px 2px rgba(30, 25, 23, 0.05);
+  --bong-2: 0 2px 6px rgba(30, 25, 23, 0.06), 0 14px 36px -14px rgba(30, 25, 23, 0.26);
+  --bong-3: 0 40px 110px -28px rgba(30, 25, 23, 0.5), 0 6px 18px rgba(30, 25, 23, 0.08);
+
+  /* Kính của lớp điều khiển nổi */
+  --kinh: color-mix(in srgb, var(--color-panel) 74%, transparent);
+  --kinh-vien: rgba(255, 255, 255, 0.7);
+  --kinh-sang: rgba(255, 255, 255, 0.85);
+  --kinh-mo: blur(22px) saturate(170%);
+
+  /* Nhịp chuyển động */
+  --e-ra: cubic-bezier(0.16, 1, 0.3, 1);
+  --e-lon: cubic-bezier(0.22, 1, 0.36, 1);
+  --e-chuyen: cubic-bezier(0.4, 0.3, 0, 1);
+  --e-xoay: cubic-bezier(0.65, 0, 0.35, 1);
+  --e-thoat: cubic-bezier(0.7, 0, 0.84, 0);
+
+  /* Khung */
+  --bar-h: 58px;
+  --rong: 1240px;
+  --le: clamp(16px, 3vw, 40px);
+
+  /* Biến cũ còn được mã dùng tới */
+  --cds-radius: var(--r-3);
+  --cds-surface-popover: var(--color-panel);
+  --cds-border: var(--color-border-line);
+  --cds-shadow-popover: var(--bong-2);
+  --cds-text-secondary: var(--color-fg-muted);
+  --app-red: var(--do);
+  --app-gold: var(--vang);
+  color-scheme: light;
+}
+
+/* Giao diện tối (người xem tự bật bằng nút đảo màu; không theo cài đặt của trình duyệt) */
+:root[data-theme="dark"] {
+  --do: #d93a3f;
+  --vang-dam: #f4c542;
+  --color-bg: #131011;
+  --color-panel: #1d1819;
+  --mat-2: #252021;
+  --color-fg: #f3ede9;
+  --color-fg-muted: #b5aaa5;
+  --muc-3: #8a7f7b;
+  --color-border-line: #342c2d;
+  --ke-dam: #4a4041;
+  --san: #171314;
+  --san-lc: #1e191a;
+  --m-xs: #1b8f8a;
+  --m-tot: #86d2ae;
+  --m-lime: #dbea9f;
+  --m-ht: #eec050;
+  --m-vn: #f6e2a6;
+  --m-cam: #ef9a48;
+  --m-kht: #f4724f;
+  --m-xs-chu: #031f1d;
+  --m-kht-chu: #2a0a04;
+  --color-ok: #45bda0;
+  --color-warn: #e3a83a;
+  --color-bad: #f4724f;
+  --c1: #6fa2ee;
+  --c2: #df9a5c;
+  --c3: #a58be8;
+  --c4: #4fb8b8;
+  --bong-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --bong-2: 0 2px 6px rgba(0, 0, 0, 0.35), 0 16px 40px -14px rgba(0, 0, 0, 0.7);
+  --bong-3: 0 40px 110px -28px rgba(0, 0, 0, 0.85), 0 6px 18px rgba(0, 0, 0, 0.4);
+  --kinh: color-mix(in srgb, var(--color-panel) 70%, transparent);
+  --kinh-vien: rgba(255, 255, 255, 0.1);
+  --kinh-sang: rgba(255, 255, 255, 0.12);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-h) + 16px); }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  background: var(--color-bg); color: var(--color-fg);
+  font-family: var(--chu); font-size: var(--c-15); line-height: 1.5;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+button, select, input { font-family: inherit; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+[hidden] { display: none !important; }
+::selection { background: var(--vang); color: #1e1917; }
+:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; border-radius: 4px; }
+
+/* Vùng số liệu */
+.dn { display: block; font-size: var(--c-15); line-height: 1.5; color: var(--color-fg); }
+.dn *, .dn *::before, .dn *::after { min-width: 0; }
+:where(.dn) p { margin: 0; }
+
+/* Thang chữ */
+.dn-title, .dn-h2, .tq-ten, .dn-phong-dau h2, .app-cua-the h2, .san-so-o b, .dn-tile-v b, .dn-ring-v, .tq-o-so, .hs-pt, .hs-giatri b, .mm-2, .dn-so-lon {
+  font-family: var(--chu-td); font-stretch: 78%; font-weight: 750; letter-spacing: -0.005em; font-feature-settings: "tnum" 1;
+}
+.dn-title { margin: 0; font-size: var(--c-30); line-height: 1.14; text-wrap: balance; }
+.dn-h2 { margin: 0; font-size: var(--c-30); line-height: 1.16; text-wrap: balance; }
+.dn-h3 { margin: 0; font-size: var(--c-15); line-height: 1.35; font-weight: 600; }
+.dn-h4 { margin: var(--k-4) 0 var(--k-2); font-size: var(--c-15); font-weight: 600; }
+.dn-mo { color: var(--color-fg-muted); font-size: var(--c-14); max-width: 78ch; }
+.dn-loi { color: color-mix(in oklab, var(--color-bad) 80%, var(--color-fg)); font-size: var(--c-14); }
+.dn-nw { white-space: nowrap; }
+
+.app-skip { position: absolute; left: -9999px; top: 8px; z-index: 120; padding: 8px 14px; border-radius: var(--r-1); background: var(--color-fg); color: var(--color-panel); text-decoration: none; }
+.app-skip:focus { left: 12px; }
+
+@media print {
+  :root { --color-bg: #fff; }
+  body { background: #fff; }
+}

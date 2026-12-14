@@ -28,8 +28,12 @@
     const toi = g === 'dark';
     goc.setAttribute('data-theme', toi ? 'dark' : 'light');
     nutGd.setAttribute('aria-pressed', toi ? 'true' : 'false');
-    nutGd.setAttribute('aria-label', toi ? 'Đang dùng giao diện tối. Bấm để về giao diện màu' : 'Đang dùng giao diện màu. Bấm để đảo sang giao diện tối');
-    nutGd.title = toi ? 'Về giao diện màu' : 'Đảo sang giao diện tối';
+    nutGd.setAttribute('aria-label', toi ? 'Đang dùng giao diện tối. Bấm để về giao diện sáng' : 'Đang dùng giao diện sáng. Bấm để đảo sang giao diện tối');
+    nutGd.title = toi ? 'Về giao diện sáng' : 'Đảo sang giao diện tối';
+    const mt = document.querySelector('meta[name="theme-color"]');
+    if (mt) mt.content = toi ? '#7f0b12' : '#B3121A';
+    const cs = document.querySelector('meta[name="color-scheme"]');
+    if (cs) cs.content = toi ? 'dark' : 'light';
     try { localStorage.setItem('dn_gd', toi ? 'dark' : 'light'); } catch (e) { /* bỏ qua */ }
   };
   /* Màu của bản đồ, biểu đồ đều lấy từ biến CSS nên đổi giao diện không cần vẽ lại */
@@ -77,6 +81,7 @@
     $('app-email').textContent = p.email || 'Đã đăng nhập';
     baoTam('');
     cap.textContent = 'Đang tải số liệu…';
+    nutMoi.classList.add('dang-quay');
     if (!p.email) {
       try {
         const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {headers: {Authorization: `Bearer ${p.t}`}});
@@ -146,14 +151,17 @@
   nutMoi.addEventListener('click', () => {
     if (!phien || phien.het < Date.now() + 30000) { thoatPhien('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.'); return; }
     cap.textContent = 'Đang làm mới…';
+    nutMoi.classList.add('dang-quay');
     APP.nap();
   });
 
   APP.khiXong((t) => {
     cap.textContent = `Cập nhật lúc ${t.toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'})}`;
+    nutMoi.classList.remove('dang-quay');
     baoTam('');
   });
   APP.khiLoi((e) => {
+    nutMoi.classList.remove('dang-quay');
     if (e.ma === 401) { thoatPhien('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.'); return; }
     if (e.ma === 403 || e.ma === 404) {
       thoatPhien(`Tài khoản ${email || 'vừa đăng nhập'} chưa được chia sẻ CSDL hoặc thư mục báo cáo (${e.message}). Liên hệ người quản trị để được chia sẻ đích danh.`);

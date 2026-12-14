@@ -10,6 +10,34 @@
     return e;
   };
 
+  /* Phần bản đồ bị các bảng điều khiển nổi che (trái, phải, trên, dưới; px). Dùng vị trí theo bố cục (offset*)
+     nên không lệch khi bảng đang trượt vào. Màn hình hẹp các bảng xếp dọc ngoài bản đồ: lề bằng 0. */
+  const leChe = (e) => {
+    const le = {l: 0, r: 0, t: 0, b: 0};
+    const san = e.closest('.san');
+    const W = e.offsetWidth;
+    const H = e.offsetHeight;
+    if (!san || !W || !H) return le;
+    const x0 = e.offsetLeft;
+    const y0 = e.offsetTop;
+    san.querySelectorAll('[data-che]').forEach((x) => {
+      const w = x.offsetWidth;
+      const h = x.offsetHeight;
+      if (!w || !h || x.offsetParent !== e.offsetParent) return;
+      const l = x.offsetLeft - x0;
+      const t = x.offsetTop - y0;
+      if (l >= W || l + w <= 0 || t >= H || t + h <= 0) return;
+      const k = x.dataset.che;
+      if (k === 'trai') le.l = Math.max(le.l, l + w);
+      else if (k === 'phai') le.r = Math.max(le.r, W - l);
+      else if (t + h / 2 > H / 2) le.b = Math.max(le.b, H - t);
+      else le.t = Math.max(le.t, t + h);
+    });
+    if (W - le.l - le.r < 240) { le.l = 0; le.r = 0; }
+    if (H - le.t - le.b < 240) { le.t = 0; le.b = 0; }
+    return le;
+  };
+
   let doCtx = null;
   const doRong = (chu, font) => {
     if (doCtx === null) { const c = document.createElement('canvas'); doCtx = (c.getContext && c.getContext('2d')) || false; }
@@ -68,17 +96,18 @@
     const h = el('div', 'dn-tip-h');
     h.append(el('strong', null, r ? DN.tenDv(r.ten) : DN.tenNgan(ma)), el('span', 'dn-tip-ma', ` ${ma}`));
     t.append(h, el('div', null, `${DN.M[mk].ngan}: ${DN.chu(mk, DN.giaTri(mk, ma))}`));
-    if (r) t.append(el('div', 'dn-tip-phu', `Có số liệu ${DN.so(r.so_co_dl, DN.f0)}/${DN.so(r.so_nd, DN.f0)} nội dung · kỳ gần nhất ${DN.ky(r.ky_moi_nhat)}`));
+    if (r) t.append(el('div', 'dn-tip-phu', `Có số liệu ${DN.so(r.so_co_dl, DN.f0)}/${DN.so(r.so_nd, DN.f0)} nội dung, kỳ gần nhất ${DN.ky(r.ky_moi_nhat)}`));
     m.tip.attr('hidden', null);
     const W = m.el.clientWidth;
     const H = m.el.clientHeight;
     const tw = t.offsetWidth;
     const th = t.offsetHeight;
+    const le = m.le || {l: 0, r: 0, t: 0, b: 0};
     let lx = x + 14;
     let ly = y + 14;
-    if (lx + tw > W - 6) lx = x - tw - 14;
-    if (ly + th > H - 6) ly = y - th - 14;
-    m.tip.style('left', `${Math.max(6, lx)}px`).style('top', `${Math.max(6, ly)}px`);
+    if (lx + tw > W - le.r - 6) lx = x - tw - 14;
+    if (ly + th > H - le.b - 6) ly = y - th - 14;
+    m.tip.style('left', `${Math.max(le.l + 6, lx)}px`).style('top', `${Math.max(le.t + 6, ly)}px`);
   };
 
   const hinhHoc = (g) => {
@@ -97,20 +126,25 @@
   const coDiem = (p) => DN.coSo(p.lx) && DN.coSo(p.ly);
   const diem = (p) => [+p.lx, +p.ly];
 
-  const veHinh = (m, rows, W, H) => {
+  const veHinh = (m, rows, W, H, le) => {
     const ft = vung(m, rows);
     const vien = ft.find((f) => f.properties.lop === 'ranh_tp');
     const xa = ft.filter((f) => f.properties.lop === 'xa');
     const nen = ft.filter((f) => f.properties.lop === 'lan_can');
-    const pad = Math.max(10, Math.min(W, H) * 0.035);
+    const pad = Math.max(12, Math.min(W - le.l - le.r, H - le.t - le.b) * 0.04);
+    m.le = le;
     m.svg.attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H);
-    m.proj = d3.geoMercator().fitExtent([[pad, pad], [W - pad, H - pad]], vien || {type: 'FeatureCollection', features: xa});
+    m.proj = d3.geoMercator().fitExtent([[le.l + pad, le.t + pad], [W - le.r - pad, H - le.b - pad]], vien || {type: 'FeatureCollection', features: xa});
     m.path = d3.geoPath(m.proj);
     m.zoom.translateExtent([[-W * 0.25, -H * 0.25], [W * 1.25, H * 1.25]]);
     m.svg.call(m.zoom.transform, d3.zoomIdentity);
     m.t = d3.zoomIdentity;
     m.k = 1;
     m.lop.nen.selectAll('path').data(nen).join('path').attr('class', 'dn-lc').attr('d', m.path);
+    if (nen.length && m.mat) {
+      const [[bx0, by0], [bx1, by1]] = m.path.bounds({type: 'FeatureCollection', features: nen});
+      m.mat.forEach((x) => x.attr('x', bx0).attr('y', by0).attr('width', Math.max(1, bx1 - bx0)).attr('height', Math.max(1, by1 - by0)));
+    }
     const ff = phong(m);
     m.twNen = new Map(nen.map((f) => { const s = String(f.properties.ten || ''); return [s, doRong(s, `italic 400 12px ${ff}`) + s.length * 0.5]; }));
     m.lop.nhanNen.selectAll('text').data(nen.filter((f) => coDiem(f.properties)))
@@ -156,7 +190,11 @@
     const W = m.el.clientWidth;
     const H = m.el.clientHeight;
     const tg = itDongTac() ? 0 : 450;
-    if (kieu === 'in' || kieu === 'out') { m.svg.transition().duration(tg ? 250 : 0).call(m.zoom.scaleBy, kieu === 'in' ? 1.6 : 1 / 1.6); return; }
+    if (kieu === 'in' || kieu === 'out') {
+      const le = m.le || {l: 0, r: 0, t: 0, b: 0};
+      m.svg.transition().duration(tg ? 250 : 0).call(m.zoom.scaleBy, kieu === 'in' ? 1.6 : 1 / 1.6, [le.l + (W - le.l - le.r) / 2, le.t + (H - le.t - le.b) / 2]);
+      return;
+    }
     let khung = null;
     if (kieu === 'bh') {
       const a = m.proj(KHU_BH[0]);
@@ -173,8 +211,11 @@
     let t = d3.zoomIdentity;
     if (khung) {
       const [[x0, y0], [x1, y1]] = khung;
-      const s = Math.max(1, Math.min(9, 0.94 / Math.max((x1 - x0) / W, (y1 - y0) / H)));
-      t = d3.zoomIdentity.translate(W / 2, H / 2).scale(s).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+      const le = m.le || {l: 0, r: 0, t: 0, b: 0};
+      const w = W - le.l - le.r;
+      const h = H - le.t - le.b;
+      const s = Math.max(1, Math.min(9, 0.94 / Math.max((x1 - x0) / w, (y1 - y0) / h)));
+      t = d3.zoomIdentity.translate(le.l + w / 2, le.t + h / 2).scale(s).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
     }
     m.svg.transition().duration(tg).call(m.zoom.transform, t);
   };
@@ -183,9 +224,16 @@
     mount(e) {
       const svg = d3.select(e).append('svg').attr('class', 'dn-svg').attr('role', 'img')
         .attr('aria-label', 'Bản đồ 95 xã, phường thành phố Đồng Nai, tô màu theo chỉ số đang chọn');
+      /* Lớp các tỉnh lân cận mờ dần ra rìa, để bản đồ hòa vào nền của sân */
+      const defs = svg.append('defs');
+      const rg = defs.append('radialGradient').attr('id', 'dn-mo-nen-g');
+      rg.append('stop').attr('offset', 0.6).attr('stop-color', '#fff').attr('stop-opacity', 1);
+      rg.append('stop').attr('offset', 1).attr('stop-color', '#fff').attr('stop-opacity', 0);
+      const mat = defs.append('mask').attr('id', 'dn-mo-nen').attr('maskUnits', 'userSpaceOnUse');
+      const matO = mat.append('rect').attr('fill', 'url(#dn-mo-nen-g)');
       const goc = svg.append('g');
       const lop = {
-        nen: goc.append('g').attr('class', 'dn-g-nen'),
+        nen: goc.append('g').attr('class', 'dn-g-nen').attr('mask', 'url(#dn-mo-nen)'),
         nhanNen: goc.append('g').attr('class', 'dn-g-nhan-nen'),
         xa: goc.append('g').attr('class', 'dn-g-xa'),
         vien: goc.append('g').attr('class', 'dn-g-vien'),
@@ -193,12 +241,33 @@
       };
       const tip = d3.select(e).append('div').attr('class', 'dn-tip').attr('hidden', '');
       const tb = d3.select(e).append('p').attr('class', 'dn-map-msg').attr('hidden', '');
-      const m = {el: e, svg, goc, lop, tip, tb, k: 1, kich: '', dl: null, proj: null, path: null, nhanDs: []};
+      const nhac = d3.select(e).append('p').attr('class', 'dn-map-nhac').attr('aria-hidden', 'true')
+        .text(`Giữ ${/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl'} và lăn chuột để phóng to bản đồ`);
+      const m = {el: e, svg, goc, lop, tip, tb, k: 1, kich: '', dl: null, proj: null, path: null, nhanDs: [], le: {l: 0, r: 0, t: 0, b: 0}, mat: [mat, matO]};
       m.zoom = d3.zoom().scaleExtent([1, 16])
         .filter((ev) => (ev.type === 'wheel' ? (ev.ctrlKey || ev.metaKey) : !ev.button) && ev.type !== 'dblclick')
         .on('zoom', (ev) => { goc.attr('transform', ev.transform); m.t = ev.transform; m.k = ev.transform.k; capNhatNhan(m); });
       svg.call(m.zoom);
       svg.on('pointerleave', () => anTip(m));
+      /* Lăn chuột không giữ Ctrl thì trang cuộn như thường; lăn liên tiếp trên bản đồ mới hiện lời nhắc */
+      let lan = 0;
+      let henLan = 0;
+      let henNhac = 0;
+      e.addEventListener('wheel', (ev) => {
+        if (ev.ctrlKey || ev.metaKey) { nhac.classed('hien', false); return; }
+        lan += 1;
+        clearTimeout(henLan);
+        henLan = setTimeout(() => { lan = 0; }, 400);
+        if (lan < 3) return;
+        nhac.classed('hien', true);
+        clearTimeout(henNhac);
+        henNhac = setTimeout(() => nhac.classed('hien', false), 1300);
+      }, {passive: true});
+      if ('ResizeObserver' in window) {
+        let hen = 0;
+        m.ro = new ResizeObserver(() => { clearTimeout(hen); hen = setTimeout(() => dash.draw('ban_do'), 140); });
+        m.ro.observe(e);
+      }
       DN.banDo = m;
       return m;
     },
@@ -213,9 +282,10 @@
       const W = e.clientWidth;
       const H = e.clientHeight;
       if (!W || !H) return;
-      const kich = `${W}x${H}`;
+      const le = leChe(e);
+      const kich = `${W}x${H}:${le.l},${le.r},${le.t},${le.b}`;
       if (m.kich !== kich || m.dl !== bd.data) {
-        veHinh(m, bd.data, W, H);
+        veHinh(m, bd.data, W, H, le);
         m.kich = kich;
         m.dl = bd.data;
       }
@@ -223,6 +293,7 @@
     },
     unmount(e, m) {
       m.svg.on('.zoom', null);
+      if (m.ro) m.ro.disconnect();
       if (DN.banDo === m) DN.banDo = null;
     },
   });
@@ -230,6 +301,8 @@
   dash.draw('chu_giai', (e) => {
     const mk = DN.st.metric;
     const M = DN.M[mk];
+    const ctCu = e.querySelector('.dn-lg-ct');
+    const dangMo = !!(ctCu && ctCu.open && ctCu.dataset.mk === mk);
     e.replaceChildren();
     let tieuDe = M.ten;
     if (mk === 'noi_dung') {
@@ -260,25 +333,127 @@
       li.append(o, el('span', 'dn-lg-l', c.l), el('span', 'dn-lg-s', `${DN.f0(dem.get(c))}`));
       ul.append(li);
     }
-    e.append(ul, el('p', 'dn-lg-n', M.ghi));
+    const ct = el('details', 'dn-lg-ct');
+    ct.dataset.mk = mk;
+    ct.open = dangMo;
+    ct.append(el('summary', null, 'Cách tính'), el('p', 'dn-lg-n', M.ghi));
+    e.append(ul, ct);
   });
 
-  dash.draw('chon_dv', (sel) => {
-    const d = dash.data('don_vi');
-    const ds = d.status === 'ok' ? d.data : [];
-    const nhom = new Map();
-    for (const r of ds) { if (!nhom.has(r.nhom)) nhom.set(r.nhom, []); nhom.get(r.nhom).push(r); }
-    const ten = {'Nhóm 1': 'Nhóm 1 – Đảng bộ phường', 'Nhóm 2': 'Nhóm 2 – Đảng bộ xã', 'Nhóm 3': 'Nhóm 3 – Công an, Quân sự', 'Nhóm 4': 'Nhóm 4 – Khối thành phố'};
-    const opts = [new Option(d.status === 'ok' ? 'Chọn đảng bộ…' : 'Đang tải danh sách…', '')];
-    for (const [k, rs] of nhom) {
-      const g = document.createElement('optgroup');
-      g.label = ten[k] || k || 'Khác';
-      for (const r of rs) g.append(new Option(`${r.ma} – ${DN.tenDv(r.ten)}`, r.ma));
-      opts.push(g);
-    }
-    sel.replaceChildren(...opts);
-    sel.value = DN.st.sel || '';
-    sel.onchange = () => DN.chon(sel.value || null, true);
+  /* Ô tìm đảng bộ: gõ tên hoặc mã (không cần dấu), chọn bằng phím mũi tên và Enter; phím "/" đưa con trỏ vào ô */
+  const boDau = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  const TEN_NHOM = {'Nhóm 1': 'Đảng bộ phường', 'Nhóm 2': 'Đảng bộ xã', 'Nhóm 3': 'Công an, Quân sự', 'Nhóm 4': 'Khối thành phố'};
+  const svgTim = () => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('aria-hidden', 'true');
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', '11'); c.setAttribute('cy', '11'); c.setAttribute('r', '6.5');
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', 'M16 16l4.5 4.5');
+    s.append(c, p);
+    return s;
+  };
+  dash.draw('tim_dv', {
+    mount(e) {
+      const o = el('div', 'tim-o');
+      const inp = el('input');
+      inp.type = 'search';
+      inp.id = 'tim-dv-o';
+      inp.placeholder = 'Tìm đảng bộ theo tên hoặc mã';
+      inp.autocomplete = 'off';
+      inp.spellcheck = false;
+      inp.setAttribute('role', 'combobox');
+      inp.setAttribute('aria-label', 'Tìm đảng bộ theo tên hoặc mã');
+      inp.setAttribute('aria-autocomplete', 'list');
+      inp.setAttribute('aria-expanded', 'false');
+      inp.setAttribute('aria-controls', 'tim-dv-ds');
+      const phim = el('kbd', 'tim-phim', '/');
+      phim.title = 'Bấm phím / để tìm';
+      o.append(svgTim(), inp, phim);
+      const ds = el('ul', 'tim-ds');
+      ds.id = 'tim-dv-ds';
+      ds.setAttribute('role', 'listbox');
+      ds.setAttribute('aria-label', 'Đảng bộ');
+      ds.hidden = true;
+      e.append(o, ds);
+      const st = {inp, ds, rows: [], muc: [], i: -1};
+      const dong = () => { ds.hidden = true; st.i = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
+      const danh = (i) => {
+        st.i = i;
+        st.muc.forEach((li, j) => li.setAttribute('aria-selected', j === i ? 'true' : 'false'));
+        const li = st.muc[i];
+        if (li) { inp.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({block: 'nearest'}); } else inp.removeAttribute('aria-activedescendant');
+      };
+      const chon = (ma) => { inp.value = ''; dong(); inp.blur(); DN.chon(ma, true); };
+      const ve = () => {
+        const q = boDau(inp.value.trim());
+        const mk = DN.st.metric;
+        const loc = st.rows.filter((r) => !q || r.khoa.includes(q));
+        ds.replaceChildren();
+        st.muc = [];
+        if (!st.rows.length) ds.append(el('li', 'tim-rong', 'Đang tải danh sách đảng bộ…'));
+        else if (!loc.length) ds.append(el('li', 'tim-rong', `Không có đảng bộ nào khớp “${inp.value.trim()}”.`));
+        let nhom = null;
+        for (const r of loc) {
+          if (r.nhom !== nhom) {
+            nhom = r.nhom;
+            const g = el('li', 'tim-nhom', TEN_NHOM[nhom] || nhom || 'Khác');
+            g.setAttribute('role', 'presentation');
+            ds.append(g);
+          }
+          const li = el('li', 'tim-mc');
+          li.id = `tim-dv-${r.ma}`;
+          li.setAttribute('role', 'option');
+          li.setAttribute('aria-selected', 'false');
+          const mau = el('span', 'tim-mau');
+          mau.style.setProperty('--o', DN.mau(mk, r.ma));
+          li.append(mau, el('span', 'tim-ten', r.ten), el('span', 'tim-ma', r.ma));
+          li.addEventListener('pointerdown', (ev) => ev.preventDefault());
+          li.addEventListener('click', () => chon(r.ma));
+          ds.append(li);
+          st.muc.push(li);
+        }
+        ds.hidden = false;
+        inp.setAttribute('aria-expanded', 'true');
+        danh(q && st.muc.length ? 0 : -1);
+      };
+      st.ve = ve;
+      inp.addEventListener('focus', ve);
+      inp.addEventListener('input', ve);
+      inp.addEventListener('blur', () => setTimeout(dong, 0));
+      inp.addEventListener('keydown', (ev) => {
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+          ev.preventDefault();
+          if (ds.hidden) { ve(); return; }
+          const n = st.muc.length;
+          if (n) danh(ev.key === 'ArrowDown' ? (st.i + 1) % n : (st.i - 1 + n) % n);
+        } else if (ev.key === 'Enter') {
+          const li = st.muc[st.i] || (st.muc.length === 1 ? st.muc[0] : null);
+          if (li) { ev.preventDefault(); chon(li.id.replace('tim-dv-', '')); }
+        } else if (ev.key === 'Escape') {
+          ev.stopPropagation();
+          if (inp.value) { inp.value = ''; ve(); } else inp.blur();
+        }
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        const a = document.activeElement;
+        if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+        if (document.documentElement.classList.contains('co-sheet') || document.documentElement.classList.contains('dn-khoa-cuon')) return;
+        if (!inp.offsetParent) return;
+        ev.preventDefault();
+        inp.focus();
+      });
+      return st;
+    },
+    update(e, st) {
+      const d = dash.data('don_vi');
+      st.rows = d.status === 'ok' ? d.data.map((r) => ({ma: r.ma, nhom: r.nhom, ten: DN.tenDv(r.ten), khoa: `${boDau(DN.tenDv(r.ten))} ${boDau(r.ma)}`})) : [];
+      st.inp.disabled = d.status === 'error';
+      if (!st.ds.hidden && document.activeElement === st.inp) st.ve();
+    },
   });
 
   dash.draw('chon_nd', (sel) => {
@@ -393,7 +568,9 @@
       b.type = 'button';
       b.style.setProperty('--o', DN.mau(mk, r.ma));
       b.setAttribute('aria-pressed', DN.st.sel === r.ma ? 'true' : 'false');
-      b.append(el('span', 'dn-khoi-t', DN.tenNgan(r.ma)), el('span', 'dn-khoi-g', `${r.ma} · ${DN.chu(mk, v)}`));
+      b.title = `${DN.tenDv(r.ten)} (${r.ma}): ${DN.chu(mk, v)}`;
+      b.setAttribute('aria-label', b.title);
+      b.append(el('span', 'dn-khoi-t', DN.tenNgan(r.ma)));
       b.addEventListener('click', () => DN.chon(r.ma));
       e.append(b);
     }

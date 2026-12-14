@@ -229,7 +229,7 @@
       ten.append(el('span', 'dn-ndc-so', r.stt), ` ${r.noi_dung}`);
       const parts = [['Vượt', r.n_v], ['Đạt', r.n_d], ['Không đạt', r.n_kd], ['Chưa có mức', r.n_chua]].map(([t, n]) => ({ten: t, n: +n || 0, c: m[t]}));
       const tong = r.n_dv || d3.sum(parts, (p) => p.n);
-      const v = el('b', 'dn-ndc-v', DN.coSo(r.ty_le_dat) ? `${DN.so(r.ty_le_dat)}%` : '—');
+      const v = el('b', 'dn-ndc-v', DN.coSo(r.ty_le_dat) ? `${DN.f1(+r.ty_le_dat)}%` : '—');
       v.dataset.source = 'theo_nd';
       v.dataset.field = 'ty_le_dat';
       v.dataset.where = `ma_nd=${encodeURIComponent(r.ma_nd)}`;
@@ -307,10 +307,12 @@
     const W = Math.max(260, e.clientWidth);
     const r0 = W < 480 ? 4.5 : 5.5;
     const m = {l: 10, r: 14, t: 34, b: 28};
-    const x = d3.scaleLinear().domain([0, 100]).range([m.l, W - m.r]);
+    /* Trục điểm bắt đầu từ mốc tròn chục ngay dưới điểm thấp nhất (vị trí chấm không cần gốc 0), để các chấm không dồn về một phía */
+    const thap = Math.max(0, Math.min(60, Math.floor((d3.min(rs, (r) => +r.diem) - 3) / 10) * 10));
+    const x = d3.scaleLinear().domain([thap, 100]).range([m.l + 6, W - m.r]);
     let yCur = m.t;
     const bands = nhoms.map((n) => {
-      const pts = rs.filter((r) => r.nhom === n).map((r) => ({r, x: x(Math.max(0, Math.min(100, +r.diem)))}));
+      const pts = rs.filter((r) => r.nhom === n).map((r) => ({r, x: x(Math.max(thap, Math.min(100, +r.diem)))}));
       const [a, b] = xepCho(pts, r0);
       const band = {n, pts, nhanY: yCur + 14, cy: yCur + 24 + r0 - a};
       yCur += 24 + (b - a) + 2 * r0 + 18;
@@ -319,19 +321,21 @@
     const H = yCur + m.b - 8;
     const svg = d3.select(e).append('svg').attr('class', 'dn-chart-svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H)
       .attr('role', 'img').attr('aria-label', `Điểm tạm tính của ${rs.length} đảng bộ theo nhóm`);
-    const ticks = [0, 20, 40, 60, 80, 100];
+    const ticks = d3.range(thap, 101, 10);
     svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'dn-grid')
       .attr('x1', (v) => Math.round(x(v)) + 0.5).attr('x2', (v) => Math.round(x(v)) + 0.5).attr('y1', m.t).attr('y2', H - m.b);
     svg.append('g').selectAll('text').data(ticks).join('text').attr('class', 'dn-tick').attr('text-anchor', 'middle')
       .attr('x', (v) => x(v)).attr('y', H - m.b + 16).text((v) => DN.f0(v));
-    vach(svg, x(66.7), m.t, H - m.b, 'Toàn bộ nội dung “Đạt” = 66,7', 'dn-ref', 'end');
+    if (thap < 66.7) vach(svg, x(66.7), m.t, H - m.b, 'Toàn bộ nội dung “Đạt” = 66,7 điểm', 'dn-ref', 'end');
     for (const b of bands) {
-      svg.append('text').attr('class', 'dn-band-t').attr('x', m.l).attr('y', b.nhanY).text(`${TEN_NHOM[b.n] || b.n} · ${DN.f0(b.pts.length)} đơn vị có điểm`);
+      const nhan = svg.append('text').attr('class', 'dn-band-t').attr('x', m.l).attr('y', b.nhanY);
+      nhan.append('tspan').text(TEN_NHOM[b.n] || b.n);
+      nhan.append('tspan').attr('class', 'dn-band-n').attr('dx', 10).text(`${DN.f0(b.pts.length)} đảng bộ có điểm`);
       for (const p of b.pts) {
         const c = svg.append('circle').attr('class', 'dn-cham').attr('cx', p.x).attr('cy', b.cy + p.y).attr('r', r0)
           .style('fill', mauXl(p.r.xu_huong)).classed('dn-cham-chon', p.r.ma === DN.st.sel);
         const node = c.node();
-        ganTip(node, e, () => [`${DN.tenDv(p.r.ten)} (${p.r.ma})`, `Điểm: ${DN.so(p.r.diem)}${DN.coSo(p.r.xep_hang) ? ` · hạng ${DN.f0(p.r.xep_hang)} trong nhóm` : ''}`, `Xu hướng: ${p.r.xu_huong}`]);
+        ganTip(node, e, () => [`${DN.tenDv(p.r.ten)} (${p.r.ma})`, `Điểm: ${DN.so(p.r.diem)}${DN.coSo(p.r.xep_hang) ? `, hạng ${DN.f0(p.r.xep_hang)} trong nhóm` : ''}`, `Xu hướng: ${p.r.xu_huong}`]);
         node.addEventListener('click', () => { DN.chon(p.r.ma, true); });
       }
     }

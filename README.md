@@ -11,16 +11,20 @@ Trang tĩnh theo dõi thực hiện Bộ tiêu chí ban hành kèm Quy định s
 | `index.html` | Trang chính |
 | `assets/js/config.js` | **Tệp cấu hình duy nhất cần sửa**: Client ID, mã bảng tính, mã thư mục, mốc năm, vùng đọc |
 | `assets/js/dn-runtime.js` | Đọc Google Sheets, Google Drive; chạy các phép tính và biểu đồ |
-| `assets/js/dn-khoi-dong.js` | Đăng nhập Google, làm mới; giao diện màu mặc định cho mọi người (không theo cài đặt sáng/tối của trình duyệt), người xem bấm nút **Đảo màu** để chuyển sang giao diện tối |
+| `assets/js/dn-khoi-dong.js` | Đăng nhập Google, làm mới; giao diện sáng mặc định cho mọi người (không theo cài đặt sáng/tối của trình duyệt), người xem bấm nút **Đảo màu** (biểu tượng nửa vầng tròn) để chuyển sang giao diện tối |
 | `assets/js/dn-dau.js` | Chạy sớm trong `<head>`: đặt giao diện người xem đã chọn, quyết định có chạy màn mở đầu hay không (tránh nháy màu) |
-| `assets/js/dn-nhip.js`, `assets/css/nhip.css` | Nhịp chuyển động: màn mở đầu kéo rèm, chữ trồi lên theo từng từ, chữ cuộn khi rê chuột, ô lớn dần từ góc, số cuộn kiểu đồng hồ cơ, đồng hồ giờ Việt Nam, chuyển phần và đổi màu hòa sắc; cờ tung bay |
-| `assets/js/dn-giao-dien.js`, `assets/css/chuyen-dong.css` | Thẻ trượt hồ sơ đơn vị, chi tiết nội dung; thanh chọn phần; hiệu ứng chuyển động (tự tắt khi thiết bị đặt giảm chuyển động) |
-| `assets/js/dn-*.js` | Bản đồ, biểu đồ, bảng, cách tính xu hướng xếp loại, điểm |
-| `assets/js/dn-hieu-ung.js`, `assets/css/hieu-ung.css` | Bấm vào ô tổng quan thì phóng to thành khung chi tiết; bề mặt kính mờ |
-| `assets/css/mau-sac.css` | Bảng màu: thanh trên đỏ cờ viền vàng, cờ Đảng và cờ Tổ quốc, điểm nhấn đỏ – vàng |
-| `assets/css/` | Giao diện; `fonts.css` khai báo phông Be Vietnam Pro, JetBrains Mono tự lưu trữ |
-| `assets/fonts/` | Phông Be Vietnam Pro, JetBrains Mono (giấy phép SIL Open Font License, tệp `OFL.txt`, `OFL-JetBrainsMono.txt`) |
-| `assets/js/dn-ho-so.js`, `assets/css/ho-so.css` | Hồ sơ đơn vị dạng khung nổi: tổng quan (số liệu chính, toàn cảnh các nội dung theo màu mức, danh sách cần đôn đốc), chi tiết từng nội dung |
+| `assets/js/dn-ban-do.js` | Bản đồ phủ hết sân, tự khớp vào khoảng trống giữa các bảng điều khiển nổi; chú giải; ô tìm đảng bộ; khối không theo địa bàn |
+| `assets/js/dn-giao-dien.js` | Khung nổi hồ sơ đơn vị, chi tiết nội dung; thanh chọn phần; danh sách cần quan tâm |
+| `assets/js/dn-hieu-ung.js` | Bấm vào ô tổng quan thì phóng to thành khung chi tiết |
+| `assets/js/dn-ho-so.js` | Hồ sơ đơn vị: số liệu chính, toàn cảnh các nội dung theo màu mức, danh sách cần đôn đốc, chi tiết từng nội dung |
+| `assets/js/dn-nhip.js` | Chuyển động: màn mở đầu, chuyển phần, đảo màu, chữ số cuộn |
+| `assets/js/dn-*.js` (còn lại) | Biểu đồ, bảng, cách tính xu hướng xếp loại, điểm |
+| `assets/css/nen.css` | **Bảng màu, phông chữ, khoảng cách, bo góc, bóng** dùng chung. Muốn đổi màu, cỡ chữ toàn trang thì sửa ở đây |
+| `assets/css/khung.css` | Thanh trên, thanh chọn phần, sân bản đồ và các bảng điều khiển nổi, cửa đăng nhập, bố cục theo cỡ màn hình |
+| `assets/css/thanh-phan.css` | Nút, ô chọn, ô tìm, thẻ, ô tổng quan, bản đồ, chú giải, bảng, biểu đồ |
+| `assets/css/khung-noi.css` | Khung nổi hồ sơ đơn vị, chi tiết nội dung, khung phóng to |
+| `assets/css/chuyen-dong.css` | Toàn bộ chuyển động (tự tắt khi thiết bị đặt giảm chuyển động) |
+| `assets/css/fonts.css`, `assets/fonts/` | Phông tự lưu trữ: Archivo (tiêu đề, chữ số lớn) và Be Vietnam Pro (chữ đọc); giấy phép SIL Open Font License (`OFL-Archivo.txt`, `OFL-BeVietnamPro.txt`) |
 | `assets/js/dn-bao-cao.js` | Xuất báo cáo Word (.docx) của từng đảng bộ và toàn thành phố, tạo ngay trên trình duyệt |
 | `assets/co-bay.svg` | Biểu tượng hai lá cờ tung bay dạng tệp riêng, dùng khi cần in ấn, tài liệu |
 | `data/dong_nai_ban_do.json` | Ranh giới 95 xã, phường (dữ liệu địa giới công khai, đã giản lược) |
@@ -92,15 +96,24 @@ Mở http://localhost:8000 (đã thêm vào Authorized JavaScript origins ở B�
 
 ## Xuất báo cáo
 
-- **Toàn thành phố:** nút *Xuất báo cáo toàn thành phố* ở đầu trang. Tệp Word gồm: tình hình chung; tiếp nhận báo cáo theo tháng (kèm danh sách đơn vị chưa có báo cáo tháng đang chọn ở mục Tiếp nhận báo cáo); kết quả theo nhóm; kết quả 26 nội dung của đảng bộ xã, phường; đảng bộ cần tập trung đôn đốc; phụ lục khổ ngang toàn bộ 101 đảng bộ.
-- **Từng đơn vị:** mở hồ sơ đơn vị (bấm xã, phường trên bản đồ hoặc chọn trong danh sách), bấm *Xuất báo cáo đơn vị*. Tệp gồm: tình hình chung; kết quả theo lĩnh vực; nội dung cần tập trung chỉ đạo, đôn đốc; kết quả từng nội dung.
+- **Toàn thành phố:** nút *Xuất báo cáo toàn thành phố* ở bảng bên trái bản đồ. Tệp Word gồm: tình hình chung; tiếp nhận báo cáo theo tháng (kèm danh sách đơn vị chưa có báo cáo tháng đang chọn ở mục Tiếp nhận báo cáo); kết quả theo nhóm; kết quả 26 nội dung của đảng bộ xã, phường; đảng bộ cần tập trung đôn đốc; phụ lục khổ ngang toàn bộ 101 đảng bộ.
+- **Từng đơn vị:** mở hồ sơ đơn vị (bấm xã, phường trên bản đồ, tìm trong ô tìm đảng bộ hoặc bấm một dòng ở bảng xếp hạng), bấm *Xuất báo cáo đơn vị*. Tệp gồm: tình hình chung; kết quả theo lĩnh vực; nội dung cần tập trung chỉ đạo, đôn đốc; kết quả từng nội dung.
 - Thể thức văn bản Đảng: khổ A4, Times New Roman, lề trên, dưới 2 cm, trái 3 cm, phải 1,5 cm, số trang giữa đầu trang từ trang 2. Số ký hiệu, nơi nhận, chữ ký để trống hoặc ghi sẵn để chỉnh trong Word trước khi ban hành.
 - Tệp tạo ngay trên máy người xem từ số liệu đang hiển thị, không gửi đi đâu; số liệu là tạm tính phục vụ theo dõi tiến độ, không gồm kết quả thẩm định.
 
+## Giao diện
+
+- **Bản đồ là trang.** Phần Bản đồ mở ra là thấy ngay bản đồ phủ hết màn hình dưới thanh đỏ. Bảng bên trái: bốn số chính, nút xuất báo cáo, chỉ số tô màu và chú giải. Bảng bên phải: ô tìm đảng bộ (gõ tên hoặc mã, không cần dấu; phím `/` đưa con trỏ vào ô), danh sách cần quan tâm, các đảng bộ không theo địa bàn. Giữ `Ctrl` (máy Mac: `⌘`) và lăn chuột để phóng to bản đồ.
+- **Kính mờ chỉ dùng cho lớp điều khiển nổi trên bản đồ.** Số liệu, bảng, biểu đồ nằm trên mặt giấy đặc để dễ đọc.
+- **Màu đỏ có hai việc tách bạch:** đỏ cờ ở thanh trên và nút chính; trong vùng số liệu, đỏ chỉ có nghĩa chưa đạt, không hoàn thành.
+- **Thang màu mức** (xuất sắc, tốt, hoàn thành, không hoàn thành; Vượt, Đạt, Không đạt) dùng một bộ màu thống nhất ở bản đồ, biểu đồ, bảng và hồ sơ đơn vị; khai báo trong `assets/css/nen.css` (các biến `--m-*`). Bốn màu xếp loại đã được kiểm bằng phép đo khoảng cách màu để người khó phân biệt đỏ, lục vẫn tách được.
+- Màn hình vừa (máy tính bảng): bản đồ đứng yên bên phải, các bảng xếp dọc bên trái. Điện thoại: các khối xếp dọc, thanh chọn phần nằm dưới cùng, hồ sơ đơn vị trượt từ dưới lên.
+
 ## Chuyển động
 
-- Màn mở đầu (rèm đỏ, hai lá cờ, dòng "Ban Tổ chức · Thành ủy Đồng Nai · Theo dõi Bộ tiêu chí 847") chạy khoảng 2 giây, mỗi thẻ trình duyệt một lần; không chặn thao tác bấm.
-- Bấm thanh chọn phần: phần cũ lùi lên mờ dần, phần mới trồi lên; bấm **Đảo màu**: toàn trang hòa sắc sang giao diện kia. Hai hiệu ứng này dùng View Transitions của trình duyệt (Chrome, Edge, Safari bản mới); trình duyệt chưa hỗ trợ thì đổi ngay, không lỗi.
+- Màn mở đầu (rèm đỏ, hai lá cờ, dòng "Ban Tổ chức Thành ủy Đồng Nai, Theo dõi Bộ tiêu chí 847") chạy khoảng 2 giây, mỗi thẻ trình duyệt một lần; không chặn thao tác bấm. Rèm kéo lên thì tiêu đề và các bảng điều khiển vào chỗ.
+- Bấm thanh chọn phần: phần cũ mờ dần, phần mới trồi lên, trang về đầu; bấm **Đảo màu**: toàn trang hòa sắc sang giao diện kia. Hai hiệu ứng này dùng View Transitions của trình duyệt (Chrome, Edge, Safari bản mới); trình duyệt chưa hỗ trợ thì đổi ngay, không lỗi.
+- Số liệu hiện lần đầu: vòng, thanh, cột lớn dần, chữ số cuộn. Không có hiệu ứng trang trí lặp lại khi cuộn trang.
 - Thiết bị đặt "giảm chuyển động" (Windows: Cài đặt › Trợ năng › Hiệu ứng hình ảnh; iPhone: Cài đặt › Trợ năng › Chuyển động) thì trang bỏ màn mở đầu và mọi hiệu ứng, nội dung hiện ngay.
 - Màu bản đồ, biểu đồ lấy theo biến màu của giao diện nên đổi giao diện không phải tải hoặc vẽ lại số liệu.
 

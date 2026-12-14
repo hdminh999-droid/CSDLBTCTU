@@ -131,7 +131,8 @@
     e.classList.remove('dash-skeleton');
     const t = tcChon();
     if (!t) return;
-    const phu = el('p', 'dn-mo', `Mã ${t.ma_nd} · ${t.nhom_lv || ''} · Kiểu theo dõi: ${t.kieu_td || '—'} · Hệ số khó: ${DN.so(t.he_so, DN.f0)}`);
+    const phu = el('p', 'dn-tt-nd');
+    for (const x of [`Mã ${t.ma_nd}`, t.nhom_lv ? (DN.tenLv ? DN.tenLv(t.nhom_lv) : t.nhom_lv) : '', `Kiểu theo dõi: ${t.kieu_td || '—'}`, `Hệ số khó ${DN.so(t.he_so, DN.f0)}`]) if (x) phu.append(el('span', null, x));
     const g = el('div', 'dn-muc3');
     for (const [k, l, v] of [['v', 'Mức “Vượt”', t.muc_v], ['d', 'Mức “Đạt”', t.muc_d], ['kd', 'Mức “Không đạt”', t.muc_kd]]) {
       const o = el('div', `dn-muc dn-muc-${k}`);
@@ -185,28 +186,52 @@
   });
 
   /* Xếp hạng */
+  /* Bảng xếp hạng: mỗi nhóm một đoạn, điểm kèm thanh ngang tô theo xu hướng xếp loại */
+  const TEN_NHOM_XH = {'Nhóm 1': 'Nhóm 1 – Đảng bộ phường', 'Nhóm 2': 'Nhóm 2 – Đảng bộ xã', 'Nhóm 3': 'Nhóm 3 – Công an, Quân sự', 'Nhóm 4': 'Nhóm 4 – Khối thành phố'};
+  const XU_NGAN = {'Hoàn thành xuất sắc nhiệm vụ': 'Hoàn thành xuất sắc', 'Hoàn thành tốt nhiệm vụ': 'Hoàn thành tốt', 'Hoàn thành nhiệm vụ': 'Hoàn thành', 'Không hoàn thành nhiệm vụ': 'Không hoàn thành'};
   dash.draw('xh_bang', (tb) => {
     const d = dash.data('don_vi');
     if (DN.baoLoi(tb, d.status)) return;
     const rs = d.data.filter((r) => !DN.st.nhom || r.nhom === DN.st.nhom)
       .sort((a, b) => String(a.nhom).localeCompare(String(b.nhom)) || (DN.coSo(b.diem) - DN.coSo(a.diem)) || ((+b.diem || 0) - (+a.diem || 0)) || String(a.ma).localeCompare(String(b.ma)));
     tb.replaceChildren();
+    let nhom = null;
     for (const r of rs) {
+      if (r.nhom !== nhom) {
+        nhom = r.nhom;
+        const g = el('tr', 'dn-grp');
+        const td = el('td', null, TEN_NHOM_XH[nhom] || nhom || 'Khác');
+        td.colSpan = 9;
+        g.append(td);
+        tb.append(g);
+      }
       const tr = el('tr', `dn-r-bam${r.ma === DN.st.sel ? ' dn-r-chon' : ''}`);
       tr.dataset.key = r.ma;
+      if (r.xep_loai_du_bao) tr.title = `Xếp loại dự báo theo Bộ tiêu chí: ${r.xep_loai_du_bao}`;
       tr.addEventListener('click', () => { DN.chon(r.ma, true); });
-      DN.td(tr, DN.so(r.xep_hang, DN.f0), 'dn-n');
-      DN.td(tr, r.ma, 'dn-n');
-      DN.td(tr, DN.tenDv(r.ten), 'dn-w2');
-      DN.td(tr, r.nhom, 'dn-nw');
-      DN.td(tr, DN.so(r.ty_le_co_dl), 'dn-n');
+      DN.td(tr, DN.so(r.xep_hang, DN.f0), 'dn-n xh-hang');
+      const ten = el('span', 'xh-ten');
+      ten.append(el('b', null, DN.tenDv(r.ten)), el('small', null, r.ma));
+      DN.td(tr, ten, 'xh-dv');
+      DN.td(tr, `${DN.f0(r.so_co_dl || 0)}/${DN.so(r.so_nd, DN.f0)}`, 'dn-n');
       DN.td(tr, DN.f0(r.so_v), 'dn-n');
       DN.td(tr, DN.f0(r.so_d), 'dn-n');
-      DN.td(tr, DN.f0(r.so_kd), 'dn-n');
+      DN.td(tr, DN.f0(r.so_kd), `dn-n${r.so_kd > 0 ? ' xh-kd' : ''}`);
       DN.td(tr, DN.so(r.so_canh_bao, DN.f0), 'dn-n');
-      DN.td(tr, DN.so(r.diem), 'dn-n');
-      DN.td(tr, r.xu_huong);
-      DN.td(tr, r.xep_loai_du_bao, 'dn-w3');
+      const mau = DN.mau('xu_huong', r.ma);
+      const o = el('span', 'xh-diem');
+      const thanh = el('span', 'xh-thanh');
+      const i = el('i');
+      i.style.width = `${DN.coSo(r.diem) ? Math.max(0, Math.min(100, +r.diem)) : 0}%`;
+      i.style.background = mau;
+      thanh.append(i);
+      o.append(el('b', null, DN.coSo(r.diem) ? DN.f1(+r.diem) : '—'), thanh);
+      DN.td(tr, o, 'xh-diem-o');
+      const xu = el('span', 'xh-xu');
+      const cham = el('i');
+      cham.style.background = mau;
+      xu.append(cham, XU_NGAN[r.xu_huong] || r.xu_huong || 'Chưa có mức');
+      DN.td(tr, xu);
       tb.append(tr);
     }
   });

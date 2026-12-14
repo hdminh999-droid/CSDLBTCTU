@@ -1,4 +1,4 @@
-/* Khung phóng to các ô tổng quan, ánh sáng trên mặt kính; điều hướng và chuyển động khác ở dn-giao-dien.js  */
+/* Khung phóng to các ô tổng quan; điều hướng và chuyển động khác ở dn-giao-dien.js */
 (function () {
   const DN = window.DN;
   const APP = window.DN_APP;
@@ -9,8 +9,10 @@
   const goc = document.documentElement;
 
   /* ---------- Bản vẽ trong khung phóng to: đơn vị có số liệu theo nhóm ---------- */
-  const TEN_NHOM = {'Nhóm 1': 'Nhóm 1 – Đảng bộ phường', 'Nhóm 2': 'Nhóm 2 – Đảng bộ xã', 'Nhóm 3': 'Nhóm 3 – Công an, Quân sự', 'Nhóm 4': 'Nhóm 4 – Khối thành phố'};
+  const TEN_DAI = {'Nhóm 1': 'Nhóm 1 – Đảng bộ phường', 'Nhóm 2': 'Nhóm 2 – Đảng bộ xã', 'Nhóm 3': 'Nhóm 3 – Công an, Quân sự', 'Nhóm 4': 'Nhóm 4 – Khối thành phố'};
+  const TEN_GON = {'Nhóm 1': 'Đảng bộ phường', 'Nhóm 2': 'Đảng bộ xã', 'Nhóm 3': 'Công an, Quân sự', 'Nhóm 4': 'Khối thành phố'};
   dash.draw('phu_nhom', (e) => {
+    const TEN_NHOM = e.dataset.gon ? TEN_GON : TEN_DAI;
     const d = dash.data('don_vi');
     if (DN.baoLoi(e, d.status)) return;
     e.replaceChildren();
@@ -68,9 +70,9 @@
       const a = tile.getBoundingClientRect();
       const b = the.getBoundingClientRect();
       the.animate([
-        {transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, borderRadius: '22px', opacity: 0.7},
+        {transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, borderRadius: '18px', opacity: 0.7},
         {transform: 'none', borderRadius: '26px', opacity: 1},
-      ], {duration: 720, easing: EASE, fill: 'none'});
+      ], {duration: 620, easing: EASE, fill: 'none'});
       $('.dn-phong-noi', lop).animate([{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], {duration: 360, delay: 220, easing: EASE, fill: 'backwards'});
       nen.animate([{opacity: 0}, {opacity: 1}], {duration: 320, easing: 'ease-out'});
     }
@@ -95,7 +97,7 @@
     $('.dn-phong-noi', lop).animate([{opacity: 1}, {opacity: 0}], {duration: 160, fill: 'forwards'});
     const an = the.animate([
       {transform: 'none', opacity: 1},
-      {transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, borderRadius: '22px', opacity: 0.4},
+      {transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, borderRadius: '18px', opacity: 0.4},
     ], {duration: 420, easing: EASE, fill: 'forwards'});
     an.onfinish = () => { xong(); the.getAnimations().forEach((x) => x.cancel()); nen.getAnimations().forEach((x) => x.cancel()); $('.dn-phong-noi', lop).getAnimations().forEach((x) => x.cancel()); };
   };
@@ -111,8 +113,7 @@
         $$('#chon-chi-so').forEach((s) => { s.value = cs; s.dispatchEvent(new Event('change')); });
       }
       DN.moTab(t);
-      const sec = document.getElementById(t);
-      if (sec) sec.scrollIntoView({behavior: giamDong() ? 'auto' : 'smooth', block: 'start'});
+      window.scrollTo(0, 0);
     }));
   }
   $$('.dn-tile[data-phong-o]').forEach((t) => {
@@ -128,14 +129,4 @@
       chonNdGoc(ma, cuon);
     };
   }
-
-  /* ---------- Ánh sáng trên mặt kính chạy theo con trỏ ---------- */
-  document.addEventListener('pointermove', (e) => {
-    const t = e.target.closest && e.target.closest('.dn-tile, .dn-card, .dn-mapcard');
-    if (!t) return;
-    const r = t.getBoundingClientRect();
-    t.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    t.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }, {passive: true});
-
 })();

@@ -59,7 +59,7 @@
       a.append(ng);
     }
     const phu = el('p', 'hs-phu');
-    const them = (nodes) => { if (phu.childNodes.length) phu.append(el('span', 'hs-cham-ngan', '·')); phu.append(...nodes); };
+    const them = (nodes) => { if (phu.childNodes.length) phu.append(el('span', 'hs-cham-ngan')); phu.append(...nodes); };
     if (coSo(r.ty_le_th) && coSo(r.gia_tri)) {
       const s = el('span');
       s.append('Số liệu ', el('b', null, DN.so(r.gia_tri)));
@@ -150,6 +150,7 @@
     const bd = dash.data('ban_do');
     const f = bd.status === 'ok' && Array.isArray(bd.data) ? bd.data.find((x) => x && x.ma === u.ma) : null;
     if (f && f.truoc_sap_xep) trai.append(el('p', 'tq-goc', `Hình thành từ: ${f.truoc_sap_xep}`));
+    if (u.xep_loai_du_bao) trai.append(el('p', 'tq-goc', `Xếp loại dự báo theo Bộ tiêu chí: ${u.xep_loai_du_bao}`));
     const nut = el('div', 'tq-nut');
     const xuat = el('button', 'tq-xuat');
     xuat.type = 'button';
@@ -170,7 +171,7 @@
     const kpi = el('div', 'tq-kpi');
     kpi.append(
       o('tq-o-co', 'Có số liệu', `${nCo}/${nNd}`, `${nNd - nCo} nội dung chưa báo cáo`, vong(nNd ? nCo / nNd : 0)),
-      o('tq-o-dat', 'Đạt trở lên', String(nV + nD), `Vượt ${nV} · Đạt ${nD}${nV + nD + nKD ? ` · ${DN.f1(Math.round((nV + nD) / (nV + nD + nKD) * 1000) / 10)}% số đã có mức` : ''}`),
+      o('tq-o-dat', 'Đạt trở lên', String(nV + nD), `Vượt ${nV}, Đạt ${nD}${nV + nD + nKD ? `; ${DN.f1(Math.round((nV + nD) / (nV + nD + nKD) * 1000) / 10)}% số đã có mức` : ''}`),
       o('tq-o-kd', 'Không đạt', String(nKD), nKD ? 'cần tập trung chỉ đạo' : 'không có'),
       o('tq-o-cham', 'Chậm tiến độ', String(nCham), `${nCB} nội dung có cảnh báo`),
       o('tq-o-diem', 'Điểm tạm tính', DN.so(u.diem), coSo(u.xep_hang) ? `hạng ${DN.f0(+u.xep_hang)}/${cungNhom} trong ${u.nhom}` : 'chưa xếp hạng'),
@@ -204,7 +205,7 @@
         const mo = [`${DN.so(r.stt, DN.f0)}. ${r.noi_dung}`, coSoLieu(r) ? ((MUC[m] || ['Chưa có mức'])[0]) : 'Chưa có số liệu'];
         if (coSo(r.ty_le_th)) mo.push(`${DN.so(r.ty_le_th)}% chỉ tiêu`);
         if (r.tien_do) mo.push(r.tien_do);
-        b.title = mo.join(' · ');
+        b.title = mo.join(', ');
         b.setAttribute('aria-label', b.title);
         b.addEventListener('click', () => moChiTiet(r.ma_nd));
         oo.append(b);
@@ -235,7 +236,7 @@
       else if (r.canh_bao) lydo.push(String(r.canh_bao).toLocaleLowerCase('vi'));
       if (coSo(r.ky)) lydo.push(`kỳ ${DN.ky(r.ky)}`);
       const t = el('span', 'tq-dong-t');
-      t.append(el('b', null, `${DN.so(r.stt, DN.f0)}. ${r.noi_dung}`), el('small', null, lydo.join(' · ')));
+      t.append(el('b', null, r.noi_dung), el('small', null, lydo.join(', ')));
       b.append(el('span', `tq-nd tq-nd-${k}${cham(r) ? ' tq-nd-cham' : ''}`, DN.so(r.stt, DN.f0)), t, el('span', `hs-muc hs-muc-${k}`, (MUC[m] || ['Chưa có mức'])[0]));
       b.addEventListener('click', () => moChiTiet(r.ma_nd));
       li.append(b);
@@ -288,7 +289,7 @@
       const dat = tatCa.filter((r) => ['V', 'Đ'].includes(mucCua(r))).length;
       const sec = el('section', 'hs-nhom');
       const h = el('h4', 'hs-nhom-t');
-      h.append(el('span', null, g), el('small', null, `${dat}/${tatCa.length} nội dung đạt “Đạt” trở lên`));
+      h.append(el('span', null, DN.tenLv ? DN.tenLv(g) : g), el('small', null, `${dat}/${tatCa.length} nội dung đạt “Đạt” trở lên`));
       const luoi = el('div', 'hs-luoi');
       ds.forEach((r) => luoi.append(theNd(r)));
       sec.append(h, luoi);

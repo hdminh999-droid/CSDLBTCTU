@@ -1,5 +1,5 @@
-/* Nhịp chuyển động theo tinh thần trang mẫu: màn mở đầu kéo rèm, chữ trồi lên theo từng từ, chữ cuộn khi rê chuột,
-   ô lớn dần từ góc, khối trồi lên khi cuộn tới, số cuộn kiểu đồng hồ cơ, đồng hồ giờ Việt Nam,
+/* Nhịp chuyển động: màn mở đầu kéo rèm, tiêu đề trồi lên theo từng từ, bảng điều khiển bản đồ vào chỗ,
+   chữ cuộn trên thanh chọn phần và nút chính khi rê chuột, số cuộn kiểu đồng hồ cơ,
    chuyển phần và đổi màu bằng View Transitions (trình duyệt chưa hỗ trợ thì đổi ngay, không lỗi).
    Chỉ chạy khi thiết bị cho phép chuyển động (lớp .nhip do dn-dau.js gắn). */
 (function () {
@@ -121,28 +121,6 @@
     el.__od = setTimeout(() => { if (el.contains(box)) el.textContent = chu; }, 1350 + k * 70 + 250);
   };
 
-  /* ---------- Đồng hồ giờ Việt Nam (trang trí, đọc màn hình bỏ qua) ---------- */
-  const datDongHo = () => {
-    const o = $('#dn-gio-so');
-    if (!o || o.dataset.chay) return;
-    o.dataset.chay = '1';
-    let fmt = null;
-    try { fmt = new Intl.DateTimeFormat('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}); } catch (e) { fmt = null; }
-    const layGio = () => {
-      if (!fmt) { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`; }
-      const p = fmt.formatToParts(new Date());
-      const lay = (t) => ((p.find((x) => x.type === t) || {}).value || '00').padStart(2, '0');
-      return `${lay('hour')}${lay('minute')}`;
-    };
-    const g = layGio();
-    const cols = [];
-    const nhom = (s, k0) => { const box = span('od'); [...s].forEach((c, i) => { const [col, dai] = cotSo(c, !giam(), k0 + i); box.append(col); cols.push(dai); }); return box; };
-    o.replaceChildren(nhom(g.slice(0, 2), 0), span('dn-gio-hai', ':'), nhom(g.slice(2), 2));
-    const dat = () => { [...layGio()].forEach((c, i) => cols[i].style.setProperty('--d', c)); };
-    requestAnimationFrame(() => requestAnimationFrame(dat));
-    setInterval(dat, 10000);
-  };
-
   /* ---------- Màn mở đầu: rèm đỏ kéo lên (mỗi phiên một lần) ---------- */
   const mm = $('#mm');
   const choSau = [];
@@ -163,16 +141,6 @@
     if (an && an.finished) an.finished.then(go, go);
     setTimeout(go, 3400);
   } else if (mm) mm.remove();
-
-  /* ---------- Khối nội dung trồi lên khi cuộn tới ---------- */
-  const quanSat = () => {
-    const ds = $$('.dn-sec .dn-card, .dn-sec .dn-mapcard, .dn-sec > .dn-sl, .dn-sec > .dn-scroll, .dn-foot');
-    if (giam() || !('IntersectionObserver' in window)) { ds.forEach((x) => x.classList.add('da-vao')); return; }
-    const io = new IntersectionObserver((es) => {
-      es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('da-vao'); io.unobserve(e.target); } });
-    }, {rootMargin: '0px 0px -4% 0px', threshold: 0.03});
-    ds.forEach((x) => io.observe(x));
-  };
 
   /* ---------- Chuyển phần bằng View Transitions khi bấm thanh chọn phần ---------- */
   const daHienH2 = new Set();
@@ -205,7 +173,8 @@
     DN.moTab = (id) => {
       const cu = $('.dn-sec:not([hidden])');
       const moi = document.getElementById(id);
-      const dungVT = vtLanSau && xongMoMan && coVT() && cu && moi && cu !== moi;
+      /* Đang cuộn sâu trong trang thì đổi phần ngay (trang về đầu), không chạy hiệu ứng chồng lớp */
+      const dungVT = vtLanSau && xongMoMan && coVT() && cu && moi && cu !== moi && window.scrollY < 140;
       vtLanSau = false;
       if (!dungVT) {
         const tha = cu && moi && cu !== moi ? giuChieuCao(cu, moi) : () => {};
@@ -246,8 +215,7 @@
 
   /* ---------- Gắn hiệu ứng ---------- */
   $$('.dn-tabs .tab-dai, .dn-tabs .tab-ngan').forEach(lanChu);
-  ['#app-lam-moi', '#app-dang-xuat', '#app-dang-nhap', '#app-giao-dien'].forEach((s) => bocNut($(s)));
-  $$('.dn-btn, .dn-phong-cuoi .app-btn').forEach(bocNut);
+  ['#app-dang-nhap', '[data-xuat="thanh-pho"]'].forEach((s) => bocNut($(s)));
   $$('.dn-tile-mo').forEach((m) => {
     const s = m.querySelector('svg');
     if (!s || m.querySelector('.mo-2')) return;
@@ -257,22 +225,16 @@
     m.append(s2);
   });
 
-  /* Tiêu đề, dòng mở đầu được tách chữ ngay (đang ẩn dưới màn mở đầu), trồi lên khi rèm kéo */
-  tachTu($('.dn-kicker-chu'));
+  /* Tiêu đề được tách chữ ngay (đang ẩn dưới màn mở đầu), trồi lên khi rèm kéo */
   tachTu($('.dn-title'));
   const cuaThe = $('.app-cua-the h2');
   tachTu(cuaThe);
   nhip.sauMoMan(() => {
-    hienTu($('.dn-kicker-chu'), 0);
-    hienTu($('.dn-title'), 110);
-    const head = $('.dn-head');
-    if (head) head.classList.add('da-vao');
-    const ten = $('.app-name');
-    if (ten && !giam()) ten.classList.add('anh-kim');
+    hienTu($('.dn-title'), 120);
+    const san = $('#san');
+    if (san) san.classList.add('da-vao');
     const cua = $('#app-cua');
     if (cua && !cua.hidden) hienTu(cuaThe, 320);
-    quanSat();
-    datDongHo();
     const sec = $('.dn-sec:not([hidden])');
     if (sec) hienH2(sec.id);
   });

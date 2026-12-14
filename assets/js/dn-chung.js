@@ -5,8 +5,11 @@
   const f1 = loc.format(',.1f');
   const mix = (v, p) => `color-mix(in oklab, ${v} ${p}%, var(--color-panel))`;
   const OK = 'var(--color-ok)';
-  const WARN = 'var(--color-warn)';
-  const BAD = 'var(--color-bad)';
+  /* Thang mức lấy từ biến CSS (nen.css), đổi giao diện sáng, tối không cần vẽ lại */
+  const XS = 'var(--m-xs)';
+  const TOT = 'var(--m-tot)';
+  const HT = 'var(--m-ht)';
+  const KHT = 'var(--m-kht)';
   const NONE = 'color-mix(in oklab, var(--color-fg) 9%, var(--color-panel))';
   const NA = 'color-mix(in oklab, var(--color-fg) 3%, var(--color-panel))';
   const SEQ = (p) => mix((dash.colors && dash.colors[0]) || OK, p);
@@ -20,10 +23,10 @@
       ten: 'Xu hướng xếp loại (tạm tính)', ngan: 'Xu hướng xếp loại',
       ghi: 'Tính trên các nội dung đã có mức theo điều kiện Điều 12–15: dưới 70% nội dung đạt “Đạt” trở lên là Không hoàn thành; có nội dung Không đạt là Hoàn thành; từ 30% nội dung Vượt là Hoàn thành xuất sắc. Chưa xét chỉ tiêu nghị quyết, vi phạm và tỷ lệ tối đa 20%.',
       lop: [
-        {l: 'Hoàn thành xuất sắc', c: mix(OK, 92), t: (v) => v === 'Hoàn thành xuất sắc nhiệm vụ'},
-        {l: 'Hoàn thành tốt', c: mix(OK, 48), t: (v) => v === 'Hoàn thành tốt nhiệm vụ'},
-        {l: 'Hoàn thành', c: mix(WARN, 75), t: (v) => v === 'Hoàn thành nhiệm vụ'},
-        {l: 'Không hoàn thành', c: mix(BAD, 85), t: (v) => v === 'Không hoàn thành nhiệm vụ'},
+        {l: 'Hoàn thành xuất sắc', c: XS, t: (v) => v === 'Hoàn thành xuất sắc nhiệm vụ'},
+        {l: 'Hoàn thành tốt', c: TOT, t: (v) => v === 'Hoàn thành tốt nhiệm vụ'},
+        {l: 'Hoàn thành', c: HT, t: (v) => v === 'Hoàn thành nhiệm vụ'},
+        {l: 'Không hoàn thành', c: KHT, t: (v) => v === 'Không hoàn thành nhiệm vụ'},
         {l: 'Chưa có mức', c: NONE, t: () => true},
       ],
       chu: (v) => v || 'Chưa có mức',
@@ -32,11 +35,11 @@
       ten: 'Điểm tạm tính (thang 100)', ngan: 'Điểm tạm tính',
       ghi: 'Điểm = tổng (điểm mức × hệ số khó) chia tổng điểm tối đa của các nội dung đã có mức, nhân 100. Toàn bộ nội dung ở mức “Đạt” tương ứng 66,7 điểm.',
       lop: [
-        {l: 'Từ 90 điểm', c: mix(OK, 95), t: (v) => coSo(v) && v >= 90},
-        {l: 'Từ 80 đến dưới 90', c: mix(OK, 66), t: (v) => coSo(v) && v >= 80},
-        {l: 'Từ 66,7 đến dưới 80', c: mix(OK, 36), t: (v) => coSo(v) && v >= 66.7},
-        {l: 'Từ 50 đến dưới 66,7', c: mix(WARN, 75), t: (v) => coSo(v) && v >= 50},
-        {l: 'Dưới 50', c: mix(BAD, 85), t: (v) => coSo(v)},
+        {l: 'Từ 90 điểm', c: XS, t: (v) => coSo(v) && v >= 90},
+        {l: 'Từ 80 đến dưới 90', c: TOT, t: (v) => coSo(v) && v >= 80},
+        {l: 'Từ 66,7 đến dưới 80', c: 'var(--m-lime)', t: (v) => coSo(v) && v >= 66.7},
+        {l: 'Từ 50 đến dưới 66,7', c: HT, t: (v) => coSo(v) && v >= 50},
+        {l: 'Dưới 50', c: KHT, t: (v) => coSo(v)},
         {l: 'Chưa có điểm', c: NONE, t: () => true},
       ],
       chu: (v) => (coSo(v) ? `${gon(v)} điểm` : 'Chưa có điểm'),
@@ -45,9 +48,9 @@
       ten: 'Tỷ lệ nội dung đạt “Đạt” trở lên', ngan: 'Đạt “Đạt” trở lên',
       ghi: 'Trên số nội dung đã có mức. Điều 13 yêu cầu 100% nội dung đạt “Đạt” trở lên; Điều 15: dưới 70% là Không hoàn thành nhiệm vụ.',
       lop: [
-        {l: '100%', c: mix(OK, 80), t: (v) => coSo(v) && v >= 100},
-        {l: 'Từ 70% đến dưới 100%', c: mix(WARN, 70), t: (v) => coSo(v) && v >= 70},
-        {l: 'Dưới 70%', c: mix(BAD, 85), t: (v) => coSo(v)},
+        {l: '100%', c: XS, t: (v) => coSo(v) && v >= 100},
+        {l: 'Từ 70% đến dưới 100%', c: HT, t: (v) => coSo(v) && v >= 70},
+        {l: 'Dưới 70%', c: KHT, t: (v) => coSo(v)},
         {l: 'Chưa có mức', c: NONE, t: () => true},
       ],
       chu: (v) => (coSo(v) ? `${gon(v)}%` : 'Chưa có mức'),
@@ -56,9 +59,9 @@
       ten: 'Kết quả một nội dung', ngan: 'Mức tạm tính',
       ghi: 'Mức tạm tính theo số liệu báo cáo so với chỉ tiêu, ngưỡng của nội dung; nội dung định tính lấy mức đề xuất có lập luận.',
       lop: [
-        {l: 'Vượt', c: mix(OK, 92), t: (v) => v === 'V'},
-        {l: 'Đạt', c: mix(OK, 40), t: (v) => v === 'Đ'},
-        {l: 'Không đạt', c: mix(BAD, 85), t: (v) => v === 'KĐ'},
+        {l: 'Vượt', c: XS, t: (v) => v === 'V'},
+        {l: 'Đạt', c: TOT, t: (v) => v === 'Đ'},
+        {l: 'Không đạt', c: KHT, t: (v) => v === 'KĐ'},
         {l: 'Không áp dụng', c: NA, t: (v) => v === 'NA'},
         {l: 'Chưa có mức', c: NONE, t: () => true},
       ],
@@ -68,10 +71,10 @@
       ten: 'Số nội dung có cảnh báo', ngan: 'Cảnh báo',
       ghi: 'Cảnh báo gồm: chậm tiến độ so với tỷ lệ thời gian, dưới mức “Đạt”, số liệu cần xác minh hoặc lệch nguồn.',
       lop: [
-        {l: 'Không có cảnh báo', c: mix(OK, 36), t: (v) => coSo(v) && v === 0},
-        {l: '1 – 2 nội dung', c: mix(WARN, 42), t: (v) => coSo(v) && v <= 2},
-        {l: '3 – 5 nội dung', c: mix(WARN, 85), t: (v) => coSo(v) && v <= 5},
-        {l: 'Từ 6 nội dung', c: mix(BAD, 85), t: (v) => coSo(v)},
+        {l: 'Không có cảnh báo', c: TOT, t: (v) => coSo(v) && v === 0},
+        {l: '1 – 2 nội dung', c: 'var(--m-vn)', t: (v) => coSo(v) && v <= 2},
+        {l: '3 – 5 nội dung', c: 'var(--m-cam)', t: (v) => coSo(v) && v <= 5},
+        {l: 'Từ 6 nội dung', c: KHT, t: (v) => coSo(v)},
         {l: 'Chưa có số liệu', c: NONE, t: () => true},
       ],
       chu: (v) => (coSo(v) ? `${f0(v)} nội dung có cảnh báo` : 'Chưa có số liệu'),
@@ -92,8 +95,8 @@
       ten: 'Tiếp nhận báo cáo theo tháng', ngan: 'Báo cáo tháng',
       ghi: 'Báo cáo quý, 6 tháng, 9 tháng, năm tính vào tháng cuối kỳ. Tệp trên Drive chỉ được nhận diện khi tên tệp đúng quy ước.',
       lop: [
-        {l: 'Đã xử lý vào CSDL', c: mix(OK, 80), t: (v) => v === 'x'},
-        {l: 'Đã nộp lên Drive, chưa xử lý', c: mix(WARN, 62), t: (v) => v === 'd'},
+        {l: 'Đã xử lý vào CSDL', c: XS, t: (v) => v === 'x'},
+        {l: 'Đã nộp lên Drive, chưa xử lý', c: HT, t: (v) => v === 'd'},
         {l: 'Chưa có', c: NONE, t: () => true},
       ],
       chu: (v) => ({x: 'Đã xử lý vào CSDL', d: 'Đã nộp lên Drive, chưa xử lý'}[v] || 'Chưa có báo cáo'),
@@ -165,7 +168,7 @@
     chon: (ma, phong) => {
       DN.st.sel = ma || null;
       document.querySelectorAll('#chi-tiet').forEach((s) => { s.hidden = !DN.st.sel; });
-      DN.ve('ban_do', 'the_dv', 'khoi', 'chon_dv', 'ct_tieu_de', 'ct_bang');
+      DN.ve('ban_do', 'the_dv', 'khoi', 'ct_tieu_de', 'ct_bang');
       if (phong && ma && DN.thuPhong) DN.thuPhong('dv');
     },
     moTab: (id) => {

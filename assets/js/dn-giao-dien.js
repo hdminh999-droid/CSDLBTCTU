@@ -1,9 +1,9 @@
-/* Điều hướng gọn: thẻ trượt (hồ sơ đơn vị, chi tiết nội dung), thanh chọn phần có vạch trượt, chuyển động vào trang */
+/* Điều hướng: khung nổi (hồ sơ đơn vị, chi tiết nội dung), thanh chọn phần có vạch trượt, danh sách cần quan tâm, số liệu hiện lần đầu */
 (function () {
   const DN = window.DN;
   const APP = window.DN_APP;
   const giam = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const dienThoai = () => window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
+  const dienThoai = () => window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
   const goc = document.documentElement;
 
@@ -46,7 +46,7 @@
     if (dangMo === sh) dangMo = null;
     if (!dangMo) goc.classList.remove('co-sheet');
     const xong = () => { if (!sh.classList.contains('mo')) sh.hidden = true; };
-    if (ngay || giam()) xong(); else setTimeout(xong, 340);
+    if (ngay || giam()) xong(); else setTimeout(xong, 420);
     if (id === 'sheet-dv' && DN.st.sel) boChon();
     if (truocDo && truocDo.focus && document.contains(truocDo)) truocDo.focus({preventScroll: true});
   };
@@ -125,17 +125,19 @@
     e.replaceChildren();
     const can = d.data.filter((x) => (x.so_canh_bao || 0) > 0 || x.xu_huong === 'Không hoàn thành nhiệm vụ')
       .sort((a, b) => (b.so_canh_bao || 0) - (a.so_canh_bao || 0) || String(a.ma).localeCompare(String(b.ma))).slice(0, 6);
-    e.append(el('h3', 'dn-h3', 'Đơn vị cần quan tâm'));
-    if (!can.length) { e.append(el('p', 'dn-mo', 'Chưa có đơn vị nào có cảnh báo hoặc xu hướng không hoàn thành nhiệm vụ.')); return; }
+    e.append(el('h3', 'dn-h3', 'Cần quan tâm'));
+    if (!can.length) { e.append(el('p', 'dn-mo', 'Chưa có đảng bộ nào có cảnh báo hoặc xu hướng không hoàn thành nhiệm vụ.')); return; }
     const ul = el('ul', 'app-ds');
     for (const x of can) {
       const li = el('li');
       const b = el('button', 'app-ds-b');
       b.type = 'button';
       const t = el('span', 'app-ds-t');
-      t.append(el('b', null, DN.tenDv(x.ten)), el('small', null, `${x.ma} · ${x.xu_huong}`));
-      const so = el('span', 'app-ds-so', String(x.so_canh_bao || 0));
+      const kht = x.xu_huong === 'Không hoàn thành nhiệm vụ';
+      t.append(el('b', null, DN.tenDv(x.ten)), el('small', null, x.xu_huong || 'Chưa có mức'));
+      const so = el('span', kht ? 'app-ds-so app-ds-so-kht' : 'app-ds-so', String(x.so_canh_bao || 0));
       so.title = 'Số nội dung có cảnh báo';
+      b.setAttribute('aria-label', `${DN.tenDv(x.ten)}, ${x.xu_huong || 'chưa có mức'}, ${x.so_canh_bao || 0} nội dung có cảnh báo`);
       b.append(t, so);
       b.addEventListener('click', () => DN.chon(x.ma, true));
       li.append(b);
@@ -152,8 +154,9 @@
     const b = nav.querySelector('[aria-selected="true"]');
     if (!b) return;
     if (tucThi) vach.classList.add('khong-truot');
-    vach.style.width = `${b.offsetWidth}px`;
-    vach.style.transform = `translateX(${b.offsetLeft}px)`;
+    const le = Math.min(16, b.offsetWidth / 4);
+    vach.style.width = `${Math.max(0, b.offsetWidth - 2 * le)}px`;
+    vach.style.transform = `translateX(${b.offsetLeft + le}px)`;
     if (tucThi) requestAnimationFrame(() => vach.classList.remove('khong-truot'));
   };
   const daXem = new Set();
@@ -168,7 +171,8 @@
       if (!giam()) { moi.classList.remove('vao'); void moi.offsetWidth; moi.classList.add('vao'); }
       if (!daXem.has(id) && APP && daCoSoLieu) lanDau(moi);
       daXem.add(id);
-      if (dienThoai()) window.scrollTo({top: Math.min(window.scrollY, (document.querySelector('.dn-tabs') || moi).offsetTop - 8), behavior: giam() || (DN.nhip && DN.nhip.dangVT) ? 'auto' : 'smooth'});
+      /* Mỗi phần là một trang: đổi phần thì về đầu trang */
+      window.scrollTo(0, 0);
     }
   };
   window.addEventListener('resize', () => datVach(true));
@@ -178,7 +182,7 @@
   /* ---------- Lần đầu có số liệu: hiệu ứng vào trang, số chạy ---------- */
   const chaySo = () => {
     if (giam()) return;
-    document.querySelectorAll('.dn-tile-v b, .dn-ring-v b, .dn-lgi b').forEach((b) => {
+    document.querySelectorAll('.dn-tile-v b, .dn-ring-v b, .dn-lgi b, .san-so-o b > [data-draw]').forEach((b) => {
       if (DN.nhip && DN.nhip.cuonSo) { DN.nhip.cuonSo(b); return; }
       const goc0 = b.textContent.trim();
       if (!/^\d{1,3}(\.\d{3})*$/.test(goc0)) return;
@@ -204,7 +208,6 @@
     const vao = () => {
       const sec = document.querySelector('.dn-sec:not([hidden])');
       if (sec) daXem.add(sec.id);
-      lanDau(document.querySelector('.dn-head'), 2000);
       lanDau(sec, 2000);
       requestAnimationFrame(() => requestAnimationFrame(chaySo));
     };
