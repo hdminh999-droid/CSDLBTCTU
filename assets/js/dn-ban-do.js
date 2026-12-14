@@ -101,11 +101,12 @@
     const ds = (m.nhanDs || []).slice().sort((a, b) => (b.ma === DN.st.sel) - (a.ma === DN.st.sel) || b.w * b.h - a.w * a.h);
     for (const d of ds) {
       const tw = d.tw || String(d.ten || '').length * 6.6;
-      if (!(d.w * k > tw + 6 && d.h * k > 17)) continue;
+      /* Chữ 12px rộng hơn trước khoảng một phần tám: cho nhãn nhô ra mép đơn vị một chút (viền chữ giữ cho dễ đọc) để không mất tên */
+      if (!(d.w * k > tw * 0.88 + 6 && d.h * k > 16)) continue;
       const x = t.applyX(d.x);
       const y = t.applyY(d.y);
       if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-      const b = [x - tw / 2 - 2, y - 9, x + tw / 2 + 2, y + 9];
+      const b = [x - tw / 2 - 1, y - 8.5, x + tw / 2 + 1, y + 8.5];
       if (!vua(b) || chen(b)) continue;
       daDat.push(b);
       hien.add(d.ma);
