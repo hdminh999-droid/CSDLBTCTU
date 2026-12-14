@@ -125,7 +125,10 @@
     e.replaceChildren();
     const can = d.data.filter((x) => (x.so_canh_bao || 0) > 0 || x.xu_huong === 'Không hoàn thành nhiệm vụ')
       .sort((a, b) => (b.so_canh_bao || 0) - (a.so_canh_bao || 0) || String(a.ma).localeCompare(String(b.ma))).slice(0, 6);
-    e.append(el('h3', 'dn-h3', 'Cần quan tâm'));
+    const dau = el('div', 'app-ds-dau');
+    dau.append(el('h3', 'dn-h3', 'Cần quan tâm'));
+    if (can.length) dau.append(el('span', 'app-ds-chu', 'số nội dung có cảnh báo'));
+    e.append(dau);
     if (!can.length) { e.append(el('p', 'dn-mo', 'Chưa có đảng bộ nào có cảnh báo hoặc xu hướng không hoàn thành nhiệm vụ.')); return; }
     const ul = el('ul', 'app-ds');
     for (const x of can) {
@@ -194,7 +197,7 @@
   /* ---------- Lần đầu có số liệu: hiệu ứng vào trang, số chạy ---------- */
   const chaySo = () => {
     if (giam()) return;
-    document.querySelectorAll('.dn-tile-v b, .dn-ring-v b, .dn-lgi b, .san-so-o b > [data-draw]').forEach((b) => {
+    document.querySelectorAll('.dn-tile-v b, .dn-ring-v b, .dn-lgi b, .san-so-o b > [data-draw], .san-chinh-so b > [data-draw]').forEach((b) => {
       if (DN.nhip && DN.nhip.cuonSo) { DN.nhip.cuonSo(b); return; }
       const goc0 = b.textContent.trim();
       if (!/^\d{1,3}(\.\d{3})*$/.test(goc0)) return;

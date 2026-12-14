@@ -10,7 +10,7 @@
 .mm { position: fixed; inset: 0; z-index: 100; pointer-events: none; display: none; }
 .mm-chay .mm { display: block; }
 .nhip-an-toan .mm { display: none !important; }
-.mm-nen { position: absolute; inset: 0 0 -2px; background: radial-gradient(120% 85% at 50% 42%, #c4161c 0%, #9c0e16 55%, #6b0810 100%); animation: mm-keo 0.95s var(--e-chuyen) 1.45s both; }
+.mm-nen { position: absolute; inset: 0 0 -2px; background: radial-gradient(120% 85% at 50% 42%, #a5121a 0%, #7c0d14 55%, #43090d 100%); animation: mm-keo 0.95s var(--e-chuyen) 1.45s both; }
 .mm-khung { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; animation: mm-khung-di 0.95s var(--e-chuyen) 1.45s both; }
 .mm-luoi { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: clamp(22px, 3.2vw, 44px); row-gap: 6px; width: min(980px, 100%); color: #fff; }
 .mm-co { grid-column: 2; grid-row: 1 / span 2; animation: mm-co-vao 0.95s var(--e-lon) 0.05s both, mm-co-ra 0.5s var(--e-thoat) 1.3s forwards; }

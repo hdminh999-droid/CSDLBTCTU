@@ -16,6 +16,10 @@
 .nut-chinh:hover, .tq-xuat:hover { background: var(--do-dam); border-color: transparent; }
 .nut-chinh:focus-visible, .tq-xuat:focus-visible { outline-offset: 3px; }
 /* Nút đậm: nền mực */
+/* Nút thếp vàng: việc chính đặt trên mặt sơn son */
+.nut-vang { color: #3a1206; background: linear-gradient(180deg, #f8d264 0%, #f0bd36 100%); border-color: transparent; font-weight: 650; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 18px -10px rgba(0, 0, 0, 0.6); }
+.nut-vang:hover { background: linear-gradient(180deg, #fbdc7c 0%, #f4c542 100%); border-color: transparent; }
+.nut-vang:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .nut-dam, .dn-btn { color: var(--color-panel); background: var(--color-fg); border-color: transparent; }
 .nut-dam:hover, .dn-btn:hover { background: color-mix(in oklab, var(--color-fg) 84%, var(--color-panel)); border-color: transparent; }
 .dn-btn-2 { color: var(--color-fg); background: var(--color-panel); border-color: var(--ke-dam); font-weight: 500; }
@@ -119,13 +123,14 @@
 .dn-svg:active { cursor: grabbing; }
 .dn-lc { fill: var(--san-lc); stroke: color-mix(in srgb, var(--color-fg) 22%, transparent); stroke-width: 0.8; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
 .dn-lc-nhan { fill: var(--muc-3); font-style: italic; letter-spacing: 0.02em; pointer-events: none; }
-.dn-g-xa { filter: drop-shadow(0 10px 18px rgba(40, 30, 20, 0.22)); }
-:root[data-theme="dark"] .dn-g-xa { filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.6)); }
-.dn-p { stroke: var(--color-panel); stroke-width: 0.75; cursor: pointer; transition: fill 0.5s var(--e-lon); }
-:root[data-theme="dark"] .dn-p { stroke: var(--san); }
+/* Bản đồ nổi như sa bàn: đế cùng hình thành phố nằm dưới, lệch xuống, đổ bóng mềm; ranh xã, phường là nét mảnh sẫm */
+.dn-de { fill: var(--bd-de); stroke: var(--bd-de); stroke-width: 1.4; stroke-linejoin: round; pointer-events: none; }
+.dn-g-de { filter: drop-shadow(0 16px 14px rgba(50, 40, 20, 0.26)); }
+:root[data-theme="dark"] .dn-g-de { filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.65)); }
+.dn-p { stroke: var(--bd-ke); stroke-width: 0.6; cursor: pointer; transition: fill 0.5s var(--e-lon); }
 .dn-p:hover { stroke: var(--color-fg); stroke-width: 1.75; }
 .dn-p.dn-chon { stroke: var(--color-fg); stroke-width: 3; }
-.dn-vien-tp { fill: none; stroke: color-mix(in srgb, var(--color-fg) 70%, transparent); stroke-width: 1.1; pointer-events: none; }
+.dn-vien-tp { fill: none; stroke: color-mix(in srgb, var(--color-fg) 78%, transparent); stroke-width: 1.2; pointer-events: none; }
 /* Nhãn xã, phường: màu chữ theo độ sáng của màu tô (dn-ban-do.js), không theo giao diện sáng hay tối:
    nền tô sáng dùng chữ mực viền trắng, nền tô sẫm dùng chữ trắng viền sẫm */
 .dn-nhan-xa { fill: #1b1614; paint-order: stroke; stroke: rgba(255, 255, 255, 0.82); stroke-linejoin: round; font-weight: 600; pointer-events: none; }
@@ -155,6 +160,8 @@
 
 /* ---------- Danh sách cần quan tâm, khối không theo địa bàn ---------- */
 .san-can { display: grid; gap: var(--k-2); }
+.app-ds-dau { display: flex; align-items: baseline; justify-content: space-between; gap: var(--k-3); }
+.app-ds-chu { font-size: var(--c-12); color: var(--color-fg-muted); white-space: nowrap; }
 .app-ds { list-style: none; margin: 0 -8px; padding: 0; display: grid; gap: 1px; }
 .app-ds-b { appearance: none; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--k-3); padding: 8px; border: 0; border-radius: var(--r-2); background: none; color: var(--color-fg); font: inherit; text-align: left; cursor: pointer; transition: background-color 0.15s, transform 0.15s var(--e-lon); }
 .app-ds-b:hover { background: color-mix(in srgb, var(--color-fg) 7%, transparent); }

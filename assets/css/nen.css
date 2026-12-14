@@ -1,30 +1,46 @@
 /* NỀN — bảng màu, chữ, khoảng cách, bo góc, bóng dùng chung cho toàn trang.
    Nguyên tắc:
-   1. Đỏ cờ, vàng sao dành cho thanh trên, nút chính và biểu tượng. Trong vùng số liệu, màu đỏ chỉ có một nghĩa: chưa đạt.
+   1. Hai chất liệu. "Sơn son thếp vàng" (mặt đỏ thẫm, chữ vàng) dành cho phần khung: thanh trên, băng tiêu đề của từng phần,
+      bảng tổng quan cạnh bản đồ, đầu các khung nổi, cửa đăng nhập. "Giấy trắng mực đen" dành cho số liệu: thẻ, bảng, biểu đồ.
+      Trong vùng số liệu, màu đỏ chỉ có một nghĩa: chưa đạt.
    2. Kính mờ chỉ dùng cho lớp điều khiển nổi trên bản đồ; số liệu nằm trên mặt giấy đặc.
    3. Hai phông: Archivo (dáng hẹp, đậm) cho tiêu đề và chữ số lớn; Be Vietnam Pro cho chữ đọc.
    4. Bo góc bốn bậc, bóng ba bậc; không dùng ngoài thang.
    5. Chữ phải đọc được trên mọi nền: chữ thường đạt tương phản từ 4,5:1 (đã rà bằng phép đo trên ảnh chụp trang). */
 :root {
   /* Thương hiệu */
-  --do: #c4161c;
-  --do-dam: #a60f17;
-  --do-tham: #7f0b12;
+  --do: #b8141b;
+  --do-dam: #9c0f16;
+  --do-tham: #6b0a10;
   --vang: #f4c542;
   --vang-dam: #9a6f05;
   --do-chu: var(--do); /* đỏ dùng cho chữ trên mặt giấy; giao diện tối đổi sang đỏ nhạt để đủ tương phản */
 
+  /* Sơn son thếp vàng: mặt đỏ thẫm và chữ đặt trên đó (dùng chung cho hai giao diện) */
+  --son-1: #a5121a;
+  --son-2: #8a0c13;
+  --son-3: #6a0b11;
+  --son-4: #43090d;
+  --son-chu: #fdf4ee;
+  --son-chu-phu: #efdcd3;
+  --son-vang: #f6cf5a;
+  --son-ke: rgba(255, 255, 255, 0.16);
+  --son-o: rgba(255, 255, 255, 0.1);
+  --chi-vang: rgba(244, 197, 66, 0.6);
+  --son-bang: linear-gradient(180deg, var(--son-2) 0%, var(--son-3) 52%, var(--son-4) 100%);
+  --son-the: linear-gradient(160deg, #7c0d14 0%, #5a0a10 46%, #3b080c 100%);
+
   /* Trung tính (tên biến giữ theo mã vẽ biểu đồ, bản đồ) */
-  --color-bg: #f3f0eb;
+  --color-bg: #f4f4f1;
   --color-panel: #ffffff;
-  --mat-2: #f8f6f2;
+  --mat-2: #f8f8f6;
   --color-fg: #1e1917;
   --color-fg-muted: #524a46;
   --muc-3: #6b625d;
-  --color-border-line: #e6e0d8;
-  --ke-dam: #d0c8be;
-  --san: #e4dfd6;
-  --san-lc: #ece8e1;
+  --color-border-line: #e5e4df;
+  --ke-dam: #cfcdc6;
+  --san: #e9e9e5;
+  --san-lc: #f1f1ee;
 
   /* Thang mức (bản đồ, biểu đồ, nhãn mức). Bộ bốn màu xếp loại đã kiểm bằng phép đo khoảng cách màu:
      mọi cặp tách nhau với mắt thường và với người khó phân biệt đỏ, lục (ΔE ≥ 8 theo mô phỏng). */
@@ -37,6 +53,11 @@
   --m-kht: #d2452e;
   --m-xs-chu: #fff;
   --m-kht-chu: #fff;
+  /* Mức "Hoàn thành" chiếm phần lớn bản đồ: trên vùng tô rộng dùng sắc vàng nhạt để các đơn vị nổi bật (xuất sắc, không hoàn thành)
+     hiện rõ; chấm, thanh nhỏ ở biểu đồ vẫn dùng --m-ht đậm */
+  --m-ht-vung: #f3e1a6;
+  --bd-ke: rgba(70, 56, 24, 0.42);
+  --bd-de: #b5a57a;
 
   /* Trạng thái và dãy màu biểu đồ */
   --color-ok: #0a6b5d;
@@ -120,6 +141,9 @@
   --m-kht: #f4724f;
   --m-xs-chu: #010a09;
   --m-kht-chu: #2a0a04;
+  --m-ht-vung: #826e2e;
+  --bd-ke: rgba(10, 8, 6, 0.6);
+  --bd-de: #3a3118;
   --color-ok: #45bda0;
   --color-warn: #e3a83a;
   --color-bad: #f4724f;

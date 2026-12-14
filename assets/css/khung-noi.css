@@ -15,9 +15,12 @@
 #sheet-nd .app-sheet-khung { width: min(1040px, 100%); }
 .app-sheet.mo .app-sheet-khung { transform: none; opacity: 1; }
 .app-sheet-khung.dang-keo { transition: none; }
-.app-sheet-dau { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--k-3); padding: 14px 16px 14px var(--k-6); background: var(--color-panel); border-bottom: 1px solid var(--color-border-line); }
+/* Đầu khung nổi: mặt sơn son, sợi chỉ vàng ở đáy, như thanh trên của trang */
+.app-sheet-dau { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--k-3); padding: 12px 14px 12px var(--k-6); background: linear-gradient(180deg, var(--son-1) 0%, var(--son-2) 100%); box-shadow: inset 0 -1px 0 var(--chi-vang); }
 .app-sheet-tay { display: none; }
-.app-sheet-nhan { margin: 0; font-size: var(--c-14); font-weight: 600; color: var(--color-fg-muted); }
+.app-sheet-nhan { margin: 0; font-size: var(--c-15); font-weight: 600; color: var(--son-chu); }
+.son .app-sheet-x, .son .dn-phong-x, .son.app-sheet-dau .app-sheet-x { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: none; }
+.son .app-sheet-x:hover, .son .dn-phong-x:hover { background: rgba(255, 255, 255, 0.26); }
 .app-sheet-x, .dn-phong-x {
   appearance: none; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
   color: var(--color-fg); background: var(--mat-2); box-shadow: inset 0 0 0 1px var(--color-border-line); transition: background-color 0.15s, transform 0.3s var(--e-lon);
@@ -37,7 +40,7 @@ html.co-sheet, html.co-sheet body, :root.dn-khoa-cuon, :root.dn-khoa-cuon body {
   }
   .app-sheet.mo .app-sheet-khung, #sheet-nd.mo .app-sheet-khung { transform: none; }
   .app-sheet-dau { padding: 20px 12px 10px 18px; cursor: grab; touch-action: none; }
-  .app-sheet-tay { display: block; position: absolute; top: 8px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: var(--ke-dam); }
+  .app-sheet-tay { display: block; position: absolute; top: 8px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: rgba(255, 255, 255, 0.45); }
   .app-sheet-than { padding: var(--k-4) var(--k-3) calc(var(--k-8) + env(safe-area-inset-bottom)); }
 }
 
@@ -56,9 +59,9 @@ html.co-sheet, html.co-sheet body, :root.dn-khoa-cuon, :root.dn-khoa-cuon body {
 .dn-phong { position: fixed; inset: 0; z-index: 46; display: grid; place-items: center; padding: clamp(10px, 3vw, 40px); }
 .dn-phong-nen { position: absolute; inset: 0; background: rgba(24, 18, 16, 0.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .dn-phong-the { position: relative; width: min(1080px, 100%); max-height: calc(100vh - 2 * clamp(10px, 3vw, 40px)); max-height: calc(100dvh - 2 * clamp(10px, 3vw, 40px)); overflow: auto; border-radius: var(--r-4); padding: 0 clamp(16px, 2.6vw, 30px) clamp(18px, 2.6vw, 28px); background: var(--color-panel); box-shadow: var(--bong-3); transform-origin: top left; will-change: transform; scrollbar-width: thin; }
-.dn-phong-dau { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--k-4); margin: 0 calc(-1 * clamp(16px, 2.6vw, 30px)) var(--k-2); padding: 20px clamp(16px, 2.6vw, 30px) 14px; background: var(--color-panel); border-bottom: 1px solid var(--color-border-line); }
-.dn-phong-k { margin: 0 0 2px; font-size: var(--c-13); font-weight: 600; color: var(--color-fg-muted); }
-.dn-phong-dau h2 { margin: 0; font-size: var(--c-30); line-height: 1.14; }
+.dn-phong-dau { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--k-4); margin: 0 calc(-1 * clamp(16px, 2.6vw, 30px)) var(--k-2); padding: 18px clamp(16px, 2.6vw, 30px) 14px; background: linear-gradient(180deg, var(--son-1) 0%, var(--son-2) 100%); box-shadow: inset 0 -1px 0 var(--chi-vang); }
+.dn-phong-k { margin: 0 0 2px; font-size: var(--c-13); font-weight: 600; color: var(--son-chu-phu); }
+.dn-phong-dau h2 { margin: 0; font-size: var(--c-30); line-height: 1.14; color: var(--son-vang); }
 .dn-phong-noi > div { display: grid; gap: var(--k-4); padding-top: var(--k-3); }
 .dn-phong-noi .dn-h3 { margin: var(--k-3) 0 0; font-size: var(--c-17); }
 .dn-phong-noi .dn-h3 + .dn-mo { margin-top: -10px; }
@@ -251,11 +254,11 @@ button.tq-nd:hover { transform: translateY(-2px); box-shadow: 0 6px 14px -6px rg
 
 /* Đầu khung: cờ, tên việc, một câu giải thích */
 .app-sheet-dau.nop-tren { align-items: center; justify-content: flex-start; gap: var(--k-4); padding: 20px 20px 18px 28px; }
-.nop-co { flex: none; --co-vien: none; --co-vien-w: 0px; filter: drop-shadow(0 2px 4px rgba(120, 10, 16, 0.22)); }
+.nop-co { flex: none; --co-vien: #fff; --co-vien-w: 10px; filter: drop-shadow(0 2px 4px rgba(40, 0, 4, 0.45)); }
 .nop-co .co-bay { height: 42px; }
 .nop-tren-t { flex: 1; min-width: 0; display: grid; gap: 3px; }
-.nop-tieu-de { margin: 0; font-family: var(--chu-td); font-stretch: 78%; font-weight: 750; font-size: 30px; line-height: 1.1; color: var(--color-fg); }
-.nop-phu { margin: 0; font-size: 15px; line-height: 1.4; color: var(--nop-phu); }
+.nop-tieu-de { margin: 0; font-family: var(--chu-td); font-stretch: 78%; font-weight: 750; font-size: 30px; line-height: 1.1; color: var(--son-vang); }
+.nop-phu { margin: 0; font-size: 15px; line-height: 1.4; color: var(--son-chu-phu); }
 
 /* Hai cột: ô nhập bên trái, phiếu nộp bên phải */
 .nop { display: grid; grid-template-columns: minmax(0, 1fr) 368px; }

@@ -109,6 +109,25 @@
     e.append(thanh(e, parts, tong, 'Cơ cấu mức của các nội dung'), chuGiai(parts, tong, 'co_cau_muc', 'muc'));
   });
 
+  /* Bảng tổng quan cạnh bản đồ: thanh cơ cấu mức và chú giải một dòng */
+  dash.draw('muc_gon', (e) => {
+    const d = dash.data('co_cau_muc');
+    if (DN.baoLoi(e, d.status)) return;
+    e.replaceChildren();
+    const m = MAU_MUC();
+    const parts = d.data.map((r) => ({ten: r.muc, khoa: r.muc, n: +r.so || 0, c: m[r.muc]}));
+    const tong = d3.sum(parts, (p) => p.n);
+    const ul = el('ul', 'san-muc-cg');
+    for (const p of parts.filter((x) => x.ten !== 'Chưa có mức')) {
+      const li = el('li');
+      const o = el('span', 'san-muc-o');
+      o.style.background = p.c;
+      li.append(o, el('span', null, p.ten), el('b', null, DN.f0(p.n)));
+      ul.append(li);
+    }
+    e.append(thanh(e, parts, tong, 'Cơ cấu mức của các nội dung'), ul);
+  });
+
   dash.draw('cc_xl', (e) => {
     const d = dash.data('co_cau_xl');
     if (DN.baoLoi(e, d.status)) return;
@@ -259,7 +278,15 @@
   };
   const vach = (svg, x, y0, y1, nhan, cls, neo) => {
     svg.append('line').attr('class', cls || 'dn-ref').attr('x1', Math.round(x) + 0.5).attr('x2', Math.round(x) + 0.5).attr('y1', y0).attr('y2', y1);
-    if (nhan) svg.append('text').attr('class', 'dn-ref-t').attr('text-anchor', neo || 'middle').attr('x', x + (neo === 'end' ? -4 : neo === 'start' ? 4 : 0)).attr('y', y0 - 6).text(nhan);
+    if (!nhan) return;
+    const t = svg.append('text').attr('class', 'dn-ref-t').attr('text-anchor', neo || 'middle').attr('x', x + (neo === 'end' ? -4 : neo === 'start' ? 4 : 0)).attr('y', y0 - 6).text(nhan);
+    /* Màn hình hẹp: nhãn không được tràn ra ngoài khung biểu đồ; đổi bên, hết chỗ thì áp sát mép */
+    const node = t.node();
+    const dai = node.getComputedTextLength ? node.getComputedTextLength() : 0;
+    const W = +svg.attr('width') || 0;
+    if (!dai || !W) return;
+    if (neo === 'end' && x - 4 - dai < 2) t.attr('text-anchor', 'start').attr('x', x + 4 + dai <= W - 2 ? x + 4 : 2);
+    else if (neo === 'start' && x + 4 + dai > W - 2) t.attr('text-anchor', 'end').attr('x', x - 4 - dai >= 2 ? x - 4 : W - 2);
   };
 
   dash.draw('nd_dv_bieu', (e) => {

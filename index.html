@@ -76,21 +76,24 @@
           <div class="dn-mapfig san-bando" id="ban-do-hinh" data-draw="ban_do" data-source="ban_do don_vi dg tiep_nhan" data-fetchpriority="high"></div>
 
           <div class="san-cot san-trai" data-che="trai">
-            <header class="san-the san-dau" id="tong-quan">
+            <header class="san-the san-dau son" id="tong-quan">
               <h1 class="dn-title">Bản đồ thực hiện nhiệm vụ</h1>
-              <p class="san-ky">Các đảng bộ trực thuộc Thành ủy Đồng Nai, năm <span data-draw="kpi" data-k="nam" data-source="tong_quan" data-field="nam" data-row="0">—</span>. Số liệu đến kỳ <span data-draw="kpi" data-k="ky_moi_nhat" data-source="tong_quan">—</span>.</p>
-              <div class="san-so" data-lede="co">
-                <p class="san-so-o"><b><span data-draw="kpi" data-k="co_du_lieu" data-source="tong_quan" data-field="co_du_lieu" data-row="0">—</span><small>/<span data-draw="kpi" data-k="tong_don_vi" data-source="tong_quan" data-field="tong_don_vi" data-row="0">—</span></small></b><span>đảng bộ đã có số liệu</span></p>
-                <p class="san-so-o"><b><span data-draw="kpi" data-k="ty_le_dat" data-source="tong_quan" data-field="ty_le_dat" data-row="0">—</span><small>%</small></b><span>nội dung đạt từ mức “Đạt”</span></p>
-                <p class="san-so-o"><b><span data-draw="kpi" data-k="so_canh_bao" data-source="tong_quan" data-field="so_canh_bao" data-row="0">—</span></b><span>nội dung có cảnh báo</span></p>
-                <p class="san-so-o"><b><span data-draw="kpi" data-k="so_cham" data-source="tong_quan" data-field="so_cham" data-row="0">—</span></b><span>nội dung chậm tiến độ</span></p>
+              <p class="san-ky">Năm <span data-draw="kpi" data-k="nam" data-source="tong_quan" data-field="nam" data-row="0">—</span>, số liệu đến kỳ <span data-draw="kpi" data-k="ky_moi_nhat" data-source="tong_quan">—</span>.</p>
+              <div class="san-chinh" data-lede="co">
+                <p class="san-chinh-so"><b><span data-draw="kpi" data-k="ty_le_dat" data-source="tong_quan" data-field="ty_le_dat" data-row="0">—</span><small>%</small></b><span>nội dung đạt từ mức “Đạt” trở lên</span></p>
+                <div class="san-chinh-muc" data-draw="muc_gon" data-source="co_cau_muc"></div>
               </div>
+              <div class="san-so" data-lede="co">
+                <p class="san-so-o"><span class="san-so-i" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.4 2.5 2.5 4.8-5.2"/></svg></span><b><span data-draw="kpi" data-k="co_du_lieu" data-source="tong_quan" data-field="co_du_lieu" data-row="0">—</span><small>/<span data-draw="kpi" data-k="tong_don_vi" data-source="tong_quan" data-field="tong_don_vi" data-row="0">—</span></small></b><span>đảng bộ có số liệu</span></p>
+                <p class="san-so-o san-so-cb"><span class="san-so-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4.2 3.6 18.6h16.8L12 4.2Z"/><path d="M12 10v4.2M12 16.6v.2"/></svg></span><b><span data-draw="kpi" data-k="so_canh_bao" data-source="tong_quan" data-field="so_canh_bao" data-row="0">—</span></b><span>nội dung có cảnh báo</span></p>
+                <p class="san-so-o san-so-cham"><span class="san-so-i" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.4V12l3 2"/></svg></span><b><span data-draw="kpi" data-k="so_cham" data-source="tong_quan" data-field="so_cham" data-row="0">—</span></b><span>nội dung chậm tiến độ</span></p>
+              </div>
+              <p class="san-chua" data-lede="chua" hidden>CSDL chưa có số liệu báo cáo của các đảng bộ. Khi báo cáo tháng đầu tiên được xử lý vào CSDL, bản đồ, bảng xếp hạng và các biểu theo nội dung tự cập nhật.</p>
               <div class="san-gio">
                 <p class="dn-gio" aria-hidden="true"><span>Đồng Nai, Việt Nam</span><span class="dn-gio-so" id="dn-gio-so">--:--</span></p>
                 <p class="app-cap" id="app-cap-nhat" aria-live="polite"></p>
               </div>
-              <p class="san-chua" data-lede="chua" hidden>CSDL chưa có số liệu báo cáo của các đảng bộ. Khi báo cáo tháng đầu tiên được xử lý vào CSDL, bản đồ, bảng xếp hạng và các biểu theo nội dung tự cập nhật.</p>
-              <button class="nut nut-chinh nut-rong" type="button" data-xuat="thanh-pho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span>Xuất báo cáo toàn thành phố</span></button>
+              <button class="nut nut-vang nut-rong" type="button" data-xuat="thanh-pho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span>Xuất báo cáo toàn thành phố</span></button>
             </header>
             <div class="san-the san-chu">
               <div class="dn-ctrls">
@@ -202,9 +205,13 @@
       </section>
 
       <section class="dn-sec" id="noi-dung" role="tabpanel" aria-labelledby="tab-noi-dung" hidden>
-        <div class="dn-khung">
+        <header class="dn-dai son">
+        <div class="dn-dai-in">
         <h2 class="dn-h2">Kết quả 26 nội dung đánh giá đảng bộ xã, phường</h2>
         <p class="dn-mo">Phân bố mức tạm tính của 95 đảng bộ xã, phường theo từng nội dung tại Phụ lục 1A. Bấm vào một nội dung để xem từng đơn vị thực hiện thế nào và nhận xét tổng hợp.</p>
+        </div>
+        </header>
+        <div class="dn-khung dn-khung-duoi">
         <div class="dn-card">
           <div class="dn-chart" id="bieu-noi-dung" data-draw="nd_bieu" data-source="theo_nd"></div>
         </div>
@@ -233,7 +240,8 @@
       </section>
 
       <section class="dn-sec" id="xep-hang" role="tabpanel" aria-labelledby="tab-xep-hang" hidden>
-        <div class="dn-khung">
+        <header class="dn-dai son">
+        <div class="dn-dai-in">
         <h2 class="dn-h2">Xếp hạng các đảng bộ trong từng nhóm</h2>
         <p class="dn-mo">Điểm phục vụ so sánh, xếp thứ tự trong nhóm; không thay thế kết quả xếp loại chính thức. Bấm vào một dòng hoặc một chấm để mở hồ sơ đơn vị.</p>
         <div class="dn-ctrls">
@@ -247,6 +255,9 @@
             </select>
           </label>
         </div>
+        </div>
+        </header>
+        <div class="dn-khung dn-khung-duoi">
         <div class="dn-card">
           <h3 class="dn-h3">Điểm tạm tính của từng đảng bộ</h3>
           <p class="dn-mo">Mỗi chấm là một đảng bộ, màu theo xu hướng xếp loại.</p>
@@ -299,7 +310,8 @@
       </section>
 
       <section class="dn-sec" id="tiep-nhan" role="tabpanel" aria-labelledby="tab-tiep-nhan" hidden>
-        <div class="dn-khung">
+        <header class="dn-dai son">
+        <div class="dn-dai-in">
         <h2 class="dn-h2">Tiếp nhận báo cáo năm <span data-draw="tn_nam" data-source="tong_quan" data-field="nam" data-row="0">—</span></h2>
         <p class="dn-mo">Báo cáo quý, 6 tháng, 9 tháng, năm tính vào tháng cuối kỳ. Tệp trên Drive chỉ được nhận diện khi đặt tên đúng quy ước Mã_Kỳ_Loại_Số ký hiệu.</p>
         <div class="dn-ctrls">
@@ -316,6 +328,9 @@
           <span class="dn-mo" data-chep="ok" hidden>Đã sao chép vào bộ nhớ tạm.</span>
           <span class="dn-loi" data-chep="loi" hidden>Chưa sao chép được; thử lại sau khi số liệu tải xong.</span>
         </div>
+        </div>
+        </header>
+        <div class="dn-khung dn-khung-duoi">
         <div class="dn-card">
           <h3 class="dn-h3">Số đảng bộ có báo cáo theo từng tháng</h3>
           <p class="dn-mo">Bấm vào một cột để chọn tháng cần đôn đốc.</p>
@@ -357,7 +372,7 @@
       <div class="app-sheet" id="sheet-dv" role="dialog" aria-modal="true" aria-labelledby="sheet-dv-t" hidden>
         <div class="app-sheet-nen" data-dong></div>
         <div class="app-sheet-khung">
-          <div class="app-sheet-dau">
+          <div class="app-sheet-dau son">
             <span class="app-sheet-tay" aria-hidden="true"></span>
             <p class="app-sheet-nhan" id="sheet-dv-t">Hồ sơ đơn vị</p>
             <button type="button" class="app-sheet-x" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -404,7 +419,7 @@
       <div class="app-sheet" id="sheet-nop" role="dialog" aria-modal="true" aria-labelledby="sheet-nop-t" hidden>
         <div class="app-sheet-nen" data-dong></div>
         <div class="app-sheet-khung">
-          <div class="app-sheet-dau nop-tren">
+          <div class="app-sheet-dau nop-tren son">
             <span class="app-sheet-tay" aria-hidden="true"></span>
             <span class="app-co nop-co"><svg class="co-bay" viewBox="1 -6 284 164" aria-hidden="true"><g class="co-bay-vien"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></g><g class="co-bay-do"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></g><g class="co-bay-vang"><use href="#co-bay-bl"/><use href="#co-bay-sao"/></g></svg></span>
             <div class="nop-tren-t">
@@ -538,7 +553,7 @@
       <div class="app-sheet" id="sheet-nd" role="dialog" aria-modal="true" aria-labelledby="sheet-nd-t" hidden>
         <div class="app-sheet-nen" data-dong></div>
         <div class="app-sheet-khung">
-          <div class="app-sheet-dau">
+          <div class="app-sheet-dau son">
             <span class="app-sheet-tay" aria-hidden="true"></span>
             <p class="app-sheet-nhan" id="sheet-nd-t">Chi tiết nội dung</p>
             <button type="button" class="app-sheet-x" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -589,7 +604,7 @@
   <div class="dn-phong" id="dn-phong" hidden aria-hidden="true">
     <div class="dn-phong-nen" data-dong></div>
     <section class="dn-phong-the" role="dialog" aria-modal="true" aria-labelledby="dn-phong-t">
-      <header class="dn-phong-dau">
+      <header class="dn-phong-dau son">
         <div><p class="dn-phong-k" id="dn-phong-k"></p><h2 id="dn-phong-t"></h2></div>
         <button class="dn-phong-x" type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </header>
@@ -621,14 +636,14 @@
     </section>
   </div>
   <div class="app-cua" id="app-cua" role="dialog" aria-modal="true" aria-label="Đăng nhập" hidden>
-    <div class="app-cua-the">
+    <div class="app-cua-the son">
       <div class="cua-dau">
         <span class="app-co"><svg class="co-bay" viewBox="1 -6 284 164" role="img" aria-label="Cờ Đảng Cộng sản Việt Nam và cờ Tổ quốc Việt Nam"><g class="co-bay-vien"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></g><g class="co-bay-do"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></g><g class="co-bay-vang"><use href="#co-bay-bl"/><use href="#co-bay-sao"/></g></svg></span>
         <p class="cua-to-chuc">Thành ủy Đồng Nai</p>
         <p class="cua-ten" role="heading" aria-level="2">Cơ sở dữ liệu<br>Ban Tổ chức Thành ủy</p>
       </div>
       <p class="app-loi" id="app-loi" role="alert" hidden></p>
-      <button class="nut nut-chinh nut-rong nut-lon cua-gg" id="app-dang-nhap" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg><span>Đăng nhập bằng Google</span></button>
+      <button class="nut nut-rong nut-lon cua-gg" id="app-dang-nhap" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg><span>Đăng nhập bằng Google</span></button>
       <button class="nut nut-rong nut-lon" type="button" data-mo-nop hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><span>Đơn vị nộp báo cáo</span></button>
     </div>
   </div>

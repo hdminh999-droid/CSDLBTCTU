@@ -46,6 +46,7 @@
     return doCtx.measureText(chu).width;
   };
   const phong = (m) => getComputedStyle(m.el).fontFamily || 'sans-serif';
+  const DE_DAY = 7; /* độ dày đế bản đồ, tính bằng điểm ảnh màn hình */
 
   /* Màu chữ của nhãn chọn theo độ sáng của màu tô: nền tô sẫm (xanh đậm, đỏ) dùng chữ trắng, nền tô sáng dùng chữ mực.
      Màu tô là biến CSS nên phải hỏi trình duyệt giá trị thật; kết quả nhớ theo từng giao diện. */
@@ -58,8 +59,9 @@
     if (c) return c;
     if (!queMau) {
       const que = document.createElement('span');
-      que.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden';
-      document.body.append(que);
+      que.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none';
+      /* Đặt trong sân bản đồ: ở đó mức "Hoàn thành" dùng sắc vàng của vùng tô rộng (--m-ht-vung) */
+      (document.getElementById('ban-do-hinh') || document.body).append(que);
       const cv = document.createElement('canvas');
       cv.width = 1; cv.height = 1;
       queMau = {que, ctx: (cv.getContext && cv.getContext('2d', {willReadFrequently: true})) || null};
@@ -204,6 +206,8 @@
       .on('click', (ev, f) => { anTip(m); DN.chon(f.properties.ma); });
     m.lop.vien.selectAll('path').data(vien ? [vien] : []).join('path')
       .attr('class', 'dn-vien-tp').attr('d', m.path).attr('vector-effect', 'non-scaling-stroke');
+    m.lop.de.attr('transform', `translate(0,${DE_DAY})`).selectAll('path').data(vien ? [vien] : []).join('path')
+      .attr('class', 'dn-de').attr('d', m.path).attr('vector-effect', 'non-scaling-stroke');
     m.nhanDs = xa.map((f) => {
       const b = m.path.bounds(f);
       const p = coDiem(f.properties) ? m.proj(diem(f.properties)) : m.path.centroid(f);
@@ -281,6 +285,8 @@
       const lop = {
         nen: goc.append('g').attr('class', 'dn-g-nen').attr('mask', 'url(#dn-mo-nen)'),
         nhanNen: goc.append('g').attr('class', 'dn-g-nhan-nen'),
+        /* Đế: hình thành phố lặp lại bên dưới, lệch xuống vài điểm ảnh, cho bản đồ nổi lên như sa bàn */
+        de: goc.append('g').attr('class', 'dn-g-de'),
         xa: goc.append('g').attr('class', 'dn-g-xa'),
         vien: goc.append('g').attr('class', 'dn-g-vien'),
         nhan: goc.append('g').attr('class', 'dn-g-nhan'),
@@ -294,6 +300,7 @@
         .filter((ev) => (ev.type === 'wheel' ? (ev.ctrlKey || ev.metaKey) : !ev.button) && ev.type !== 'dblclick')
         .on('zoom', (ev) => {
           goc.attr('transform', ev.transform); m.t = ev.transform; m.k = ev.transform.k;
+          lop.de.attr('transform', `translate(0,${DE_DAY / m.k})`);
           /* Con lăn, kéo có thể bắn nhiều lần trong một khung hình: nhãn chỉ tính lại một lần mỗi khung */
           if (!m.henNhan) m.henNhan = requestAnimationFrame(() => { m.henNhan = 0; capNhatNhan(m); });
         });
