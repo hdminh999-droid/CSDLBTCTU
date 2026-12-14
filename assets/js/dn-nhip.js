@@ -1,5 +1,5 @@
 /* Nhịp chuyển động: màn mở đầu kéo rèm, tiêu đề trồi lên theo từng từ, bảng điều khiển bản đồ vào chỗ,
-   chữ cuộn trên thanh chọn phần và nút chính khi rê chuột, số cuộn kiểu đồng hồ cơ,
+   chữ cuộn trên thanh chọn phần và nút chính khi rê chuột, số cuộn kiểu đồng hồ cơ, đồng hồ giờ Việt Nam,
    chuyển phần và đổi màu bằng View Transitions (trình duyệt chưa hỗ trợ thì đổi ngay, không lỗi).
    Chỉ chạy khi thiết bị cho phép chuyển động (lớp .nhip do dn-dau.js gắn). */
 (function () {
@@ -121,6 +121,28 @@
     el.__od = setTimeout(() => { if (el.contains(box)) el.textContent = chu; }, 1350 + k * 70 + 250);
   };
 
+  /* ---------- Đồng hồ giờ Việt Nam (trang trí, đọc màn hình bỏ qua) ---------- */
+  const datDongHo = () => {
+    const o = $('#dn-gio-so');
+    if (!o || o.dataset.chay) return;
+    o.dataset.chay = '1';
+    let fmt = null;
+    try { fmt = new Intl.DateTimeFormat('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}); } catch (e) { fmt = null; }
+    const layGio = () => {
+      if (!fmt) { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`; }
+      const p = fmt.formatToParts(new Date());
+      const lay = (t) => ((p.find((x) => x.type === t) || {}).value || '00').padStart(2, '0');
+      return `${lay('hour')}${lay('minute')}`;
+    };
+    const g = layGio();
+    const cols = [];
+    const nhom = (s, k0) => { const box = span('od'); [...s].forEach((c, i) => { const [col, dai] = cotSo(c, !giam(), k0 + i); box.append(col); cols.push(dai); }); return box; };
+    o.replaceChildren(nhom(g.slice(0, 2), 0), span('dn-gio-hai', ':'), nhom(g.slice(2), 2));
+    const dat = () => { [...layGio()].forEach((c, i) => cols[i].style.setProperty('--d', c)); };
+    requestAnimationFrame(() => requestAnimationFrame(dat));
+    setInterval(dat, 10000);
+  };
+
   /* ---------- Màn mở đầu: rèm đỏ kéo lên (mỗi phiên một lần) ---------- */
   const mm = $('#mm');
   const choSau = [];
@@ -233,6 +255,7 @@
     hienTu($('.dn-title'), 120);
     const san = $('#san');
     if (san) san.classList.add('da-vao');
+    datDongHo();
     const cua = $('#app-cua');
     if (cua && !cua.hidden) hienTu(cuaThe, 320);
     const sec = $('.dn-sec:not([hidden])');

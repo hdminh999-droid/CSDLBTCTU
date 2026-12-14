@@ -21,7 +21,7 @@
   const M = {
     xu_huong: {
       ten: 'Xu hướng xếp loại (tạm tính)', ngan: 'Xu hướng xếp loại',
-      ghi: 'Tính trên các nội dung đã có mức theo điều kiện Điều 12–15: dưới 70% nội dung đạt “Đạt” trở lên là Không hoàn thành; có nội dung Không đạt là Hoàn thành; từ 30% nội dung Vượt là Hoàn thành xuất sắc. Chưa xét chỉ tiêu nghị quyết, vi phạm và tỷ lệ tối đa 20%.',
+      ghi: 'Tính trên các nội dung đã có mức: dưới 70% nội dung đạt “Đạt” trở lên là Không hoàn thành; có nội dung Không đạt là Hoàn thành; từ 30% nội dung Vượt là Hoàn thành xuất sắc. Chưa xét chỉ tiêu nghị quyết, vi phạm và tỷ lệ tối đa 20%.',
       lop: [
         {l: 'Hoàn thành xuất sắc', c: XS, t: (v) => v === 'Hoàn thành xuất sắc nhiệm vụ'},
         {l: 'Hoàn thành tốt', c: TOT, t: (v) => v === 'Hoàn thành tốt nhiệm vụ'},
@@ -46,7 +46,7 @@
     },
     ty_le_dat: {
       ten: 'Tỷ lệ nội dung đạt “Đạt” trở lên', ngan: 'Đạt “Đạt” trở lên',
-      ghi: 'Trên số nội dung đã có mức. Điều 13 yêu cầu 100% nội dung đạt “Đạt” trở lên; Điều 15: dưới 70% là Không hoàn thành nhiệm vụ.',
+      ghi: 'Trên số nội dung đã có mức. Yêu cầu 100% nội dung đạt “Đạt” trở lên; dưới 70% là Không hoàn thành nhiệm vụ.',
       lop: [
         {l: '100%', c: XS, t: (v) => coSo(v) && v >= 100},
         {l: 'Từ 70% đến dưới 100%', c: HT, t: (v) => coSo(v) && v >= 70},

@@ -17,7 +17,9 @@ Trang tĩnh theo dõi thực hiện Bộ tiêu chí ban hành kèm Quy định s
 | `assets/js/dn-giao-dien.js` | Khung nổi hồ sơ đơn vị, chi tiết nội dung; thanh chọn phần; danh sách cần quan tâm |
 | `assets/js/dn-hieu-ung.js` | Bấm vào ô tổng quan thì phóng to thành khung chi tiết |
 | `assets/js/dn-ho-so.js` | Hồ sơ đơn vị: số liệu chính, toàn cảnh các nội dung theo màu mức, danh sách cần đôn đốc, chi tiết từng nội dung |
-| `assets/js/dn-nhip.js` | Chuyển động: màn mở đầu, chuyển phần, đảo màu, chữ số cuộn |
+| `assets/js/dn-nhip.js` | Chuyển động: màn mở đầu, chuyển phần, đảo màu, chữ số cuộn, đồng hồ giờ Việt Nam |
+| `assets/js/dn-tot-te.js` | Biểu đơn vị làm tốt và đơn vị cần quan tâm (dưới Tổng quan toàn thành phố) |
+| `assets/js/dn-xh-nd.js` | Xếp hạng theo từng nội dung đánh giá: theo nội dung, theo đơn vị, bảng màu toàn bộ |
 | `assets/js/dn-*.js` (còn lại) | Biểu đồ, bảng, cách tính xu hướng xếp loại, điểm |
 | `assets/css/nen.css` | **Bảng màu, phông chữ, khoảng cách, bo góc, bóng** dùng chung. Muốn đổi màu, cỡ chữ toàn trang thì sửa ở đây |
 | `assets/css/khung.css` | Thanh trên, thanh chọn phần, sân bản đồ và các bảng điều khiển nổi, cửa đăng nhập, bố cục theo cỡ màn hình |
@@ -103,6 +105,9 @@ Mở http://localhost:8000 (đã thêm vào Authorized JavaScript origins ở B�
 
 ## Giao diện
 
+- Mỗi tệp CSS, JS trong `index.html` có đuôi `?v=...`; khi sửa tệp nào thì đổi số đó để trình duyệt của người xem tải bản mới ngay.
+
+- **Thanh trên:** tên trang, bốn phần, nút làm mới, nút đảo màu, nút tài khoản (chữ cái đầu của email; bấm để xem email và Đăng xuất).
 - **Bản đồ là trang.** Phần Bản đồ mở ra là thấy ngay bản đồ phủ hết màn hình dưới thanh đỏ. Bảng bên trái: bốn số chính, nút xuất báo cáo, chỉ số tô màu và chú giải. Bảng bên phải: ô tìm đảng bộ (gõ tên hoặc mã, không cần dấu; phím `/` đưa con trỏ vào ô), danh sách cần quan tâm, các đảng bộ không theo địa bàn. Giữ `Ctrl` (máy Mac: `⌘`) và lăn chuột để phóng to bản đồ.
 - **Kính mờ chỉ dùng cho lớp điều khiển nổi trên bản đồ.** Số liệu, bảng, biểu đồ nằm trên mặt giấy đặc để dễ đọc.
 - **Màu đỏ có hai việc tách bạch:** đỏ cờ ở thanh trên và nút chính; trong vùng số liệu, đỏ chỉ có nghĩa chưa đạt, không hoàn thành.

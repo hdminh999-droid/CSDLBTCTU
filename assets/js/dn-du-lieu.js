@@ -351,7 +351,7 @@ dash.calc('dg_ct', {
 
 dash.calc('don_vi', {
   title: 'Chỉ số theo đảng bộ',
-  description: 'Từ TONG_HOP: số nội dung đã có mức; tỷ lệ đạt “Đạt” trở lên và tỷ lệ “Vượt” trên số nội dung đã có mức; xu hướng xếp loại tạm tính theo điều kiện Điều 12–15 (chưa xét chỉ tiêu nghị quyết, vi phạm, tỷ lệ tối đa).',
+  description: 'Từ TONG_HOP: số nội dung đã có mức; tỷ lệ đạt “Đạt” trở lên và tỷ lệ “Vượt” trên số nội dung đã có mức; xu hướng xếp loại tạm tính (chưa xét chỉ tiêu nghị quyết, vi phạm, tỷ lệ tối đa).',
   inputs: ['tong_hop'],
   fn: (tong_hop) => tong_hop.filter((r) => r.ma).map((r) => {
     const v = r.so_v || 0;
