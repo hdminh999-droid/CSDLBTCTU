@@ -123,9 +123,9 @@ function nhan_(y) {
   }
   const luc = new Date();
   const lucChu = Utilities.formatDate(luc, CAU_HINH.muiGio, 'HH:mm dd/MM/yyyy');
-  const tenGoc = String(y.tenGoc || '').slice(0, 200);
+  const tenGoc = chuoiAnToan_(y.tenGoc, 200);
   tep.setDescription(`Đơn vị nộp qua trang Cơ sở dữ liệu lúc ${lucChu}. Tệp gốc: ${tenGoc}`);
-  ghiNhatKy_([luc, ma, dv.ten, ten, LOAI[loai], ky, String(y.so || '').slice(0, 60), Math.round(bytes.length / 1024), tenGoc, tep.getId()]);
+  ghiNhatKy_([luc, ma, dv.ten, ten, LOAI[loai], ky, chuoiAnToan_(y.so, 60), Math.round(bytes.length / 1024), tenGoc, tep.getId()]);
   return {ok: true, ten, luc: lucChu};
 }
 
@@ -200,9 +200,17 @@ function ghiNhatKy_(dong) {
     sh.getRange(1, 1, 1, 10).setValues([['Thời gian nộp', 'Mã đơn vị', 'Tên đảng bộ', 'Tên tệp đã lưu', 'Loại báo cáo', 'Kỳ (YYYYMM)', 'Số, ký hiệu (đơn vị nhập)', 'Dung lượng (KB)', 'Tên tệp gốc', 'ID tệp']]).setFontWeight('bold');
     sh.setFrozenRows(1);
     sh.getRange('B:B').setNumberFormat('@');
-    sh.getRange('F:F').setNumberFormat('@');
+    sh.getRange('F:G').setNumberFormat('@');
+    sh.getRange('I:I').setNumberFormat('@');
   }
   sh.appendRow(dong);
+}
+
+/* Chuỗi do đơn vị nhập (số ký hiệu, tên tệp gốc) trước khi ghi vào bảng tính: bỏ ký tự điều khiển, cắt độ dài,
+   và thêm dấu nháy đơn ở đầu nếu chuỗi mở đầu bằng = + - @ để bảng tính không hiểu thành công thức. */
+function chuoiAnToan_(s, dai) {
+  const t = String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, dai);
+  return /^[=+\-@]/.test(t) ? `'${t}` : t;
 }
 
 function chuanSo_(s) {

@@ -113,11 +113,12 @@ Mở http://localhost:8000 (đã thêm vào Authorized JavaScript origins ở B�
 - **Kính mờ chỉ dùng cho lớp điều khiển nổi trên bản đồ.** Số liệu, bảng, biểu đồ nằm trên mặt giấy đặc để dễ đọc.
 - **Màu đỏ có hai việc tách bạch:** đỏ cờ ở thanh trên và nút chính; trong vùng số liệu, đỏ chỉ có nghĩa chưa đạt, không hoàn thành.
 - **Thang màu mức** (xuất sắc, tốt, hoàn thành, không hoàn thành; Vượt, Đạt, Không đạt) dùng một bộ màu thống nhất ở bản đồ, biểu đồ, bảng và hồ sơ đơn vị; khai báo trong `assets/css/nen.css` (các biến `--m-*`). Bốn màu xếp loại đã được kiểm bằng phép đo khoảng cách màu để người khó phân biệt đỏ, lục vẫn tách được.
+- **Chữ phải đọc được trên mọi nền.** Chữ thường đạt độ tương phản từ 4,5:1 với nền ở cả giao diện sáng và tối (đã đo trên ảnh chụp từng màn hình). Tên xã, phường trên bản đồ tự chọn màu chữ theo màu tô của đơn vị: nền tô sẫm dùng chữ trắng viền sẫm, nền tô sáng dùng chữ mực viền trắng. Khi thêm màu mới, dùng các biến chữ trong `assets/css/nen.css` (`--color-fg`, `--color-fg-muted`, `--muc-3`, `--do-chu`), không làm mờ chữ bằng `opacity`.
 - Màn hình vừa (máy tính bảng): bản đồ đứng yên bên phải, các bảng xếp dọc bên trái. Điện thoại: các khối xếp dọc, thanh chọn phần nằm dưới cùng, hồ sơ đơn vị trượt từ dưới lên.
 
 ## Chuyển động
 
-- Màn mở đầu (rèm đỏ, hai lá cờ, dòng "Ban Tổ chức Thành ủy Đồng Nai, Theo dõi Bộ tiêu chí 847") chạy khoảng 2 giây, mỗi thẻ trình duyệt một lần; không chặn thao tác bấm. Rèm kéo lên thì tiêu đề và các bảng điều khiển vào chỗ.
+- Màn mở đầu (rèm đỏ, hai lá cờ, dòng "Ban Tổ chức Thành ủy Đồng Nai, Cơ sở dữ liệu") chạy khoảng 2 giây, mỗi thẻ trình duyệt một lần; không chặn thao tác bấm. Rèm kéo lên thì tiêu đề và các bảng điều khiển vào chỗ.
 - Bấm thanh chọn phần: phần cũ mờ dần, phần mới trồi lên, trang về đầu; bấm **Đảo màu**: toàn trang hòa sắc sang giao diện kia. Hai hiệu ứng này dùng View Transitions của trình duyệt (Chrome, Edge, Safari bản mới); trình duyệt chưa hỗ trợ thì đổi ngay, không lỗi.
 - Số liệu hiện lần đầu: vòng, thanh, cột lớn dần, chữ số cuộn. Không có hiệu ứng trang trí lặp lại khi cuộn trang.
 - Thiết bị đặt "giảm chuyển động" (Windows: Cài đặt › Trợ năng › Hiệu ứng hình ảnh; iPhone: Cài đặt › Trợ năng › Chuyển động) thì trang bỏ màn mở đầu và mọi hiệu ứng, nội dung hiện ngay.
@@ -127,6 +128,7 @@ Mở http://localhost:8000 (đã thêm vào Authorized JavaScript origins ở B�
 
 Nút **Đơn vị nộp báo cáo** (ở cửa đăng nhập), nút mũi tên lên trên thanh trên và nút **Nộp báo cáo thay đơn vị** (mục Tiếp nhận báo cáo) mở khung nộp. Đơn vị chọn tên, nhập **mã nộp báo cáo** do Ban cấp, chọn loại, kỳ, số ký hiệu và tệp (PDF, Word, Excel, mỗi tệp tối đa 20 MB), xác nhận văn bản không có độ mật rồi bấm Nộp báo cáo.
 
+- Khung nộp có hai phần: bên trái là các ô nhập (ô tìm đơn vị gõ không cần dấu; loại báo cáo, tháng, quý, năm chọn bằng nút bấm); bên phải là **Phiếu nộp báo cáo** cho thấy đơn vị, kỳ, số ký hiệu và đúng tên các tệp sẽ lưu trước khi gửi. Gửi xong hiện **Biên nhận** có thời gian tiếp nhận và tên tệp đã lưu để đơn vị chụp lại làm căn cứ.
 - Tệp được lưu vào thư mục của đơn vị (đường dẫn ở cột H bảng DON_VI), tự đặt tên theo quy ước `<Mã>_<Kỳ>_<Loại>_<Số ký hiệu>`; tệp thứ hai cùng định dạng là phụ lục `_PL1`, `_PL2`; nộp lại cùng tên thì thêm `_v2`. Mỗi lần nộp được ghi vào bảng NHAT_KY_NOP của CSDL (tự tạo lần đầu).
 - Đơn vị **không cần tài khoản Google**, không được cấp quyền vào thư mục Drive hay CSDL: việc lưu tệp do một ứng dụng Google Apps Script chạy dưới quyền chủ thư mục thực hiện. Nhập sai mã 5 lần thì mã của đơn vị bị khóa 15 phút.
 - Khi `nopBaoCao` trong `assets/js/config.js` để trống, các nút nộp không hiện.
@@ -140,6 +142,7 @@ Nút **Đơn vị nộp báo cáo** (ở cửa đăng nhập), nút mũi tên l�
 
 - Cấp lại mã một đơn vị (lộ mã, đổi cán bộ): sửa `MA_CAP_LAI` ở đầu tệp Apps Script thành mã đơn vị rồi chạy hàm `capLaiMaDonVi`. Cấp lại toàn bộ: chạy `capLaiTatCaMaNop`.
 - Sửa mã Apps Script sau này: **Triển khai › Quản lý triển khai › Chỉnh sửa › Phiên bản mới** để giữ nguyên URL.
+- Số ký hiệu và tên tệp gốc do đơn vị nhập được làm sạch trước khi ghi vào bảng NHAT_KY_NOP (bỏ ký tự điều khiển; chuỗi mở đầu bằng `=`, `+`, `-`, `@` được thêm dấu nháy đơn để bảng tính không hiểu thành công thức).
 
 ## Bảo mật
 

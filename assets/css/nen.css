@@ -3,7 +3,8 @@
    1. Đỏ cờ, vàng sao dành cho thanh trên, nút chính và biểu tượng. Trong vùng số liệu, màu đỏ chỉ có một nghĩa: chưa đạt.
    2. Kính mờ chỉ dùng cho lớp điều khiển nổi trên bản đồ; số liệu nằm trên mặt giấy đặc.
    3. Hai phông: Archivo (dáng hẹp, đậm) cho tiêu đề và chữ số lớn; Be Vietnam Pro cho chữ đọc.
-   4. Bo góc bốn bậc, bóng ba bậc; không dùng ngoài thang. */
+   4. Bo góc bốn bậc, bóng ba bậc; không dùng ngoài thang.
+   5. Chữ phải đọc được trên mọi nền: chữ thường đạt tương phản từ 4,5:1 (đã rà bằng phép đo trên ảnh chụp trang). */
 :root {
   /* Thương hiệu */
   --do: #c4161c;
@@ -11,14 +12,15 @@
   --do-tham: #7f0b12;
   --vang: #f4c542;
   --vang-dam: #9a6f05;
+  --do-chu: var(--do); /* đỏ dùng cho chữ trên mặt giấy; giao diện tối đổi sang đỏ nhạt để đủ tương phản */
 
   /* Trung tính (tên biến giữ theo mã vẽ biểu đồ, bản đồ) */
   --color-bg: #f3f0eb;
   --color-panel: #ffffff;
   --mat-2: #f8f6f2;
   --color-fg: #1e1917;
-  --color-fg-muted: #635a55;
-  --muc-3: #8e8580;
+  --color-fg-muted: #524a46;
+  --muc-3: #6b625d;
   --color-border-line: #e6e0d8;
   --ke-dam: #d0c8be;
   --san: #e4dfd6;
@@ -66,7 +68,7 @@
   --bong-3: 0 40px 110px -28px rgba(30, 25, 23, 0.5), 0 6px 18px rgba(30, 25, 23, 0.08);
 
   /* Kính của lớp điều khiển nổi */
-  --kinh: color-mix(in srgb, var(--color-panel) 74%, transparent);
+  --kinh: color-mix(in srgb, var(--color-panel) 84%, transparent);
   --kinh-vien: rgba(255, 255, 255, 0.7);
   --kinh-sang: rgba(255, 255, 255, 0.85);
   --kinh-mo: blur(22px) saturate(170%);
@@ -97,13 +99,14 @@
 /* Giao diện tối (người xem tự bật bằng nút đảo màu; không theo cài đặt của trình duyệt) */
 :root[data-theme="dark"] {
   --do: #d93a3f;
+  --do-chu: #ff958d;
   --vang-dam: #f4c542;
   --color-bg: #131011;
   --color-panel: #1d1819;
   --mat-2: #252021;
   --color-fg: #f3ede9;
-  --color-fg-muted: #b5aaa5;
-  --muc-3: #8a7f7b;
+  --color-fg-muted: #c6bcb7;
+  --muc-3: #a59a94;
   --color-border-line: #342c2d;
   --ke-dam: #4a4041;
   --san: #171314;
@@ -115,7 +118,7 @@
   --m-vn: #f6e2a6;
   --m-cam: #ef9a48;
   --m-kht: #f4724f;
-  --m-xs-chu: #031f1d;
+  --m-xs-chu: #010a09;
   --m-kht-chu: #2a0a04;
   --color-ok: #45bda0;
   --color-warn: #e3a83a;
@@ -127,7 +130,7 @@
   --bong-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --bong-2: 0 2px 6px rgba(0, 0, 0, 0.35), 0 16px 40px -14px rgba(0, 0, 0, 0.7);
   --bong-3: 0 40px 110px -28px rgba(0, 0, 0, 0.85), 0 6px 18px rgba(0, 0, 0, 0.4);
-  --kinh: color-mix(in srgb, var(--color-panel) 70%, transparent);
+  --kinh: color-mix(in srgb, var(--color-panel) 88%, transparent);
   --kinh-vien: rgba(255, 255, 255, 0.1);
   --kinh-sang: rgba(255, 255, 255, 0.12);
   color-scheme: dark;

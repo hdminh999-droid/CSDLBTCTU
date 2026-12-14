@@ -9,17 +9,17 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#B3121A">
   <title>Bản đồ thực hiện nhiệm vụ – Đảng bộ thành phố Đồng Nai</title>
-  <script src="assets/js/dn-dau.js?v=20261214"></script>
+  <script src="assets/js/dn-dau.js?v=20261214b"></script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/fonts.css?v=20261214">
-  <link rel="stylesheet" href="assets/css/nen.css?v=20261214">
-  <link rel="stylesheet" href="assets/css/khung.css?v=20261214">
-  <link rel="stylesheet" href="assets/css/thanh-phan.css?v=20261214">
-  <link rel="stylesheet" href="assets/css/khung-noi.css?v=20261214">
-  <link rel="stylesheet" href="assets/css/chuyen-dong.css?v=20261214">
-  <script src="assets/js/config.js?v=20261214"></script>
-  <script src="assets/js/vendor/d3.v7.min.js?v=20261214"></script>
-  <script src="assets/js/dn-runtime.js?v=20261214"></script>
+  <link rel="stylesheet" href="assets/css/fonts.css?v=20261214b">
+  <link rel="stylesheet" href="assets/css/nen.css?v=20261214b">
+  <link rel="stylesheet" href="assets/css/khung.css?v=20261214b">
+  <link rel="stylesheet" href="assets/css/thanh-phan.css?v=20261214b">
+  <link rel="stylesheet" href="assets/css/khung-noi.css?v=20261214b">
+  <link rel="stylesheet" href="assets/css/chuyen-dong.css?v=20261214b">
+  <script src="assets/js/config.js?v=20261214b"></script>
+  <script src="assets/js/vendor/d3.v7.min.js?v=20261214b"></script>
+  <script src="assets/js/dn-runtime.js?v=20261214b"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -404,76 +404,132 @@
       <div class="app-sheet" id="sheet-nop" role="dialog" aria-modal="true" aria-labelledby="sheet-nop-t" hidden>
         <div class="app-sheet-nen" data-dong></div>
         <div class="app-sheet-khung">
-          <div class="app-sheet-dau">
+          <div class="app-sheet-dau nop-tren">
             <span class="app-sheet-tay" aria-hidden="true"></span>
-            <p class="app-sheet-nhan" id="sheet-nop-t">Nộp báo cáo</p>
+            <span class="app-co nop-co"><svg class="co-bay" viewBox="1 -6 284 164" aria-hidden="true"><g class="co-bay-vien"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></g><g class="co-bay-do"><use href="#co-bay-dang"/><use href="#co-bay-tq"/></g><g class="co-bay-vang"><use href="#co-bay-bl"/><use href="#co-bay-sao"/></g></svg></span>
+            <div class="nop-tren-t">
+              <h2 class="nop-tieu-de" id="sheet-nop-t">Nộp báo cáo</h2>
+              <p class="nop-phu">Tệp được lưu vào thư mục báo cáo của đơn vị và tự đặt tên theo quy ước.</p>
+            </div>
             <button type="button" class="app-sheet-x" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
-          <div class="app-sheet-than">
+          <div class="app-sheet-than nop-than">
             <form class="nop" id="nop-form" novalidate>
-              <div class="nop-dau">
-                <h2 class="dn-h2">Nộp báo cáo của đơn vị</h2>
-                <p class="dn-mo">Tệp được lưu vào thư mục báo cáo của đơn vị, tự đặt tên theo quy ước. Đơn vị không cần tài khoản Google.</p>
-              </div>
-              <div class="nop-luoi">
-                <label class="dn-ctl nop-rong">Đơn vị
-                  <select class="dash-select" id="nop-dv" required><option value="">Đang tải danh sách đơn vị…</option></select>
-                </label>
-                <label class="dn-ctl nop-rong">Mã nộp báo cáo
-                  <input class="nop-o" id="nop-ma" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required aria-describedby="nop-ma-g">
-                  <span class="nop-goi-y" id="nop-ma-g">Mã gồm 8 ký tự do Ban Tổ chức Thành ủy cấp riêng cho từng đơn vị.</span>
-                </label>
-                <label class="dn-ctl">Loại báo cáo
-                  <select class="dash-select" id="nop-loai">
-                    <option value="Thang">Báo cáo tháng</option>
-                    <option value="Quy">Báo cáo quý</option>
-                    <option value="6Thang">Báo cáo 6 tháng</option>
-                    <option value="9Thang">Báo cáo 9 tháng</option>
-                    <option value="Nam">Báo cáo năm</option>
-                    <option value="KiemDiem">Báo cáo kiểm điểm</option>
-                    <option value="ChuyenDe">Báo cáo chuyên đề</option>
-                    <option value="ChiTieu">Văn bản giao chỉ tiêu</option>
-                  </select>
-                </label>
-                <div class="dn-ctl nop-ky" role="group" aria-labelledby="nop-ky-t">
-                  <span id="nop-ky-t">Kỳ báo cáo</span>
-                  <div class="nop-ky-o">
-                    <select class="dash-select" id="nop-thang" aria-label="Tháng"></select>
-                    <select class="dash-select" id="nop-quy" aria-label="Quý" hidden>
-                      <option value="03">Quý I</option><option value="06">Quý II</option><option value="09">Quý III</option><option value="12">Quý IV</option>
-                    </select>
-                    <select class="dash-select" id="nop-nam" aria-label="Năm"></select>
+              <div class="nop-nhap">
+                <div class="nop-hang-2">
+                  <div class="nop-truong">
+                    <label class="nop-nhan" for="nop-dv-o">Đơn vị</label>
+                    <div class="nop-cb">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+                      <input class="nop-o" id="nop-dv-o" type="text" role="combobox" aria-expanded="false" aria-controls="nop-dv-ds" aria-autocomplete="list" aria-describedby="nop-loi-dv" autocomplete="off" spellcheck="false" placeholder="Đang tải danh sách đơn vị…" disabled>
+                      <span class="nop-cb-ma" id="nop-dv-ma" hidden></span>
+                      <input type="hidden" id="nop-dv">
+                      <ul class="nop-cb-ds" id="nop-dv-ds" role="listbox" aria-label="Đơn vị" hidden></ul>
+                    </div>
+                    <p class="nop-loi-o" id="nop-loi-dv" data-loi="dv" hidden></p>
+                  </div>
+                  <div class="nop-truong">
+                    <label class="nop-nhan" for="nop-ma">Mã nộp báo cáo</label>
+                    <div class="nop-mk">
+                      <input class="nop-o" id="nop-ma" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" aria-describedby="nop-ma-g nop-loi-ma">
+                      <button type="button" class="nop-mk-nut" id="nop-ma-hien" aria-pressed="false" aria-label="Hiện mã nộp báo cáo">Hiện</button>
+                    </div>
+                    <p class="nop-goi-y" id="nop-ma-g">8 ký tự, do Ban Tổ chức Thành ủy cấp.</p>
+                    <p class="nop-loi-o" id="nop-loi-ma" data-loi="ma" hidden></p>
                   </div>
                 </div>
-                <label class="dn-ctl nop-rong">Số, ký hiệu văn bản
-                  <input class="nop-o" id="nop-so" type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Ví dụ: 45-BC/ĐU" aria-describedby="nop-so-g">
-                  <span class="nop-goi-y" id="nop-so-g">Bỏ trống nếu văn bản chưa có số.</span>
-                </label>
+                <div class="nop-truong" role="radiogroup" aria-labelledby="nop-loai-t">
+                  <span class="nop-nhan" id="nop-loai-t">Loại báo cáo</span>
+                  <div class="nop-chip nop-chip-loai">
+                    <label class="nop-c"><input type="radio" name="nop-loai" value="Thang" checked><span>Tháng</span></label>
+                    <label class="nop-c"><input type="radio" name="nop-loai" value="Quy"><span>Quý</span></label>
+                    <label class="nop-c"><input type="radio" name="nop-loai" value="6Thang"><span>6 tháng</span></label>
+                    <label class="nop-c"><input type="radio" name="nop-loai" value="9Thang"><span>9 tháng</span></label>
+                    <label class="nop-c"><input type="radio" name="nop-loai" value="Nam"><span>Năm</span></label>
+                    <label class="nop-c"><input type="radio" name="nop-loai" value="KiemDiem"><span>Kiểm điểm</span></label>
+                    <label class="nop-c"><input type="radio" name="nop-loai" value="ChuyenDe"><span>Chuyên đề</span></label>
+                    <label class="nop-c"><input type="radio" name="nop-loai" value="ChiTieu"><span>Giao chỉ tiêu</span></label>
+                  </div>
+                </div>
+                <div class="nop-truong" role="group" aria-labelledby="nop-ky-t">
+                  <div class="nop-ky-dau">
+                    <span class="nop-nhan" id="nop-ky-t">Tháng báo cáo</span>
+                    <div class="nop-chip nop-chip-nam" id="nop-nam" role="radiogroup" aria-label="Năm"></div>
+                  </div>
+                  <div class="nop-chip nop-chip-so" id="nop-thang" role="radiogroup" aria-label="Tháng"></div>
+                  <div class="nop-chip nop-chip-quy" id="nop-quy" role="radiogroup" aria-label="Quý" hidden>
+                      <label class="nop-c"><input type="radio" name="nop-quy" value="03"><span>Quý I</span></label>
+                      <label class="nop-c"><input type="radio" name="nop-quy" value="06"><span>Quý II</span></label>
+                      <label class="nop-c"><input type="radio" name="nop-quy" value="09"><span>Quý III</span></label>
+                      <label class="nop-c"><input type="radio" name="nop-quy" value="12"><span>Quý IV</span></label>
+                  </div>
+                  <p class="nop-ky-cd" id="nop-ky-cd" hidden></p>
+                </div>
+                <div class="nop-truong">
+                  <label class="nop-nhan" for="nop-so">Số, ký hiệu văn bản <span class="nop-nhan-phu">(bỏ trống nếu chưa có số)</span></label>
+                  <input class="nop-o" id="nop-so" type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Ví dụ: 45-BC/ĐU">
+                </div>
+                <div class="nop-truong">
+                  <span class="nop-nhan" id="nop-tep-t">Tệp báo cáo</span>
+                  <label class="nop-tha" id="nop-tha">
+                    <input type="file" id="nop-chon" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,application/pdf" aria-labelledby="nop-tep-t" aria-describedby="nop-tha-g nop-loi-tep">
+                    <span class="nop-tha-i" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span>
+                    <span class="nop-tha-t">
+                      <span class="nop-tha-c"><b>Chọn tệp</b> hoặc kéo thả vào đây</span>
+                      <span class="nop-goi-y" id="nop-tha-g">PDF, Word, Excel, mỗi tệp tối đa 20 MB. Gửi kèm được bản Word, Excel của báo cáo và các phụ lục.</span>
+                    </span>
+                  </label>
+                  <p class="nop-loi-o" id="nop-loi-tep" data-loi="tep" hidden></p>
+                  <ul class="nop-ds" id="nop-ds" aria-label="Tệp đã chọn"></ul>
+                </div>
               </div>
-              <div class="nop-tep">
-                <label class="nop-tha" id="nop-tha">
-                  <input type="file" id="nop-chon" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,application/pdf">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
-                  <span class="nop-tha-c"><b>Chọn tệp</b> hoặc kéo thả vào đây</span>
-                  <span class="nop-goi-y">PDF, Word, Excel; mỗi tệp tối đa 20 MB. Có thể gửi kèm bản Word, Excel của báo cáo và các phụ lục.</span>
-                </label>
-                <ul class="nop-ds" id="nop-ds" aria-label="Tệp sẽ nộp"></ul>
-              </div>
-              <label class="nop-xn"><input type="checkbox" id="nop-mat" required><span>Văn bản gửi lên không có độ mật.</span></label>
-              <p class="nop-loi" id="nop-loi" role="alert" hidden></p>
-              <div class="nop-cuoi">
-                <button type="submit" class="nut nut-chinh nut-lon" id="nop-gui"><span>Nộp báo cáo</span></button>
-                <p class="nop-tt" id="nop-tt" aria-live="polite"></p>
-              </div>
+              <aside class="nop-phieu" aria-label="Phiếu nộp báo cáo">
+                <div class="nop-phieu-in">
+                  <div class="nop-giay">
+                    <h3 class="nop-giay-t">Phiếu nộp báo cáo</h3>
+                    <dl class="nop-dl">
+                      <div><dt>Đơn vị</dt><dd id="nop-p-dv" class="nop-trong">Chưa chọn</dd></div>
+                      <div><dt>Báo cáo</dt><dd id="nop-p-bc"></dd></div>
+                      <div><dt>Số, ký hiệu</dt><dd id="nop-p-so" class="nop-trong">Chưa có số</dd></div>
+                    </dl>
+                    <div class="nop-giay-tep">
+                      <p class="nop-giay-n" id="nop-p-tep-t">Tệp sẽ lưu</p>
+                      <ul class="nop-p-ds" id="nop-p-ds"></ul>
+                      <p class="nop-p-trong" id="nop-p-trong">Chưa chọn tệp.</p>
+                    </div>
+                  </div>
+                  <div class="nop-truong">
+                    <label class="nop-xn"><input type="checkbox" id="nop-mat" aria-describedby="nop-loi-mat"><span>Văn bản gửi lên không có độ mật.</span></label>
+                    <p class="nop-loi-o" id="nop-loi-mat" data-loi="mat" hidden></p>
+                  </div>
+                  <p class="nop-loi" id="nop-loi" role="alert" hidden></p>
+                  <button type="submit" class="nut nut-chinh nut-lon nut-rong" id="nop-gui"><span class="nop-gui-quay" aria-hidden="true"></span><span id="nop-gui-chu">Nộp báo cáo</span></button>
+                  <p class="nop-tt" id="nop-tt" aria-live="polite"></p>
+                </div>
+              </aside>
             </form>
-            <div class="nop-xong" id="nop-xong" hidden tabindex="-1">
-              <span class="nop-xong-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-              <h2 class="dn-h2" id="nop-xong-t">Đã nộp báo cáo</h2>
-              <p class="dn-mo" id="nop-xong-p"></p>
-              <ul class="nop-ds nop-ds-xong" id="nop-xong-ds"></ul>
-              <div class="nop-cuoi">
-                <button type="button" class="nut nut-dam" id="nop-tiep">Nộp báo cáo khác</button>
-                <button type="button" class="nut" data-dong>Đóng</button>
+            <div class="nop-xong" id="nop-xong" hidden tabindex="-1" aria-labelledby="nop-xong-t">
+              <div class="nop-xong-in">
+                <div class="nop-xong-dau">
+                  <span class="nop-xong-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                  <div>
+                    <h3 class="nop-xong-t" id="nop-xong-t">Đã tiếp nhận báo cáo</h3>
+                    <p class="nop-xong-p" id="nop-xong-p"></p>
+                  </div>
+                </div>
+                <div class="nop-giay nop-bien-nhan">
+                  <span class="nop-dau-nhan" aria-hidden="true"><b>ĐÃ TIẾP NHẬN</b><i id="nop-dau-luc"></i></span>
+                  <h3 class="nop-giay-t">Biên nhận</h3>
+                  <dl class="nop-dl" id="nop-bn-dl"></dl>
+                  <div class="nop-giay-tep">
+                    <p class="nop-giay-n" id="nop-bn-tep-t">Tệp đã lưu</p>
+                    <ul class="nop-p-ds" id="nop-xong-ds"></ul>
+                  </div>
+                </div>
+                <div class="nop-cuoi">
+                  <button type="button" class="nut nut-dam nut-lon" id="nop-tiep">Nộp báo cáo khác</button>
+                  <button type="button" class="nut nut-lon" data-dong>Đóng</button>
+                </div>
               </div>
             </div>
           </div>
@@ -576,20 +632,20 @@
       <button class="nut nut-rong nut-lon" type="button" data-mo-nop hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><span>Đơn vị nộp báo cáo</span></button>
     </div>
   </div>
-  <script src="assets/js/dn-chung.js?v=20261214"></script>
-  <script src="assets/js/dn-du-lieu.js?v=20261214"></script>
-  <script src="assets/js/dn-ban-do.js?v=20261214"></script>
-  <script src="assets/js/dn-bang.js?v=20261214"></script>
-  <script src="assets/js/dn-bieu.js?v=20261214"></script>
-  <script src="assets/js/dn-lien-ket.js?v=20261214"></script>
-  <script src="assets/js/dn-hieu-ung.js?v=20261214"></script>
-  <script src="assets/js/dn-giao-dien.js?v=20261214"></script>
-  <script src="assets/js/dn-nhip.js?v=20261214"></script>
-  <script src="assets/js/dn-ho-so.js?v=20261214"></script>
-  <script src="assets/js/dn-bao-cao.js?v=20261214"></script>
-  <script src="assets/js/dn-tot-te.js?v=20261214"></script>
-  <script src="assets/js/dn-xh-nd.js?v=20261214"></script>
-  <script src="assets/js/dn-nop.js?v=20261214"></script>
-  <script src="assets/js/dn-khoi-dong.js?v=20261214"></script>
+  <script src="assets/js/dn-chung.js?v=20261214b"></script>
+  <script src="assets/js/dn-du-lieu.js?v=20261214b"></script>
+  <script src="assets/js/dn-ban-do.js?v=20261214b"></script>
+  <script src="assets/js/dn-bang.js?v=20261214b"></script>
+  <script src="assets/js/dn-bieu.js?v=20261214b"></script>
+  <script src="assets/js/dn-lien-ket.js?v=20261214b"></script>
+  <script src="assets/js/dn-hieu-ung.js?v=20261214b"></script>
+  <script src="assets/js/dn-giao-dien.js?v=20261214b"></script>
+  <script src="assets/js/dn-nhip.js?v=20261214b"></script>
+  <script src="assets/js/dn-ho-so.js?v=20261214b"></script>
+  <script src="assets/js/dn-bao-cao.js?v=20261214b"></script>
+  <script src="assets/js/dn-tot-te.js?v=20261214b"></script>
+  <script src="assets/js/dn-xh-nd.js?v=20261214b"></script>
+  <script src="assets/js/dn-nop.js?v=20261214b"></script>
+  <script src="assets/js/dn-khoi-dong.js?v=20261214b"></script>
 </body>
 </html>

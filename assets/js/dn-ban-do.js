@@ -47,6 +47,47 @@
   };
   const phong = (m) => getComputedStyle(m.el).fontFamily || 'sans-serif';
 
+  /* Màu chữ của nhãn chọn theo độ sáng của màu tô: nền tô sẫm (xanh đậm, đỏ) dùng chữ trắng, nền tô sáng dùng chữ mực.
+     Màu tô là biến CSS nên phải hỏi trình duyệt giá trị thật; kết quả nhớ theo từng giao diện. */
+  const boNhoMau = new Map();
+  let queMau = null;
+  const tuyenTinh = (v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+  const rgbCua = (css) => {
+    const khoa = `${document.documentElement.getAttribute('data-theme')}|${css}`;
+    let c = boNhoMau.get(khoa);
+    if (c) return c;
+    if (!queMau) {
+      const que = document.createElement('span');
+      que.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden';
+      document.body.append(que);
+      const cv = document.createElement('canvas');
+      cv.width = 1; cv.height = 1;
+      queMau = {que, ctx: (cv.getContext && cv.getContext('2d', {willReadFrequently: true})) || null};
+    }
+    queMau.que.style.color = '';
+    queMau.que.style.color = css;
+    const chuoi = getComputedStyle(queMau.que).color;
+    const m = chuoi.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
+    if (m) c = [+m[1], +m[2], +m[3]];
+    else if (queMau.ctx) {
+      const g = queMau.ctx;
+      g.clearRect(0, 0, 1, 1);
+      g.fillStyle = '#808080';
+      g.fillStyle = chuoi;
+      g.fillRect(0, 0, 1, 1);
+      const d = g.getImageData(0, 0, 1, 1).data;
+      c = [d[0], d[1], d[2]];
+    } else c = [128, 128, 128];
+    boNhoMau.set(khoa, c);
+    return c;
+  };
+  /* Chữ trắng khi tương phản của trắng với màu tô cao hơn của mực */
+  const nenToi = (css) => {
+    const c = rgbCua(css);
+    const L = 0.2126 * tuyenTinh(c[0]) + 0.7152 * tuyenTinh(c[1]) + 0.0722 * tuyenTinh(c[2]) + 0.05;
+    return 1.05 / L > L / 0.058;
+  };
+
   /* Nhãn xã, phường chỉ hiện khi lọt trong vùng của mình; mọi nhãn không chồng lên nhau, không tràn mép khung */
   const capNhatNhan = (m) => {
     const k = m.k || 1;
@@ -60,17 +101,17 @@
     const ds = (m.nhanDs || []).slice().sort((a, b) => (b.ma === DN.st.sel) - (a.ma === DN.st.sel) || b.w * b.h - a.w * a.h);
     for (const d of ds) {
       const tw = d.tw || String(d.ten || '').length * 6.6;
-      if (!(d.w * k > tw + 6 && d.h * k > 16)) continue;
+      if (!(d.w * k > tw + 6 && d.h * k > 17)) continue;
       const x = t.applyX(d.x);
       const y = t.applyY(d.y);
       if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-      const b = [x - tw / 2 - 2, y - 8, x + tw / 2 + 2, y + 8];
+      const b = [x - tw / 2 - 2, y - 9, x + tw / 2 + 2, y + 9];
       if (!vua(b) || chen(b)) continue;
       daDat.push(b);
       hien.add(d.ma);
     }
     m.lop.nhan.selectAll('text')
-      .attr('font-size', 11 / k)
+      .attr('font-size', 12 / k)
       .attr('stroke-width', 3 / k)
       .attr('display', (d) => (hien.has(d.ma) ? null : 'none'));
     m.lop.nhanNen.selectAll('text').attr('font-size', 12 / k).attr('display', function (f) {
@@ -181,9 +222,10 @@
     const ff = phong(m);
     for (const d of m.nhanDs) {
       d.ten = DN.tenNgan(d.ma, d.tenGis);
-      d.tw = doRong(d.ten, `${d.ma === DN.st.sel ? 700 : 500} 11px ${ff}`);
+      d.tw = doRong(d.ten, `${d.ma === DN.st.sel ? 700 : 600} 12px ${ff}`);
+      d.toi = nenToi(DN.mau(mk, d.ma));
     }
-    m.lop.nhan.selectAll('text').text((d) => d.ten).classed('dn-chon', (d) => d.ma === DN.st.sel);
+    m.lop.nhan.selectAll('text').text((d) => d.ten).classed('dn-chon', (d) => d.ma === DN.st.sel).classed('dn-nhan-toi', (d) => d.toi);
     capNhatNhan(m);
   };
 
@@ -276,6 +318,9 @@
         m.ro.observe(e);
       }
       DN.banDo = m;
+      /* Đổi giao diện sáng, tối: màu tô đổi theo biến CSS, chọn lại màu chữ nhãn */
+      m.mo = new MutationObserver(() => { if (m.proj) toMau(m); });
+      m.mo.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
       return m;
     },
     update(e, m) {
@@ -301,6 +346,7 @@
     unmount(e, m) {
       m.svg.on('.zoom', null);
       if (m.ro) m.ro.disconnect();
+      if (m.mo) m.mo.disconnect();
       if (DN.banDo === m) DN.banDo = null;
     },
   });
