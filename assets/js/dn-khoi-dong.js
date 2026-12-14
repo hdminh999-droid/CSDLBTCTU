@@ -46,7 +46,7 @@
     nutGd.setAttribute('aria-label', toi ? 'Đang dùng giao diện tối. Bấm để về giao diện sáng' : 'Đang dùng giao diện sáng. Bấm để đảo sang giao diện tối');
     nutGd.title = toi ? 'Về giao diện sáng' : 'Đảo sang giao diện tối';
     const mt = document.querySelector('meta[name="theme-color"]');
-    if (mt) mt.content = toi ? '#7f0b12' : '#B3121A';
+    if (mt) mt.content = toi ? '#0e2747' : '#1f4f8f';
     const cs = document.querySelector('meta[name="color-scheme"]');
     if (cs) cs.content = toi ? 'dark' : 'light';
     try { localStorage.setItem('dn_gd', toi ? 'dark' : 'light'); } catch (e) { /* bỏ qua */ }

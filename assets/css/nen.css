@@ -1,52 +1,53 @@
 /* NỀN — bảng màu, chữ, khoảng cách, bo góc, bóng dùng chung cho toàn trang.
    Nguyên tắc:
-   1. Hai chất liệu. "Sơn son thếp vàng" (mặt đỏ thẫm, chữ vàng) dành cho phần khung: thanh trên, băng tiêu đề của từng phần,
-      bảng tổng quan cạnh bản đồ, đầu các khung nổi, cửa đăng nhập. "Giấy trắng mực đen" dành cho số liệu: thẻ, bảng, biểu đồ.
-      Trong vùng số liệu, màu đỏ chỉ có một nghĩa: chưa đạt.
+   1. Hai chất liệu. Mặt xanh dương đậm, chữ trắng dành cho phần khung: thanh trên, băng tiêu đề của từng phần,
+      bảng tổng quan cạnh bản đồ, đầu các khung nổi, cửa đăng nhập. Giấy trắng mực đen dành cho số liệu: thẻ, bảng, biểu đồ.
+      Màu đỏ chỉ còn ở lá cờ và một nghĩa trong số liệu: chưa đạt. Vàng là điểm nhấn nhỏ (vạch chọn phần, chỉ viền).
+      Tên biến --do, --son-* giữ từ bản trước để không phải đổi mã; nay mang giá trị xanh.
    2. Kính mờ chỉ dùng cho lớp điều khiển nổi trên bản đồ; số liệu nằm trên mặt giấy đặc.
    3. Hai phông: Archivo (dáng hẹp, đậm) cho tiêu đề và chữ số lớn; Be Vietnam Pro cho chữ đọc.
    4. Bo góc bốn bậc, bóng ba bậc; không dùng ngoài thang.
    5. Chữ phải đọc được trên mọi nền: chữ thường đạt tương phản từ 4,5:1 (đã rà bằng phép đo trên ảnh chụp trang). */
 :root {
   /* Thương hiệu */
-  --do: #b8141b;
-  --do-dam: #9c0f16;
-  --do-tham: #6b0a10;
+  --do: #1d55a6;
+  --do-dam: #174685;
+  --do-tham: #0f2f5c;
   --vang: #f4c542;
   --vang-dam: #9a6f05;
   --do-chu: var(--do); /* đỏ dùng cho chữ trên mặt giấy; giao diện tối đổi sang đỏ nhạt để đủ tương phản */
 
-  /* Sơn son thếp vàng: mặt đỏ thẫm và chữ đặt trên đó (dùng chung cho hai giao diện) */
-  --son-1: #a5121a;
-  --son-2: #8a0c13;
-  --son-3: #6a0b11;
-  --son-4: #43090d;
-  --son-chu: #fdf4ee;
-  --son-chu-phu: #efdcd3;
-  --son-vang: #f6cf5a;
+  /* Mặt xanh dương đậm của phần khung và chữ đặt trên đó (dùng chung cho hai giao diện) */
+  --son-1: #1f4f8f;
+  --son-2: #1a437c;
+  --son-3: #143663;
+  --son-4: #0e2747;
+  --son-chu: #f4f8fd;
+  --son-chu-phu: #d3dfef;
+  --son-vang: #ffffff;
   --son-ke: rgba(255, 255, 255, 0.16);
   --son-o: rgba(255, 255, 255, 0.1);
-  --chi-vang: rgba(244, 197, 66, 0.6);
+  --chi-vang: rgba(244, 197, 66, 0.55);
   --son-bang: linear-gradient(180deg, var(--son-2) 0%, var(--son-3) 52%, var(--son-4) 100%);
-  --son-the: linear-gradient(160deg, #7c0d14 0%, #5a0a10 46%, #3b080c 100%);
+  --son-the: linear-gradient(160deg, #1d4a86 0%, #163a6b 48%, #102c52 100%);
 
   /* Trung tính (tên biến giữ theo mã vẽ biểu đồ, bản đồ) */
-  --color-bg: #f4f4f1;
+  --color-bg: #f1f3f7;
   --color-panel: #ffffff;
-  --mat-2: #f8f8f6;
-  --color-fg: #1e1917;
-  --color-fg-muted: #524a46;
-  --muc-3: #6b625d;
-  --color-border-line: #e5e4df;
-  --ke-dam: #cfcdc6;
-  --san: #e9e9e5;
-  --san-lc: #f1f1ee;
+  --mat-2: #f6f8fb;
+  --color-fg: #16202e;
+  --color-fg-muted: #465263;
+  --muc-3: #5d6979;
+  --color-border-line: #e0e5ec;
+  --ke-dam: #c5cdd8;
+  --san: #e3e8ef;
+  --san-lc: #edf0f5;
 
   /* Thang mức (bản đồ, biểu đồ, nhãn mức). Bộ bốn màu xếp loại đã kiểm bằng phép đo khoảng cách màu:
      mọi cặp tách nhau với mắt thường và với người khó phân biệt đỏ, lục (ΔE ≥ 8 theo mô phỏng). */
-  --m-xs: #08605a;
-  --m-tot: #66b998;
-  --m-lime: #d3e39a;
+  --m-xs: #1b4f93;
+  --m-tot: #8fbde8;
+  --m-lime: #cfe1f3;
   --m-ht: #f2c14e;
   --m-vn: #f4d57a;
   --m-cam: #e8923a;
@@ -55,12 +56,12 @@
   --m-kht-chu: #fff;
   /* Mức "Hoàn thành" chiếm phần lớn bản đồ: trên vùng tô rộng dùng sắc vàng nhạt để các đơn vị nổi bật (xuất sắc, không hoàn thành)
      hiện rõ; chấm, thanh nhỏ ở biểu đồ vẫn dùng --m-ht đậm */
-  --m-ht-vung: #f3e1a6;
-  --bd-ke: rgba(70, 56, 24, 0.42);
-  --bd-de: #b5a57a;
+  --m-ht-vung: #f3e7c0;
+  --bd-ke: rgba(22, 40, 68, 0.4);
+  --bd-de: #9aa9bf;
 
   /* Trạng thái và dãy màu biểu đồ */
-  --color-ok: #0a6b5d;
+  --color-ok: #1b5a9e;
   --color-warn: #c98a12;
   --color-bad: #d2452e;
   --c1: #1f5fbf;
@@ -84,9 +85,9 @@
 
   /* Bo góc, bóng */
   --r-1: 8px; --r-2: 12px; --r-3: 18px; --r-4: 26px;
-  --bong-1: 0 1px 2px rgba(30, 25, 23, 0.05);
-  --bong-2: 0 2px 6px rgba(30, 25, 23, 0.06), 0 14px 36px -14px rgba(30, 25, 23, 0.26);
-  --bong-3: 0 40px 110px -28px rgba(30, 25, 23, 0.5), 0 6px 18px rgba(30, 25, 23, 0.08);
+  --bong-1: 0 1px 2px rgba(18, 28, 44, 0.05);
+  --bong-2: 0 2px 6px rgba(18, 28, 44, 0.06), 0 14px 36px -14px rgba(18, 28, 44, 0.26);
+  --bong-3: 0 40px 110px -28px rgba(18, 28, 44, 0.5), 0 6px 18px rgba(18, 28, 44, 0.08);
 
   /* Kính của lớp điều khiển nổi */
   --kinh: color-mix(in srgb, var(--color-panel) 84%, transparent);
@@ -119,32 +120,32 @@
 
 /* Giao diện tối (người xem tự bật bằng nút đảo màu; không theo cài đặt của trình duyệt) */
 :root[data-theme="dark"] {
-  --do: #d93a3f;
-  --do-chu: #ff958d;
+  --do: #3b7bd6;
+  --do-chu: #93bfff;
   --vang-dam: #f4c542;
-  --color-bg: #131011;
-  --color-panel: #1d1819;
-  --mat-2: #252021;
-  --color-fg: #f3ede9;
-  --color-fg-muted: #c6bcb7;
-  --muc-3: #a59a94;
-  --color-border-line: #342c2d;
-  --ke-dam: #4a4041;
-  --san: #171314;
-  --san-lc: #1e191a;
-  --m-xs: #1b8f8a;
-  --m-tot: #86d2ae;
-  --m-lime: #dbea9f;
+  --color-bg: #0d121a;
+  --color-panel: #161d28;
+  --mat-2: #1d2633;
+  --color-fg: #eaf0f7;
+  --color-fg-muted: #b9c4d2;
+  --muc-3: #98a5b6;
+  --color-border-line: #283344;
+  --ke-dam: #3b485b;
+  --san: #101620;
+  --san-lc: #161d28;
+  --m-xs: #3f86d6;
+  --m-tot: #a6cdf1;
+  --m-lime: #d5e5f5;
   --m-ht: #eec050;
   --m-vn: #f6e2a6;
   --m-cam: #ef9a48;
   --m-kht: #f4724f;
-  --m-xs-chu: #010a09;
+  --m-xs-chu: #03101f;
   --m-kht-chu: #2a0a04;
-  --m-ht-vung: #826e2e;
-  --bd-ke: rgba(10, 8, 6, 0.6);
-  --bd-de: #3a3118;
-  --color-ok: #45bda0;
+  --m-ht-vung: #a08d52;
+  --bd-ke: rgba(4, 8, 14, 0.62);
+  --bd-de: #1c2a40;
+  --color-ok: #78b4f0;
   --color-warn: #e3a83a;
   --color-bad: #f4724f;
   --c1: #6fa2ee;
@@ -171,7 +172,7 @@ body {
 button, select, input { font-family: inherit; }
 a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 [hidden] { display: none !important; }
-::selection { background: var(--vang); color: #1e1917; }
+::selection { background: #cfe1f8; color: #0f2540; }
 :focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; border-radius: 4px; }
 
 /* Vùng số liệu */

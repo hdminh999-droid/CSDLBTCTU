@@ -78,7 +78,7 @@ html.co-sheet, html.co-sheet body, :root.dn-khoa-cuon, :root.dn-khoa-cuon body {
 .tq-ma { padding: 1px 8px; border-radius: 6px; font-size: var(--c-13); font-weight: 600; color: var(--color-fg); background: var(--color-panel); box-shadow: inset 0 0 0 1px var(--ke-dam); font-feature-settings: "tnum" 1; }
 .tq-xu { padding: 3px 11px; border-radius: 999px; font-size: var(--c-13); font-weight: 600; color: var(--color-fg); background: var(--dn-none); }
 .tq-xu-xs { color: var(--m-xs-chu); background: var(--dn-v); }
-.tq-xu-tot { color: #062e2a; background: var(--m-tot); }
+.tq-xu-tot { color: #0b2545; background: var(--m-tot); }
 .tq-xu-ht { color: #3a2a00; background: var(--m-ht); }
 .tq-xu-kht { color: var(--m-kht-chu); background: var(--dn-kd); }
 .tq-goc { margin: 0; font-size: var(--c-13); color: var(--color-fg-muted); }
@@ -126,7 +126,7 @@ html.co-sheet, html.co-sheet body, :root.dn-khoa-cuon, :root.dn-khoa-cuon body {
 }
 button.tq-nd:hover { transform: translateY(-2px); box-shadow: 0 6px 14px -6px rgba(30, 25, 23, 0.5); }
 .tq-nd-v { color: var(--m-xs-chu); background: var(--dn-v); }
-.tq-nd-d { color: #062e2a; background: var(--dn-d); }
+.tq-nd-d { color: #0b2545; background: var(--dn-d); }
 .tq-nd-kd { color: var(--m-kht-chu); background: var(--dn-kd); }
 .tq-nd-0 { color: var(--color-fg-muted); }
 .tq-nd-trong { color: var(--color-fg-muted); box-shadow: inset 0 0 0 1px var(--ke-dam); background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--color-fg) 6%, transparent) 4px 5px); }
@@ -184,7 +184,7 @@ button.tq-nd:hover { transform: translateY(-2px); box-shadow: 0 6px 14px -6px rg
 .hs-ten { margin: 3px 0 0; font-size: var(--c-15); line-height: 1.35; font-weight: 600; }
 .hs-muc { white-space: nowrap; padding: 3px 10px; border-radius: 999px; font-size: var(--c-12); font-weight: 600; }
 .hs-muc-v { color: var(--m-xs-chu); background: var(--dn-v); }
-.hs-muc-d { color: #062e2a; background: var(--dn-d); }
+.hs-muc-d { color: #0b2545; background: var(--dn-d); }
 .hs-muc-kd { color: var(--m-kht-chu); background: var(--dn-kd); }
 .hs-muc-0 { color: var(--color-fg-muted); background: var(--dn-none); }
 .hs-tien { display: grid; grid-template-columns: 1fr auto; gap: var(--k-3); align-items: center; padding-left: 38px; }
@@ -247,14 +247,14 @@ button.tq-nd:hover { transform: translateY(-2px); box-shadow: 0 6px 14px -6px rg
 /* ---------- Nộp báo cáo của đơn vị ----------
    Người dùng là cán bộ văn phòng của hơn 100 đơn vị, máy và màn hình đủ loại: chữ mực đậm trên nền trắng,
    cỡ chữ từ 14px, ô bấm cao từ 42px. Màu chỉ dùng ở nút chính, nhãn loại tệp, dấu "Đã tiếp nhận". */
-#sheet-nop { z-index: 70; --nop-vien: #a39a93; --nop-phu: #453e3a; --nop-mo: #6b625d; --nop-do: #a8231a; --nop-dau: var(--do); }
-:root[data-theme="dark"] #sheet-nop { --nop-vien: #7a6e6f; --nop-phu: #d6cdc8; --nop-mo: #aaa09b; --nop-do: #ffa08f; --nop-dau: #ff8076; }
+#sheet-nop { z-index: 70; --nop-vien: #98a3b3; --nop-phu: #3a4556; --nop-mo: #5d6979; --nop-do: #a8231a; --nop-dau: var(--do); }
+:root[data-theme="dark"] #sheet-nop { --nop-vien: #6b788b; --nop-phu: #cdd6e2; --nop-mo: #9eabbb; --nop-do: #ffa08f; --nop-dau: #93bfff; }
 #sheet-nop .app-sheet-khung { width: min(1040px, 100%); background: var(--color-panel); }
 #sheet-nop .app-sheet-than { display: block; padding: 0; }
 
 /* Đầu khung: cờ, tên việc, một câu giải thích */
 .app-sheet-dau.nop-tren { align-items: center; justify-content: flex-start; gap: var(--k-4); padding: 20px 20px 18px 28px; }
-.nop-co { flex: none; --co-vien: #fff; --co-vien-w: 10px; filter: drop-shadow(0 2px 4px rgba(40, 0, 4, 0.45)); }
+.nop-co { flex: none; --co-vien: #fff; --co-vien-w: 10px; filter: drop-shadow(0 2px 4px rgba(4, 16, 36, 0.45)); }
 .nop-co .co-bay { height: 42px; }
 .nop-tren-t { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .nop-tieu-de { margin: 0; font-family: var(--chu-td); font-stretch: 78%; font-weight: 750; font-size: 30px; line-height: 1.1; color: var(--son-vang); }

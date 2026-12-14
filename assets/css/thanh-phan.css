@@ -11,14 +11,14 @@
 .nut svg, .tq-xuat svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nut:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Nút chính: đỏ cờ, mỗi màn hình chỉ một nút */
-.nut-chinh, .tq-xuat { color: #fff; background: var(--do); border-color: transparent; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 16px -8px rgba(160, 14, 22, 0.7); }
-:root[data-theme="dark"] .nut-chinh, :root[data-theme="dark"] .tq-xuat { background: #b8141b; }
+.nut-chinh, .tq-xuat { color: #fff; background: var(--do); border-color: transparent; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 16px -8px rgba(20, 60, 120, 0.6); }
+:root[data-theme="dark"] .nut-chinh, :root[data-theme="dark"] .tq-xuat { background: #2a66bd; }
 .nut-chinh:hover, .tq-xuat:hover { background: var(--do-dam); border-color: transparent; }
 .nut-chinh:focus-visible, .tq-xuat:focus-visible { outline-offset: 3px; }
 /* Nút đậm: nền mực */
 /* Nút thếp vàng: việc chính đặt trên mặt sơn son */
-.nut-vang { color: #3a1206; background: linear-gradient(180deg, #f8d264 0%, #f0bd36 100%); border-color: transparent; font-weight: 650; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 18px -10px rgba(0, 0, 0, 0.6); }
-.nut-vang:hover { background: linear-gradient(180deg, #fbdc7c 0%, #f4c542 100%); border-color: transparent; }
+.nut-vang { color: #123463; background: #fff; border-color: transparent; font-weight: 650; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 18px -10px rgba(0, 0, 0, 0.6); }
+.nut-vang:hover { background: #e6effa; border-color: transparent; }
 .nut-vang:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .nut-dam, .dn-btn { color: var(--color-panel); background: var(--color-fg); border-color: transparent; }
 .nut-dam:hover, .dn-btn:hover { background: color-mix(in oklab, var(--color-fg) 84%, var(--color-panel)); border-color: transparent; }
@@ -125,7 +125,7 @@
 .dn-lc-nhan { fill: var(--muc-3); font-style: italic; letter-spacing: 0.02em; pointer-events: none; }
 /* Bản đồ nổi như sa bàn: đế cùng hình thành phố nằm dưới, lệch xuống, đổ bóng mềm; ranh xã, phường là nét mảnh sẫm */
 .dn-de { fill: var(--bd-de); stroke: var(--bd-de); stroke-width: 1.4; stroke-linejoin: round; pointer-events: none; }
-.dn-g-de { filter: drop-shadow(0 16px 14px rgba(50, 40, 20, 0.26)); }
+.dn-g-de { filter: drop-shadow(0 16px 14px rgba(20, 34, 60, 0.26)); }
 :root[data-theme="dark"] .dn-g-de { filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.65)); }
 .dn-p { stroke: var(--bd-ke); stroke-width: 0.6; cursor: pointer; transition: fill 0.5s var(--e-lon); }
 .dn-p:hover { stroke: var(--color-fg); stroke-width: 1.75; }
@@ -133,8 +133,8 @@
 .dn-vien-tp { fill: none; stroke: color-mix(in srgb, var(--color-fg) 78%, transparent); stroke-width: 1.2; pointer-events: none; }
 /* Nhãn xã, phường: màu chữ theo độ sáng của màu tô (dn-ban-do.js), không theo giao diện sáng hay tối:
    nền tô sáng dùng chữ mực viền trắng, nền tô sẫm dùng chữ trắng viền sẫm */
-.dn-nhan-xa { fill: #1b1614; paint-order: stroke; stroke: rgba(255, 255, 255, 0.82); stroke-linejoin: round; font-weight: 600; pointer-events: none; }
-.dn-nhan-xa.dn-nhan-toi { fill: #fff; stroke: rgba(20, 12, 10, 0.64); }
+.dn-nhan-xa { fill: #121b28; paint-order: stroke; stroke: rgba(255, 255, 255, 0.82); stroke-linejoin: round; font-weight: 600; pointer-events: none; }
+.dn-nhan-xa.dn-nhan-toi { fill: #fff; stroke: rgba(8, 16, 30, 0.66); }
 .dn-nhan-xa.dn-chon { font-weight: 700; }
 .dn-map-msg { position: absolute; z-index: 3; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 8px 12px; border-radius: var(--r-2); background: var(--color-panel); border: 1px solid var(--color-border-line); color: color-mix(in oklab, var(--color-bad) 80%, var(--color-fg)); font-size: var(--c-14); }
 .dn-map-nhac { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 10px 16px; border-radius: 999px; font-size: var(--c-14); font-weight: 500; color: #fff; background: rgba(30, 25, 23, 0.82); pointer-events: none; opacity: 0; transition: opacity 0.25s; white-space: nowrap; }
@@ -198,7 +198,7 @@
 .dn-barc { min-width: 150px; vertical-align: middle; }
 .dn-m { display: inline-block; min-width: 36px; padding: 2px 8px; border-radius: 999px; font-size: var(--c-12); font-weight: 600; text-align: center; }
 .dn-m-v { color: var(--m-xs-chu); background: var(--dn-v); }
-.dn-m-d { color: #062e2a; background: var(--dn-d); }
+.dn-m-d { color: #0b2545; background: var(--dn-d); }
 .dn-m-kd { color: var(--m-kht-chu); background: var(--dn-kd); }
 .dn-m-0 { color: var(--muc-3); font-weight: 400; }
 .dn-tn { text-align: center; width: 40px; vertical-align: middle; }
