@@ -25,6 +25,7 @@
   --son-chu: #f4f8fd;
   --son-chu-phu: #d3dfef;
   --son-vang: #ffffff;
+  --son-nhan: #5b9be6;
   --son-ke: rgba(255, 255, 255, 0.16);
   --son-o: rgba(255, 255, 255, 0.1);
   --chi-vang: rgba(244, 197, 66, 0.55);
@@ -84,9 +85,9 @@
   --k-1: 4px; --k-2: 8px; --k-3: 12px; --k-4: 16px; --k-5: 20px; --k-6: 24px; --k-8: 32px; --k-10: 40px; --k-14: 56px;
 
   /* Bo góc, bóng */
-  --r-1: 8px; --r-2: 12px; --r-3: 18px; --r-4: 26px;
+  --r-1: 6px; --r-2: 8px; --r-3: 12px; --r-4: 16px;
   --bong-1: 0 1px 2px rgba(18, 28, 44, 0.05);
-  --bong-2: 0 2px 6px rgba(18, 28, 44, 0.06), 0 14px 36px -14px rgba(18, 28, 44, 0.26);
+  --bong-2: 0 1px 2px rgba(18, 28, 44, 0.06), 0 8px 22px -12px rgba(18, 28, 44, 0.2);
   --bong-3: 0 40px 110px -28px rgba(18, 28, 44, 0.5), 0 6px 18px rgba(18, 28, 44, 0.08);
 
   /* Kính của lớp điều khiển nổi */

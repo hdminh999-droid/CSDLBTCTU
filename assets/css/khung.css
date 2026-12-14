@@ -20,8 +20,8 @@
 /* ---------- Thanh trên: sơn son, một sợi chỉ vàng chạy dưới đáy; vạch vàng đậm dưới phần đang mở ---------- */
 .app-bar {
   position: sticky; top: 0; z-index: 30; height: var(--bar-h); color: #fff;
-  background: linear-gradient(180deg, var(--son-1) 0%, var(--son-2) 100%);
-  box-shadow: inset 0 -1px 0 var(--chi-vang), 0 8px 24px -12px rgba(8, 24, 48, 0.55);
+  background: var(--son-2);
+  box-shadow: inset 0 -3px 0 var(--son-nhan);
 }
 .app-bar-in { height: 100%; padding: 0 clamp(12px, 1.6vw, 24px); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--k-4); }
 .app-brand { display: flex; align-items: center; gap: var(--k-3); min-width: 0; }
@@ -106,9 +106,9 @@
 .san-trai { grid-column: 1; }
 .san-phai { grid-column: 3; }
 .san-the {
-  pointer-events: auto; display: grid; align-content: start; gap: var(--k-3); padding: 18px; border-radius: 22px;
-  background: var(--kinh); -webkit-backdrop-filter: var(--kinh-mo); backdrop-filter: var(--kinh-mo);
-  border: 1px solid var(--kinh-vien); box-shadow: inset 0 1px 0 var(--kinh-sang), var(--bong-2);
+  pointer-events: auto; display: grid; align-content: start; gap: var(--k-3); padding: 18px; border-radius: var(--r-3);
+  background: var(--color-panel);
+  border: 1px solid var(--color-border-line); box-shadow: var(--bong-2);
 }
 .san-tim, .san-chu { min-height: 0; flex: 0 1 auto; }
 .san-chu { overflow-y: auto; scrollbar-width: thin; }
@@ -116,7 +116,13 @@
 .san-ky { font-size: var(--c-13); color: var(--color-fg-muted); margin: -4px 0 0; font-feature-settings: "tnum" 1; }
 /* Bảng tổng quan: mặt sơn son. Một số chính (tỷ lệ đạt) kèm thanh cơ cấu mức, ba số phụ có biểu tượng */
 .san-the.son { background: var(--son-the); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 6px rgba(10, 26, 52, 0.18), 0 18px 40px -16px rgba(10, 26, 52, 0.55); }
-.san-dau { gap: 13px; }
+/* Bảng tổng quan trên mặt giấy: số chính màu thương hiệu, chữ mực; biến --son-* trong bảng trỏ về màu giấy */
+.san-dau { gap: 13px; --son-chu: var(--color-fg); --son-chu-phu: var(--color-fg-muted); --son-ke: var(--color-border-line); --son-o: var(--mat-2); --son-vang: var(--vang-dam); }
+.san-dau .dn-title { font-size: var(--c-24); }
+.san-dau .san-chinh-so b { color: var(--do-chu); }
+.san-dau .san-chinh-so b small { color: inherit; }
+.san-dau .san-so-cb .san-so-i { background: color-mix(in oklab, var(--color-warn) 18%, transparent); }
+.san-dau .san-so-cham .san-so-i { background: color-mix(in oklab, var(--color-bad) 14%, transparent); color: var(--color-bad); }
 .san-dau .san-ky { color: var(--son-chu-phu); }
 .san-chinh { display: grid; gap: 9px; }
 .san-chinh-so { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--k-3); }
@@ -206,21 +212,25 @@
 
 /* Dải tiêu đề của từng phần: mặt sơn son nối liền thanh trên, tiêu đề chữ vàng, ô chọn của phần đặt ngay trong dải.
    Thẻ đầu tiên gối lên mép dưới của dải */
-.dn-dai { --dai-goi: 46px; position: relative; background: var(--son-bang); box-shadow: inset 0 -1px 0 var(--chi-vang); }
-.dn-dai-in { max-width: var(--rong); margin: 0 auto; padding: 34px var(--le) calc(30px + var(--dai-goi)); display: grid; gap: 10px; }
-.dn-dai .dn-mo { font-size: var(--c-15); max-width: 76ch; color: var(--son-chu-phu); }
+.dn-dai { --dai-goi: 0px; position: relative; background: var(--color-panel); border-bottom: 1px solid var(--color-border-line); }
+.dn-dai.son { --dai-goi: 46px; background: var(--son-bang); border-bottom: 0; box-shadow: inset 0 -1px 0 var(--chi-vang); }
+.dn-dai-in { max-width: var(--rong); margin: 0 auto; padding: 28px var(--le) calc(22px + var(--dai-goi)); display: grid; gap: 8px; }
+.dn-dai .dn-mo { font-size: var(--c-15); max-width: 76ch; }
+.dn-dai .dn-ctrls { margin-top: 10px; }
+.dn-dai.son .dn-mo { font-size: var(--c-15); max-width: 76ch; color: var(--son-chu-phu); }
 .dn-dai .dn-ctrls { margin-top: 12px; }
-.dn-dai .dn-ctl { color: var(--son-chu-phu); }
-.dn-dai .dash-select { background-color: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.36); color: var(--son-chu); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fdf4ee' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E"); }
-.dn-dai .dash-select:hover, .dn-dai .dash-select:focus-visible { border-color: var(--son-vang); }
-.dn-dai .dash-select:focus-visible { box-shadow: 0 0 0 3px rgba(246, 207, 90, 0.3); }
-.dn-dai .dash-select option { color: #16202e; background: #fff; }
-.dn-dai .nut:not(.nut-dam):not(.nut-vang) { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.36); color: var(--son-chu); }
-.dn-dai .nut:not(.nut-dam):not(.nut-vang):hover { border-color: var(--son-vang); }
-.dn-dai .nut-dam { background: var(--son-chu); color: #123463; }
-.dn-dai .nut-dam:hover { background: #fff; }
-.dn-dai .dn-loi { color: #ffc9bd; }
-.dn-khung-duoi { position: relative; padding-top: 0; margin-top: calc(-1 * 46px); }
+.dn-dai.son .dn-ctl { color: var(--son-chu-phu); }
+.dn-dai.son .dash-select { background-color: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.36); color: var(--son-chu); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fdf4ee' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E"); }
+.dn-dai.son .dash-select:hover, .dn-dai.son .dash-select:focus-visible { border-color: var(--son-vang); }
+.dn-dai.son .dash-select:focus-visible { box-shadow: 0 0 0 3px rgba(246, 207, 90, 0.3); }
+.dn-dai.son .dash-select option { color: #16202e; background: #fff; }
+.dn-dai.son .nut:not(.nut-dam):not(.nut-vang) { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.36); color: var(--son-chu); }
+.dn-dai.son .nut:not(.nut-dam):not(.nut-vang):hover { border-color: var(--son-vang); }
+.dn-dai.son .nut-dam { background: var(--son-chu); color: #123463; }
+.dn-dai.son .nut-dam:hover { background: #fff; }
+.dn-dai.son .dn-loi { color: #ffc9bd; }
+.dn-khung-duoi { position: relative; padding-top: var(--k-6); }
+.dn-dai.son + .dn-khung-duoi { padding-top: 0; margin-top: calc(-1 * 46px); }
 
 /* ---------- Chân trang ---------- */
 .app-foot { max-width: var(--rong); margin: var(--k-6) auto 0; padding: var(--k-5) var(--le) var(--k-10); border-top: 1px solid var(--color-border-line); text-align: center; }
