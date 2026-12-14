@@ -189,6 +189,7 @@
 .app-cua-the .cua-ten { margin: 0; font-family: var(--chu-td); font-stretch: 78%; font-weight: 750; font-size: var(--c-30); line-height: 1.12; text-wrap: balance; color: var(--color-fg); }
 .cua-gg svg { box-sizing: content-box; padding: 5px; border-radius: 50%; background: #fff; }
 .app-cua-the .app-loi { text-align: left; }
+.app-cua-the .nut + .nut { margin-top: -6px; }
 .app-cua-the h2 { margin: 6px 0 0; font-size: var(--c-30); line-height: 1.14; }
 .app-cua-the p { margin: 0; color: var(--color-fg-muted); }
 .app-buoc { margin: 0; padding: var(--k-4) 0; list-style: none; display: grid; gap: var(--k-3); font-size: var(--c-14); border-top: 1px solid var(--color-border-line); border-bottom: 1px solid var(--color-border-line); }

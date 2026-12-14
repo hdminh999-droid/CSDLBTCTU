@@ -17,6 +17,10 @@ window.DN_CAU_HINH = {
      false: chỉ xin quyền đọc Google Sheets; phần Tiếp nhận báo cáo chỉ dựa vào sổ BAO_CAO của CSDL. */
   dungDrive: true,
 
+  /* Địa chỉ ứng dụng web nhận báo cáo của đơn vị (Google Apps Script, kết thúc bằng /exec; xem README.md,
+     mục "Nộp báo cáo của đơn vị"). Để trống thì trang không hiện nút Nộp báo cáo. */
+  nopBaoCao: '',
+
   /* Chỉ nhận các tệp tạo từ ngày này trở đi; đổi sang năm mới vào đầu mỗi năm đánh giá */
   tuNgay: '2026-01-01T00:00:00Z',
 

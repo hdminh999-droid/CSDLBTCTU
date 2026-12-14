@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data:; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://sheets.googleapis.com https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="light">
@@ -54,6 +54,7 @@
         <button type="button" role="tab" id="tab-tiep-nhan" data-tab="tiep-nhan" aria-controls="tiep-nhan" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="tab-dai">Tiếp nhận báo cáo</span><span class="tab-ngan">Báo cáo</span></button>
       </nav>
       <div class="app-act">
+        <button class="app-nut" type="button" data-mo-nop aria-label="Nộp báo cáo" title="Nộp báo cáo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></button>
         <button class="app-nut" id="app-lam-moi" type="button" aria-label="Làm mới số liệu" title="Làm mới số liệu" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
         <button class="app-nut app-dao" id="app-giao-dien" type="button" aria-pressed="false" aria-label="Chuyển sang giao diện tối"><span class="dao-bieu" aria-hidden="true"><span class="dao-nua"></span><span class="dao-tay"><span class="dao-cham"></span></span></span></button>
         <details class="app-tk" id="app-tai-khoan" hidden>
@@ -311,6 +312,7 @@
             </select>
           </label>
           <button type="button" class="nut nut-dam" id="tn-chep">Sao chép danh sách đơn vị chưa có báo cáo</button>
+          <button type="button" class="nut" data-mo-nop hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><span>Nộp báo cáo thay đơn vị</span></button>
           <span class="dn-mo" data-chep="ok" hidden>Đã sao chép vào bộ nhớ tạm.</span>
           <span class="dn-loi" data-chep="loi" hidden>Chưa sao chép được; thử lại sau khi số liệu tải xong.</span>
         </div>
@@ -396,6 +398,84 @@
           </details>
         </div>
 
+          </div>
+        </div>
+      </div>
+      <div class="app-sheet" id="sheet-nop" role="dialog" aria-modal="true" aria-labelledby="sheet-nop-t" hidden>
+        <div class="app-sheet-nen" data-dong></div>
+        <div class="app-sheet-khung">
+          <div class="app-sheet-dau">
+            <span class="app-sheet-tay" aria-hidden="true"></span>
+            <p class="app-sheet-nhan" id="sheet-nop-t">Nộp báo cáo</p>
+            <button type="button" class="app-sheet-x" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          </div>
+          <div class="app-sheet-than">
+            <form class="nop" id="nop-form" novalidate>
+              <div class="nop-dau">
+                <h2 class="dn-h2">Nộp báo cáo của đơn vị</h2>
+                <p class="dn-mo">Tệp được lưu vào thư mục báo cáo của đơn vị, tự đặt tên theo quy ước. Đơn vị không cần tài khoản Google.</p>
+              </div>
+              <div class="nop-luoi">
+                <label class="dn-ctl nop-rong">Đơn vị
+                  <select class="dash-select" id="nop-dv" required><option value="">Đang tải danh sách đơn vị…</option></select>
+                </label>
+                <label class="dn-ctl nop-rong">Mã nộp báo cáo
+                  <input class="nop-o" id="nop-ma" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required aria-describedby="nop-ma-g">
+                  <span class="nop-goi-y" id="nop-ma-g">Mã gồm 8 ký tự do Ban Tổ chức Thành ủy cấp riêng cho từng đơn vị.</span>
+                </label>
+                <label class="dn-ctl">Loại báo cáo
+                  <select class="dash-select" id="nop-loai">
+                    <option value="Thang">Báo cáo tháng</option>
+                    <option value="Quy">Báo cáo quý</option>
+                    <option value="6Thang">Báo cáo 6 tháng</option>
+                    <option value="9Thang">Báo cáo 9 tháng</option>
+                    <option value="Nam">Báo cáo năm</option>
+                    <option value="KiemDiem">Báo cáo kiểm điểm</option>
+                    <option value="ChuyenDe">Báo cáo chuyên đề</option>
+                    <option value="ChiTieu">Văn bản giao chỉ tiêu</option>
+                  </select>
+                </label>
+                <div class="dn-ctl nop-ky" role="group" aria-labelledby="nop-ky-t">
+                  <span id="nop-ky-t">Kỳ báo cáo</span>
+                  <div class="nop-ky-o">
+                    <select class="dash-select" id="nop-thang" aria-label="Tháng"></select>
+                    <select class="dash-select" id="nop-quy" aria-label="Quý" hidden>
+                      <option value="03">Quý I</option><option value="06">Quý II</option><option value="09">Quý III</option><option value="12">Quý IV</option>
+                    </select>
+                    <select class="dash-select" id="nop-nam" aria-label="Năm"></select>
+                  </div>
+                </div>
+                <label class="dn-ctl nop-rong">Số, ký hiệu văn bản
+                  <input class="nop-o" id="nop-so" type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Ví dụ: 45-BC/ĐU" aria-describedby="nop-so-g">
+                  <span class="nop-goi-y" id="nop-so-g">Bỏ trống nếu văn bản chưa có số.</span>
+                </label>
+              </div>
+              <div class="nop-tep">
+                <label class="nop-tha" id="nop-tha">
+                  <input type="file" id="nop-chon" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,application/pdf">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+                  <span class="nop-tha-c"><b>Chọn tệp</b> hoặc kéo thả vào đây</span>
+                  <span class="nop-goi-y">PDF, Word, Excel; mỗi tệp tối đa 20 MB. Có thể gửi kèm bản Word, Excel của báo cáo và các phụ lục.</span>
+                </label>
+                <ul class="nop-ds" id="nop-ds" aria-label="Tệp sẽ nộp"></ul>
+              </div>
+              <label class="nop-xn"><input type="checkbox" id="nop-mat" required><span>Văn bản gửi lên không có độ mật.</span></label>
+              <p class="nop-loi" id="nop-loi" role="alert" hidden></p>
+              <div class="nop-cuoi">
+                <button type="submit" class="nut nut-chinh nut-lon" id="nop-gui"><span>Nộp báo cáo</span></button>
+                <p class="nop-tt" id="nop-tt" aria-live="polite"></p>
+              </div>
+            </form>
+            <div class="nop-xong" id="nop-xong" hidden tabindex="-1">
+              <span class="nop-xong-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+              <h2 class="dn-h2" id="nop-xong-t">Đã nộp báo cáo</h2>
+              <p class="dn-mo" id="nop-xong-p"></p>
+              <ul class="nop-ds nop-ds-xong" id="nop-xong-ds"></ul>
+              <div class="nop-cuoi">
+                <button type="button" class="nut nut-dam" id="nop-tiep">Nộp báo cáo khác</button>
+                <button type="button" class="nut" data-dong>Đóng</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -493,6 +573,7 @@
       </div>
       <p class="app-loi" id="app-loi" role="alert" hidden></p>
       <button class="nut nut-chinh nut-rong nut-lon cua-gg" id="app-dang-nhap" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg><span>Đăng nhập bằng Google</span></button>
+      <button class="nut nut-rong nut-lon" type="button" data-mo-nop hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><span>Đơn vị nộp báo cáo</span></button>
     </div>
   </div>
   <script src="assets/js/dn-chung.js?v=20261214"></script>
@@ -508,6 +589,7 @@
   <script src="assets/js/dn-bao-cao.js?v=20261214"></script>
   <script src="assets/js/dn-tot-te.js?v=20261214"></script>
   <script src="assets/js/dn-xh-nd.js?v=20261214"></script>
+  <script src="assets/js/dn-nop.js?v=20261214"></script>
   <script src="assets/js/dn-khoi-dong.js?v=20261214"></script>
 </body>
 </html>

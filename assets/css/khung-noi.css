@@ -240,3 +240,72 @@ button.tq-nd:hover { transform: translateY(-2px); box-shadow: 0 6px 14px -6px rg
 @media print {
   .app-sheet, .dn-phong { display: none !important; }
 }
+
+/* ---------- Nộp báo cáo của đơn vị ---------- */
+#sheet-nop { z-index: 70; }
+#sheet-nop .app-sheet-khung { width: min(760px, 100%); }
+#sheet-nop .app-sheet-than { padding: var(--k-6) var(--k-8) var(--k-8); }
+.nop { display: grid; gap: var(--k-5); }
+.nop[hidden] { display: none; }
+.nop-dau { display: grid; gap: 6px; }
+.nop-dau .dn-h2 { font-size: var(--c-30); }
+.nop-luoi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--k-4) var(--k-4); padding: var(--k-5); border-radius: var(--r-3); background: var(--color-panel); border: 1px solid var(--color-border-line); }
+.nop-luoi .dn-ctl { color: var(--color-fg); font-weight: 600; font-size: var(--c-14); }
+.nop-luoi .dash-select { width: 100%; }
+.nop-rong { grid-column: 1 / -1; }
+.nop-o { min-height: 42px; width: 100%; padding: 8px 12px; border-radius: var(--r-2); border: 1px solid var(--ke-dam); background: var(--color-panel); color: var(--color-fg); font: inherit; font-size: var(--c-15); font-weight: 500; transition: border-color 0.15s, box-shadow 0.15s; }
+.nop-o::placeholder { color: var(--muc-3); font-weight: 400; }
+.nop-o:hover { border-color: var(--color-fg); }
+.nop-o:focus-visible { outline: 0; border-color: var(--color-fg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-fg) 16%, transparent); }
+#nop-ma { font-family: var(--chu-td); font-stretch: 100%; letter-spacing: 0.18em; }
+.nop-goi-y { font-size: var(--c-12); font-weight: 400; color: var(--color-fg-muted); }
+.nop-ky { display: grid; gap: 6px; }
+.nop-ky-o { display: flex; gap: var(--k-2); }
+.nop-ky-o .dash-select { flex: 1 1 0; min-width: 0; }
+[aria-invalid="true"] { border-color: var(--color-bad) !important; box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-bad) 18%, transparent) !important; }
+
+.nop-tep { display: grid; gap: var(--k-3); }
+.nop-tha { position: relative; display: grid; justify-items: center; gap: 6px; padding: var(--k-6) var(--k-4); border-radius: var(--r-3); border: 1.5px dashed var(--ke-dam); background: var(--color-panel); text-align: center; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+.nop-tha:hover, .nop-tha:focus-within { border-color: var(--color-fg); }
+.nop-tha-vao { border-color: var(--do); background: color-mix(in oklab, var(--do) 5%, var(--color-panel)); }
+.nop-tha-khoa { pointer-events: none; opacity: 0.6; }
+.nop-tha input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.nop-tha:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-fg) 14%, transparent); }
+.nop-tha > svg { width: 28px; height: 28px; fill: none; stroke: var(--color-fg-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nop-tha-c { font-size: var(--c-15); }
+.nop-tha-c b { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.nop-ds { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--k-2); }
+.nop-ds:empty { display: none; }
+.nop-mc { display: grid; grid-template-columns: minmax(0, 1fr) 120px 36px; align-items: center; gap: var(--k-3); padding: 10px 10px 10px 14px; border-radius: var(--r-2); background: var(--color-panel); border: 1px solid var(--color-border-line); }
+.nop-mc-t { display: grid; gap: 2px; min-width: 0; }
+.nop-mc-t b { font-size: var(--c-14); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nop-mc-t small { font-size: var(--c-12); color: var(--color-fg-muted); overflow-wrap: anywhere; }
+.nop-mc .dash-select { min-height: 36px; padding-top: 4px; padding-bottom: 4px; font-size: var(--c-13); }
+.nop-mc-loi { border-color: color-mix(in oklab, var(--color-bad) 45%, var(--color-border-line)); }
+.nop-mc-loi small { color: color-mix(in oklab, var(--color-bad) 85%, var(--color-fg)); }
+.nop-mc[data-tinh="dang"] { border-color: var(--color-fg); }
+.nop-mc[data-tinh="xong"] { border-color: color-mix(in oklab, var(--color-ok) 55%, var(--color-border-line)); }
+.nop-bo { appearance: none; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--color-fg-muted); cursor: pointer; }
+.nop-bo:hover { background: var(--mat-2); color: var(--color-fg); }
+.nop-bo svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.nop-ds-xong .nop-mc { grid-template-columns: minmax(0, 1fr); border-color: color-mix(in oklab, var(--color-ok) 45%, var(--color-border-line)); }
+.nop-ds-xong .nop-mc-t b { white-space: normal; overflow-wrap: anywhere; }
+
+.nop-xn { display: flex; align-items: flex-start; gap: 10px; font-size: var(--c-14); font-weight: 500; cursor: pointer; }
+.nop-xn input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--do); }
+.nop-loi { margin: 0; padding: 10px 12px; border-radius: var(--r-2); font-size: var(--c-14); color: var(--color-fg); background: color-mix(in oklab, var(--color-bad) 10%, var(--color-panel)); border: 1px solid color-mix(in oklab, var(--color-bad) 35%, var(--color-border-line)); }
+.nop-cuoi { display: flex; flex-wrap: wrap; align-items: center; gap: var(--k-3) var(--k-4); }
+.nop-tt { margin: 0; font-size: var(--c-14); color: var(--color-fg-muted); }
+.nop-xong { display: grid; justify-items: start; gap: var(--k-4); outline: none; }
+.nop-xong[hidden] { display: none; }
+.nop-xong-i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--m-xs); }
+.nop-xong-i svg { width: 28px; height: 28px; fill: none; stroke: var(--m-xs-chu); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.nop-xong .nop-ds { width: 100%; }
+@media (max-width: 760px) {
+  #sheet-nop .app-sheet-than { padding: var(--k-4) var(--k-3) calc(var(--k-8) + env(safe-area-inset-bottom)); }
+  .nop-luoi { grid-template-columns: minmax(0, 1fr); padding: var(--k-4); }
+  .nop-mc { grid-template-columns: minmax(0, 1fr) 36px; }
+  .nop-mc .dash-select { grid-column: 1; grid-row: 2; width: 140px; }
+  .nop-mc .nop-bo { grid-column: 2; grid-row: 1; }
+  .nop-cuoi .nut-chinh { width: 100%; }
+}

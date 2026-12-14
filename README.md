@@ -19,6 +19,7 @@ Trang tĩnh theo dõi thực hiện Bộ tiêu chí ban hành kèm Quy định s
 | `assets/js/dn-ho-so.js` | Hồ sơ đơn vị: số liệu chính, toàn cảnh các nội dung theo màu mức, danh sách cần đôn đốc, chi tiết từng nội dung |
 | `assets/js/dn-nhip.js` | Chuyển động: màn mở đầu, chuyển phần, đảo màu, chữ số cuộn, đồng hồ giờ Việt Nam |
 | `assets/js/dn-tot-te.js` | Biểu đơn vị làm tốt và đơn vị cần quan tâm (dưới Tổng quan toàn thành phố) |
+| `assets/js/dn-nop.js`, `apps-script/NopBaoCao.gs` | Khung nộp báo cáo của đơn vị và ứng dụng nhận tệp (xem mục Nộp báo cáo của đơn vị) |
 | `assets/js/dn-xh-nd.js` | Xếp hạng theo từng nội dung đánh giá: theo nội dung, theo đơn vị, bảng màu toàn bộ |
 | `assets/js/dn-*.js` (còn lại) | Biểu đồ, bảng, cách tính xu hướng xếp loại, điểm |
 | `assets/css/nen.css` | **Bảng màu, phông chữ, khoảng cách, bo góc, bóng** dùng chung. Muốn đổi màu, cỡ chữ toàn trang thì sửa ở đây |
@@ -122,9 +123,27 @@ Mở http://localhost:8000 (đã thêm vào Authorized JavaScript origins ở B�
 - Thiết bị đặt "giảm chuyển động" (Windows: Cài đặt › Trợ năng › Hiệu ứng hình ảnh; iPhone: Cài đặt › Trợ năng › Chuyển động) thì trang bỏ màn mở đầu và mọi hiệu ứng, nội dung hiện ngay.
 - Màu bản đồ, biểu đồ lấy theo biến màu của giao diện nên đổi giao diện không phải tải hoặc vẽ lại số liệu.
 
+## Nộp báo cáo của đơn vị
+
+Nút **Đơn vị nộp báo cáo** (ở cửa đăng nhập), nút mũi tên lên trên thanh trên và nút **Nộp báo cáo thay đơn vị** (mục Tiếp nhận báo cáo) mở khung nộp. Đơn vị chọn tên, nhập **mã nộp báo cáo** do Ban cấp, chọn loại, kỳ, số ký hiệu và tệp (PDF, Word, Excel, mỗi tệp tối đa 20 MB), xác nhận văn bản không có độ mật rồi bấm Nộp báo cáo.
+
+- Tệp được lưu vào thư mục của đơn vị (đường dẫn ở cột H bảng DON_VI), tự đặt tên theo quy ước `<Mã>_<Kỳ>_<Loại>_<Số ký hiệu>`; tệp thứ hai cùng định dạng là phụ lục `_PL1`, `_PL2`; nộp lại cùng tên thì thêm `_v2`. Mỗi lần nộp được ghi vào bảng NHAT_KY_NOP của CSDL (tự tạo lần đầu).
+- Đơn vị **không cần tài khoản Google**, không được cấp quyền vào thư mục Drive hay CSDL: việc lưu tệp do một ứng dụng Google Apps Script chạy dưới quyền chủ thư mục thực hiện. Nhập sai mã 5 lần thì mã của đơn vị bị khóa 15 phút.
+- Khi `nopBaoCao` trong `assets/js/config.js` để trống, các nút nộp không hiện.
+
+### Cài đặt (làm một lần, bằng tài khoản Google chủ thư mục "Báo cáo đơn vị" và CSDL)
+
+1. Mở https://script.google.com, bấm **Dự án mới**, đặt tên "Nhận báo cáo đơn vị". Xóa nội dung có sẵn, dán toàn bộ tệp `apps-script/NopBaoCao.gs` của kho này, bấm Lưu.
+2. Chọn hàm `taoMaNop` ở thanh trên, bấm **Chạy**, đồng ý cấp quyền (Google cảnh báo ứng dụng chưa xác minh vì là ứng dụng của chính tài khoản: bấm Nâng cao › Đi tới…). Nhật ký thực thi hiện đường dẫn bảng tính **"Mã nộp báo cáo đơn vị… (không chia sẻ)"** trong Drive của anh/chị: gửi mã cho từng đơn vị qua kênh chính thức. Bảng tính này không chia sẻ cho ai; mã chỉ lưu dạng băm trong ứng dụng.
+3. Bấm **Triển khai › Tùy chọn triển khai mới**, chọn loại **Ứng dụng web**; *Thực thi với tư cách*: **Tôi**; *Người có quyền truy cập*: **Bất kỳ ai**. Bấm Triển khai, sao chép **URL ứng dụng web** (kết thúc bằng `/exec`).
+4. Dán URL vào `nopBaoCao: '...'` trong `assets/js/config.js`, đổi số `?v=` của dòng `config.js` trong `index.html`, đưa lên GitHub.
+
+- Cấp lại mã một đơn vị (lộ mã, đổi cán bộ): sửa `MA_CAP_LAI` ở đầu tệp Apps Script thành mã đơn vị rồi chạy hàm `capLaiMaDonVi`. Cấp lại toàn bộ: chạy `capLaiTatCaMaNop`.
+- Sửa mã Apps Script sau này: **Triển khai › Quản lý triển khai › Chỉnh sửa › Phiên bản mới** để giữ nguyên URL.
+
 ## Bảo mật
 
-- Trang chỉ xin quyền đọc; không ghi, không sửa, không xóa dữ liệu trên Sheets hay Drive.
+- Trang chỉ xin quyền đọc; không ghi, không sửa, không xóa dữ liệu trên Sheets hay Drive. Việc lưu tệp đơn vị nộp do ứng dụng Apps Script riêng thực hiện, chỉ tạo tệp mới trong thư mục của đơn vị, không đọc hay xóa tệp có sẵn.
 - Mã truy cập do Google cấp chỉ lưu trong thẻ trình duyệt đang mở (sessionStorage), hết hạn sau khoảng 1 giờ, mất khi đóng thẻ hoặc bấm Đăng xuất (đồng thời thu hồi với Google).
 - Số liệu chỉ nằm trong bộ nhớ của trình duyệt khi đang xem; không gửi tới máy chủ nào khác ngoài Google.
 - Trang khai báo Content-Security-Policy chỉ cho phép tải mã từ chính trang và thư viện đăng nhập của Google; chặn nhúng trang vào khung (Netlify).
