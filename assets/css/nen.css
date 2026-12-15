@@ -1,10 +1,11 @@
 /* NỀN — bảng màu, chữ, khoảng cách, bo góc, bóng dùng chung cho toàn trang.
    Nguyên tắc:
-   1. Hai chất liệu. Mặt xanh dương đậm, chữ trắng dành cho phần khung: thanh trên, băng tiêu đề của từng phần,
-      bảng tổng quan cạnh bản đồ, đầu các khung nổi, cửa đăng nhập. Giấy trắng mực đen dành cho số liệu: thẻ, bảng, biểu đồ.
-      Màu đỏ chỉ còn ở lá cờ và một nghĩa trong số liệu: chưa đạt. Vàng là điểm nhấn nhỏ (vạch chọn phần, chỉ viền).
+   1. Hai chất liệu. Mặt lam (xanh dương đậm, chữ trắng) dành cho phần khung: thanh trên, sân bản đồ, dải tiêu đề của từng phần,
+      đầu các khung nổi, cửa đăng nhập. Giấy trắng mực đen dành cho số liệu: thẻ, bảng, biểu đồ.
+      Màu đỏ chỉ còn ở lá cờ và một nghĩa trong số liệu: chưa đạt. Vàng sao cờ là điểm nhấn nhỏ (vạch chọn phần, gạch dưới tiêu đề).
+      Hoa văn vòng tròn đồng tâm (--hoa-trong, gợi mặt trống đồng) chỉ nằm trên mặt lam, rất nhạt.
       Tên biến --do, --son-* giữ từ bản trước để không phải đổi mã; nay mang giá trị xanh.
-   2. Kính mờ chỉ dùng cho lớp điều khiển nổi trên bản đồ; số liệu nằm trên mặt giấy đặc.
+   2. Các bảng nổi trên sân bản đồ là mặt lam sẫm đặc, không dùng kính mờ, để kéo và phóng bản đồ không giật.
    3. Hai phông: Archivo (dáng hẹp, đậm) cho tiêu đề và chữ số lớn; Be Vietnam Pro cho chữ đọc.
    4. Bo góc bốn bậc, bóng ba bậc; không dùng ngoài thang.
    5. Chữ phải đọc được trên mọi nền: chữ thường đạt tương phản từ 4,5:1 (đã rà bằng phép đo trên ảnh chụp trang). */
@@ -18,10 +19,10 @@
   --do-chu: var(--do); /* đỏ dùng cho chữ trên mặt giấy; giao diện tối đổi sang đỏ nhạt để đủ tương phản */
 
   /* Mặt xanh dương đậm của phần khung và chữ đặt trên đó (dùng chung cho hai giao diện) */
-  --son-1: #1f4f8f;
-  --son-2: #1a437c;
-  --son-3: #143663;
-  --son-4: #0e2747;
+  --son-1: #1d4f96;
+  --son-2: #163f7b;
+  --son-3: #10305f;
+  --son-4: #0a2145;
   --son-chu: #f4f8fd;
   --son-chu-phu: #d3dfef;
   --son-vang: #ffffff;
@@ -29,11 +30,15 @@
   --son-ke: rgba(255, 255, 255, 0.16);
   --son-o: rgba(255, 255, 255, 0.1);
   --chi-vang: rgba(244, 197, 66, 0.55);
-  --son-bang: linear-gradient(180deg, var(--son-2) 0%, var(--son-3) 52%, var(--son-4) 100%);
-  --son-the: linear-gradient(160deg, #1d4a86 0%, #163a6b 48%, #102c52 100%);
+  --son-bang: linear-gradient(180deg, var(--son-3) 0%, var(--son-2) 100%);
+  --son-the: linear-gradient(160deg, #1b4b8d 0%, #143a72 48%, #0d2a57 100%);
+  /* Sân bản đồ: nền sáng dần về giữa như có đèn rọi xuống sa bàn; bảng nổi là mặt lam sẫm */
+  --san-truong: radial-gradient(88% 78% at 50% 45%, #2560b2 0%, #1a4886 36%, #11325f 70%, #0b2346 100%);
+  --san-the-nen: rgba(10, 30, 66, 0.9);
+  --hoa-trong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200' fill='none' stroke='%23fff'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='.5' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cmask id='m'%3E%3Crect width='1200' height='1200' fill='url(%23g)' stroke='none'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)'%3E%3Cg stroke-opacity='.11'%3E%3Ccircle cx='600' cy='600' r='150' stroke-width='1.2'/%3E%3Ccircle cx='600' cy='600' r='158' stroke-width='1.2'/%3E%3Ccircle cx='600' cy='600' r='232' stroke-width='1.2'/%3E%3Ccircle cx='600' cy='600' r='300' stroke-width='1.2'/%3E%3Ccircle cx='600' cy='600' r='308' stroke-width='1.2'/%3E%3Ccircle cx='600' cy='600' r='392' stroke-width='1.2'/%3E%3Ccircle cx='600' cy='600' r='468' stroke-width='1.2'/%3E%3Ccircle cx='600' cy='600' r='476' stroke-width='1.2'/%3E%3Ccircle cx='600' cy='600' r='560' stroke-width='1.2'/%3E%3Ccircle cx='600' cy='600' r='590' stroke-width='1.2'/%3E%3C/g%3E%3Cg stroke-opacity='.085'%3E%3Ccircle cx='600' cy='600' r='195' stroke-width='20' stroke-dasharray='1.6 8.6'/%3E%3Ccircle cx='600' cy='600' r='266' stroke-width='5' stroke-dasharray='0.1 13' stroke-linecap='round'/%3E%3Cpath d='M922.0 600.0L945.6 616.5L920.5 630.6L942.5 649.2L916.2 660.9L936.2 681.6L909.0 690.7L927.0 713.2L898.9 719.7L914.7 743.7L886.2 747.5L899.6 773.0L870.9 774.1L881.8 800.7L853.1 799.0L861.5 826.6L833.0 822.2L838.8 850.4L810.9 843.4L813.9 872.0L786.8 862.3L787.1 891.1L761.0 878.9L758.5 907.5L733.8 892.9L728.6 921.2L705.3 904.3L697.5 932.0L675.9 912.9L665.5 939.7L645.8 918.7L632.9 944.4L615.3 921.6L600.0 946.0L584.7 921.6L567.1 944.4L554.2 918.7L534.5 939.7L524.1 912.9L502.5 932.0L494.7 904.3L471.4 921.2L466.2 892.9L441.5 907.5L439.0 878.9L412.9 891.1L413.2 862.3L386.1 872.0L389.1 843.4L361.2 850.4L367.0 822.2L338.5 826.6L346.9 799.0L318.2 800.7L329.1 774.1L300.4 773.0L313.8 747.5L285.3 743.7L301.1 719.7L273.0 713.2L291.0 690.7L263.8 681.6L283.8 660.9L257.5 649.2L279.5 630.6L254.4 616.5L278.0 600.0L254.4 583.5L279.5 569.4L257.5 550.8L283.8 539.1L263.8 518.4L291.0 509.3L273.0 486.8L301.1 480.3L285.3 456.3L313.8 452.5L300.4 427.0L329.1 425.9L318.2 399.3L346.9 401.0L338.5 373.4L367.0 377.8L361.2 349.6L389.1 356.6L386.1 328.0L413.2 337.7L412.9 308.9L439.0 321.1L441.5 292.5L466.2 307.1L471.4 278.8L494.7 295.7L502.5 268.0L524.1 287.1L534.5 260.3L554.2 281.3L567.1 255.6L584.7 278.4L600.0 254.0L615.3 278.4L632.9 255.6L645.8 281.3L665.5 260.3L675.9 287.1L697.5 268.0L705.3 295.7L728.6 278.8L733.8 307.1L758.5 292.5L761.0 321.1L787.1 308.9L786.8 337.7L813.9 328.0L810.9 356.6L838.8 349.6L833.0 377.8L861.5 373.4L853.1 401.0L881.8 399.3L870.9 425.9L899.6 427.0L886.2 452.5L914.7 456.3L898.9 480.3L927.0 486.8L909.0 509.3L936.2 518.4L916.2 539.1L942.5 550.8L920.5 569.4L945.6 583.5Z' stroke-width='1.2' stroke-linejoin='round'/%3E%3Ccircle cx='600' cy='600' r='369' stroke-width='16' stroke-dasharray='1.6 9.4'/%3E%3Ccircle cx='600' cy='600' r='430' stroke-width='5' stroke-dasharray='0.1 15' stroke-linecap='round'/%3E%3Cpath d='M1090.0 600.0L1115.7 616.9L1089.0 632.0L1113.5 650.6L1085.8 664.0L1109.1 684.1L1080.6 695.6L1102.5 717.2L1073.3 726.8L1093.8 749.8L1064.0 757.5L1082.9 781.8L1052.7 787.5L1070.0 813.0L1039.5 816.7L1055.1 843.2L1024.4 845.0L1038.2 872.5L1007.4 872.2L1019.4 900.6L988.7 898.3L998.9 927.3L968.4 923.1L976.6 952.7L946.5 946.5L952.7 976.6L923.1 968.4L927.3 998.9L898.3 988.7L900.6 1019.4L872.2 1007.4L872.5 1038.2L845.0 1024.4L843.2 1055.1L816.7 1039.5L813.0 1070.0L787.5 1052.7L781.8 1082.9L757.5 1064.0L749.8 1093.8L726.8 1073.3L717.2 1102.5L695.6 1080.6L684.1 1109.1L664.0 1085.8L650.6 1113.5L632.0 1089.0L616.9 1115.7L600.0 1090.0L583.1 1115.7L568.0 1089.0L549.4 1113.5L536.0 1085.8L515.9 1109.1L504.4 1080.6L482.8 1102.5L473.2 1073.3L450.2 1093.8L442.5 1064.0L418.2 1082.9L412.5 1052.7L387.0 1070.0L383.3 1039.5L356.8 1055.1L355.0 1024.4L327.5 1038.2L327.8 1007.4L299.4 1019.4L301.7 988.7L272.7 998.9L276.9 968.4L247.3 976.6L253.5 946.5L223.4 952.7L231.6 923.1L201.1 927.3L211.3 898.3L180.6 900.6L192.6 872.2L161.8 872.5L175.6 845.0L144.9 843.2L160.5 816.7L130.0 813.0L147.3 787.5L117.1 781.8L136.0 757.5L106.2 749.8L126.7 726.8L97.5 717.2L119.4 695.6L90.9 684.1L114.2 664.0L86.5 650.6L111.0 632.0L84.3 616.9L110.0 600.0L84.3 583.1L111.0 568.0L86.5 549.4L114.2 536.0L90.9 515.9L119.4 504.4L97.5 482.8L126.7 473.2L106.2 450.2L136.0 442.5L117.1 418.2L147.3 412.5L130.0 387.0L160.5 383.3L144.9 356.8L175.6 355.0L161.8 327.5L192.6 327.8L180.6 299.4L211.3 301.7L201.1 272.7L231.6 276.9L223.4 247.3L253.5 253.5L247.3 223.4L276.9 231.6L272.7 201.1L301.7 211.3L299.4 180.6L327.8 192.6L327.5 161.8L355.0 175.6L356.8 144.9L383.3 160.5L387.0 130.0L412.5 147.3L418.2 117.1L442.5 136.0L450.2 106.2L473.2 126.7L482.8 97.5L504.4 119.4L515.9 90.9L536.0 114.2L549.4 86.5L568.0 111.0L583.1 84.3L600.0 110.0L616.9 84.3L632.0 111.0L650.6 86.5L664.0 114.2L684.1 90.9L695.6 119.4L717.2 97.5L726.8 126.7L749.8 106.2L757.5 136.0L781.8 117.1L787.5 147.3L813.0 130.0L816.7 160.5L843.2 144.9L845.0 175.6L872.5 161.8L872.2 192.6L900.6 180.6L898.3 211.3L927.3 201.1L923.1 231.6L952.7 223.4L946.5 253.5L976.6 247.3L968.4 276.9L998.9 272.7L988.7 301.7L1019.4 299.4L1007.4 327.8L1038.2 327.5L1024.4 355.0L1055.1 356.8L1039.5 383.3L1070.0 387.0L1052.7 412.5L1082.9 418.2L1064.0 442.5L1093.8 450.2L1073.3 473.2L1102.5 482.8L1080.6 504.4L1109.1 515.9L1085.8 536.0L1113.5 549.4L1089.0 568.0L1115.7 583.1Z' stroke-width='1.2' stroke-linejoin='round'/%3E%3Ccircle cx='600' cy='600' r='540' stroke-width='14' stroke-dasharray='1.6 8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
 
   /* Trung tính (tên biến giữ theo mã vẽ biểu đồ, bản đồ) */
-  --color-bg: #f1f3f7;
+  --color-bg: #eef2f7;
   --color-panel: #ffffff;
   --mat-2: #f6f8fb;
   --color-fg: #16202e;
@@ -46,7 +51,7 @@
 
   /* Thang mức (bản đồ, biểu đồ, nhãn mức). Bộ bốn màu xếp loại đã kiểm bằng phép đo khoảng cách màu:
      mọi cặp tách nhau với mắt thường và với người khó phân biệt đỏ, lục (ΔE ≥ 8 theo mô phỏng). */
-  --m-xs: #1b4f93;
+  --m-xs: #1f5cb8;
   --m-tot: #8fbde8;
   --m-lime: #cfe1f3;
   --m-ht: #f2c14e;
@@ -85,9 +90,9 @@
   --k-1: 4px; --k-2: 8px; --k-3: 12px; --k-4: 16px; --k-5: 20px; --k-6: 24px; --k-8: 32px; --k-10: 40px; --k-14: 56px;
 
   /* Bo góc, bóng */
-  --r-1: 6px; --r-2: 8px; --r-3: 12px; --r-4: 16px;
-  --bong-1: 0 1px 2px rgba(18, 28, 44, 0.05);
-  --bong-2: 0 1px 2px rgba(18, 28, 44, 0.06), 0 8px 22px -12px rgba(18, 28, 44, 0.2);
+  --r-1: 6px; --r-2: 9px; --r-3: 14px; --r-4: 18px;
+  --bong-1: 0 1px 2px rgba(16, 42, 84, 0.07), 0 4px 14px -10px rgba(16, 42, 84, 0.18);
+  --bong-2: 0 2px 4px rgba(16, 42, 84, 0.07), 0 14px 30px -16px rgba(16, 42, 84, 0.32);
   --bong-3: 0 40px 110px -28px rgba(18, 28, 44, 0.5), 0 6px 18px rgba(18, 28, 44, 0.08);
 
   /* Kính của lớp điều khiển nổi */
@@ -134,6 +139,8 @@
   --ke-dam: #3b485b;
   --san: #101620;
   --san-lc: #161d28;
+  --san-truong: radial-gradient(88% 78% at 50% 45%, #1a4079 0%, #112b53 38%, #0a1b36 72%, #060f20 100%);
+  --san-the-nen: rgba(7, 16, 34, 0.9);
   --m-xs: #3f86d6;
   --m-tot: #a6cdf1;
   --m-lime: #d5e5f5;
