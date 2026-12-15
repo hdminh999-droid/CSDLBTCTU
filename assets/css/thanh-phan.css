@@ -195,6 +195,10 @@
 .dn-r-chon { background: color-mix(in oklab, var(--vang) 16%, var(--color-panel)); cursor: pointer; }
 .dn-r-cb > td:first-child { box-shadow: inset 3px 0 0 var(--color-bad); }
 .dn-barc { min-width: 150px; vertical-align: middle; }
+.dn-px { display: inline-flex; gap: 4px; align-items: baseline; padding: 1px 7px; border-radius: 999px; color: var(--color-fg-muted); }
+.dn-px i { font-style: normal; opacity: .5; }
+.dn-ndc-lech { display: inline-block; text-indent: 0; margin-left: 4px; padding: 0 7px; border-radius: 999px; font-size: var(--c-12); font-weight: 600; white-space: nowrap; color: var(--color-fg); background: color-mix(in oklab, var(--vang) 34%, var(--color-panel)); }
+.dn-px-lech { color: var(--color-fg); font-weight: 600; background: color-mix(in oklab, var(--vang) 34%, var(--color-panel)); cursor: help; }
 .dn-m { display: inline-block; min-width: 36px; padding: 2px 8px; border-radius: 999px; font-size: var(--c-12); font-weight: 600; text-align: center; }
 .dn-m-v { color: var(--m-xs-chu); background: var(--dn-v); }
 .dn-m-d { color: #0b2545; background: var(--dn-d); }

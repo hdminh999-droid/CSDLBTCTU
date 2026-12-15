@@ -83,7 +83,7 @@
         nhom = r.nhom_lv;
         const g = el('tr', 'dn-grp');
         const td = el('td', null, nhom);
-        td.colSpan = 9;
+        td.colSpan = 10;
         g.append(td);
         tb.append(g);
       }
@@ -110,6 +110,12 @@
       DN.td(tr, DN.f0(r.n_kd), 'dn-n');
       DN.td(tr, DN.f0(r.n_chua), 'dn-n');
       DN.td(tr, DN.f0(r.n_cham), 'dn-n');
+      /* Tỷ lệ đạt tách khối phường, khối xã: chênh lớn là dấu hiệu nội dung phụ thuộc điều kiện địa bàn */
+      const pt = (v) => (v == null ? '–' : `${DN.f1(v).replace(/,0$/, '')}%`);
+      const px = el('span', `dn-px${r.lech_lon ? ' dn-px-lech' : ''}`);
+      px.append(el('span', null, pt(r.dat_phuong)), el('i', null, '/'), el('span', null, pt(r.dat_xa)));
+      if (r.lech_lon) px.title = `Khối ${r.lech_px > 0 ? 'xã' : 'phường'} đạt thấp hơn ${DN.f1(Math.abs(r.lech_px)).replace(/,0$/, '')} điểm phần trăm: nên xem lại chỉ tiêu giao và điều kiện địa bàn của nội dung này.`;
+      DN.td(tr, px, 'dn-n');
       tb.append(tr);
     }
   });

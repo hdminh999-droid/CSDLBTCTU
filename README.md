@@ -104,6 +104,15 @@ Mở http://localhost:8000 (đã thêm vào Authorized JavaScript origins ở B�
 - Thể thức văn bản Đảng: khổ A4, Times New Roman, lề trên, dưới 2 cm, trái 3 cm, phải 1,5 cm, số trang giữa đầu trang từ trang 2. Số ký hiệu, nơi nhận, chữ ký để trống hoặc ghi sẵn để chỉnh trong Word trước khi ban hành.
 - Tệp tạo ngay trên máy người xem từ số liệu đang hiển thị, không gửi đi đâu; số liệu là tạm tính phục vụ theo dõi tiến độ, không gồm kết quả thẩm định.
 
+## So sánh cùng điều kiện
+
+Mức Vượt, Đạt, Không đạt vẫn tính theo Bộ tiêu chí, trên chỉ tiêu giao riêng cho từng đơn vị; trang không đổi công thức xếp loại. Trang chỉ thêm bối cảnh để đọc kết quả cho đúng thực chất:
+
+- Hồ sơ đơn vị: mỗi nội dung ghi bao nhiêu đơn vị cùng nhóm đã đạt và trung vị tỷ lệ thực hiện của nhóm. Nội dung “Không đạt” mà dưới một nửa nhóm đạt được ghi **Khó chung** (xem lại chỉ tiêu giao, điều kiện địa bàn); từ 80% nhóm đã đạt ghi **Riêng đơn vị**. Cần ít nhất 5 đơn vị cùng nhóm đã có mức mới kết luận; không tính chính đơn vị đang xem.
+- Điểm tạm tính ghi kèm độ lệch so với trung vị của nhóm.
+- 26 nội dung: tách tỷ lệ đạt của khối phường và khối xã; chênh từ 20 điểm phần trăm thì đánh dấu.
+- Nhóm so sánh mặc định là Nhóm trong TONG_HOP. Muốn so theo điều kiện sát hơn, thêm cột **Cụm điều kiện** vào cột U của TONG_HOP (ví dụ: Đô thị, công nghiệp; Nông thôn; Miền núi, biên giới); trang tự so trong cụm, không cần sửa mã.
+
 ## Giao diện
 
 - Mỗi tệp CSS, JS trong `index.html` có đuôi `?v=...`; khi sửa tệp nào thì đổi số đó để trình duyệt của người xem tải bản mới ngay.

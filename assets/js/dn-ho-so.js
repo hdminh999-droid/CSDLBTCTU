@@ -9,6 +9,28 @@
   const coSo = (v) => v != null && v !== '' && !Number.isNaN(+v);
   const coSoLieu = (r) => coSo(r.ky) || coSo(r.gia_tri) || !!(r.ket_qua && String(r.ket_qua).trim()) || !!mucCua(r);
   const cham = (r) => /chậm/i.test(r.tien_do || '');
+
+  /* Bối cảnh cùng điều kiện: so đơn vị với các đơn vị cùng cụm (hoặc cùng Nhóm khi chưa phân cụm), không tính chính nó.
+     Nội dung “Không đạt” mà dưới một nửa nhóm đạt được là khó chung (xem lại chỉ tiêu giao, điều kiện địa bàn);
+     từ 80% nhóm đã đạt mà đơn vị chưa đạt là việc riêng của đơn vị. Cần ít nhất 5 đơn vị đã có mức mới kết luận. */
+  let bcMap = new Map();
+  let dvHt = null;
+  const napBc = () => {
+    const b = dash.data('boi_canh');
+    bcMap = b.status === 'ok' ? new Map(b.data.map((x) => [`${x.nhom_ss}|${x.ma_nd}`, x])) : new Map();
+  };
+  const boiCanh = (u, r) => {
+    const x = u && bcMap.get(`${u.nhom_ss}|${r.ma_nd}`);
+    if (!x) return null;
+    const m = mucCua(r);
+    const n = x.n_muc - (m === 'V' || m === 'Đ' || m === 'KĐ' ? 1 : 0);
+    const dat = x.n_dat - (m === 'V' || m === 'Đ' ? 1 : 0);
+    if (n < 5) return null;
+    const ti = dat / n;
+    return {n, dat, ti, tv: x.n_tl >= 5 ? x.tv_tl : null, loai: m !== 'KĐ' ? null : ti < 0.5 ? 'chung' : ti >= 0.8 ? 'rieng' : null};
+  };
+  const tenSs = (u) => (u.cum ? `cùng cụm ${u.cum}` : `cùng ${u.nhom}`);
+  DN.boiCanh = (u, r) => { napBc(); return boiCanh(u, r); };
   const LOC = [
     ['tat_ca', 'Tất cả', () => true],
     ['can', 'Cần quan tâm', (r) => mucCua(r) === 'KĐ' || cham(r) || !!r.canh_bao],
@@ -70,6 +92,15 @@
     if (r.tien_do) them([el('span', `hs-td${cham(r) ? ' hs-td-cham' : ''}`, r.tien_do)]);
     if (coSo(r.he_so)) them([el('span', 'hs-hs', `Hệ số khó ${DN.so(r.he_so, DN.f0)}`)]);
     if (phu.childNodes.length) a.append(phu);
+    const bc = co && dvHt ? boiCanh(dvHt, r) : null;
+    if (bc) {
+      const p = el('p', `hs-bc${bc.loai ? ` hs-bc-${bc.loai}` : ''}`);
+      if (bc.loai === 'chung') p.append(el('b', null, 'Khó chung'), `${bc.n - bc.dat}/${bc.n} đơn vị ${tenSs(dvHt)} cũng chưa đạt`);
+      else if (bc.loai === 'rieng') p.append(el('b', null, 'Riêng đơn vị'), `${bc.dat}/${bc.n} đơn vị ${tenSs(dvHt)} đã đạt`);
+      else p.append(`${bc.dat}/${bc.n} đơn vị ${tenSs(dvHt)} đạt trở lên`);
+      if (bc.tv != null && coSo(r.ty_le_th)) p.append(`; trung vị nhóm ${DN.so(bc.tv)}% chỉ tiêu`);
+      a.append(p);
+    }
     if (r.ket_qua && String(r.ket_qua).trim()) a.append(el('p', 'hs-kq', r.ket_qua));
     else if (!co) a.append(el('p', 'hs-kq hs-kq-trong', 'Đơn vị chưa báo cáo số liệu, kết quả của nội dung này.'));
     if (r.canh_bao) {
@@ -138,6 +169,15 @@
     const nCham = rs.length ? rs.filter(cham).length : +u.so_cham || 0;
     const nCB = rs.length ? rs.filter((r) => !!r.canh_bao).length : +u.so_canh_bao || 0;
     const cungNhom = dvd.data.filter((x) => x.nhom === u.nhom).length;
+    napBc();
+    dvHt = u;
+    const loaiKd = rs.filter((r) => mucCua(r) === 'KĐ').map((r) => (boiCanh(u, r) || {}).loai);
+    const nRieng = loaiKd.filter((x) => x === 'rieng').length;
+    const nChung = loaiKd.filter((x) => x === 'chung').length;
+    const hang = u.cum && coSo(u.hang_ss) ? `hạng ${DN.f0(+u.hang_ss)}/${u.n_ss_diem} trong cụm ${u.cum}`
+      : coSo(u.xep_hang) ? `hạng ${DN.f0(+u.xep_hang)}/${cungNhom} trong ${u.nhom}` : 'chưa xếp hạng';
+    const lech = !coSo(u.lech_tv) ? '' : +u.lech_tv === 0 ? '; bằng trung vị nhóm'
+      : `; ${+u.lech_tv > 0 ? 'cao hơn' : 'thấp hơn'} trung vị nhóm ${DN.so(Math.abs(+u.lech_tv))} điểm`;
 
     /* Đầu: tên, nhóm, xu hướng, nút */
     const dau = el('header', 'tq-dau');
@@ -145,6 +185,7 @@
     trai.append(el('h3', 'tq-ten', DN.tenDv(u.ten)));
     const the = el('p', 'tq-the');
     the.append(el('span', 'tq-ma', u.ma), el('span', null, u.nhom || ''));
+    if (u.cum) the.append(el('span', null, `Cụm ${u.cum}`));
     if (u.xu_huong) the.append(el('span', `tq-xu tq-xu-${XU_LOP[u.xu_huong] || 'chua'}`, `${u.xu_huong}${u.xu_huong === 'Chưa có mức' ? '' : ' (tạm tính)'}`));
     trai.append(the);
     const bd = dash.data('ban_do');
@@ -172,9 +213,9 @@
     kpi.append(
       o('tq-o-co', 'Có số liệu', `${nCo}/${nNd}`, `${nNd - nCo} nội dung chưa báo cáo`, vong(nNd ? nCo / nNd : 0)),
       o('tq-o-dat', 'Đạt trở lên', String(nV + nD), `Vượt ${nV}, Đạt ${nD}${nV + nD + nKD ? `; ${DN.f1(Math.round((nV + nD) / (nV + nD + nKD) * 1000) / 10)}% số đã có mức` : ''}`),
-      o('tq-o-kd', 'Không đạt', String(nKD), nKD ? 'cần tập trung chỉ đạo' : 'không có'),
+      o('tq-o-kd', 'Không đạt', String(nKD), !nKD ? 'không có' : nRieng || nChung ? [nRieng ? `${nRieng} riêng đơn vị` : '', nChung ? `${nChung} khó chung của nhóm` : ''].filter(Boolean).join(', ') : 'cần tập trung chỉ đạo'),
       o('tq-o-cham', 'Chậm tiến độ', String(nCham), `${nCB} nội dung có cảnh báo`),
-      o('tq-o-diem', 'Điểm tạm tính', DN.so(u.diem), coSo(u.xep_hang) ? `hạng ${DN.f0(+u.xep_hang)}/${cungNhom} trong ${u.nhom}` : 'chưa xếp hạng'),
+      o('tq-o-diem', 'Điểm tạm tính', DN.so(u.diem), hang + (hang === 'chưa xếp hạng' ? '' : lech)),
     );
     e.append(kpi);
 
@@ -218,13 +259,15 @@
     /* Cần tập trung đôn đốc */
     const can = el('section', 'tq-the-k tq-can');
     const ds = rs.filter((r) => mucCua(r) === 'KĐ' || cham(r) || !!r.canh_bao)
-      .sort((a, b) => (mucCua(b) === 'KĐ') - (mucCua(a) === 'KĐ') || (+a.stt || 0) - (+b.stt || 0));
+      .map((r) => ({r, bc: mucCua(r) === 'KĐ' ? boiCanh(u, r) : null}))
+      .sort((a, b) => (mucCua(b.r) === 'KĐ') - (mucCua(a.r) === 'KĐ')
+        || ((b.bc && b.bc.loai === 'rieng') - (a.bc && a.bc.loai === 'rieng')) || (+a.r.stt || 0) - (+b.r.stt || 0));
     const hc = el('div', 'tq-k-dau');
     hc.append(el('h4', null, 'Cần tập trung đôn đốc'), el('span', 'tq-dem', String(ds.length)));
     can.append(hc);
     if (!ds.length) can.append(el('p', 'tq-tot', 'Không có nội dung chưa đạt, chậm tiến độ hoặc có cảnh báo.'));
     const ul = el('ul', 'tq-ds');
-    ds.forEach((r) => {
+    ds.forEach(({r, bc}) => {
       const li = el('li');
       const b = el('button', 'tq-dong');
       b.type = 'button';
@@ -234,6 +277,8 @@
       if (coSo(r.ty_le_th)) lydo.push(`${DN.so(r.ty_le_th)}% chỉ tiêu`);
       if (cham(r)) lydo.push('chậm tiến độ');
       else if (r.canh_bao) lydo.push(String(r.canh_bao).toLocaleLowerCase('vi'));
+      if (bc && bc.loai === 'rieng') lydo.push(`riêng đơn vị, ${bc.dat}/${bc.n} đơn vị ${tenSs(u)} đã đạt`);
+      else if (bc && bc.loai === 'chung') lydo.push(`khó chung, ${bc.n - bc.dat}/${bc.n} đơn vị ${tenSs(u)} cũng chưa đạt`);
       if (coSo(r.ky)) lydo.push(`kỳ ${DN.ky(r.ky)}`);
       const t = el('span', 'tq-dong-t');
       t.append(el('b', null, r.noi_dung), el('small', null, lydo.join(', ')));
@@ -260,6 +305,9 @@
     e.replaceChildren();
     if (!DN.st.sel) return;
     if (maTruoc !== DN.st.sel) { maTruoc = DN.st.sel; DN.st.hsLoc = 'tat_ca'; }
+    napBc();
+    const dvs = dash.data('don_vi');
+    dvHt = dvs.status === 'ok' ? dvs.data.find((x) => x.ma === DN.st.sel) || null : null;
     const rs = d.data.filter((r) => r.ma === DN.st.sel).sort((a, b) => (+a.stt || 0) - (+b.stt || 0));
     if (!rs.length) { e.append(el('p', 'dn-mo', 'Chưa có dòng đánh giá của đơn vị này trong CSDL.')); return; }
 

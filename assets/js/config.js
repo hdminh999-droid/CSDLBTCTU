@@ -27,7 +27,7 @@ window.DN_CAU_HINH = {
   /* Vùng đọc của từng bảng; nới số dòng khi dữ liệu vượt quá */
   vung: {
     tham_so: 'THAM_SO!A1:C12',
-    tong_hop: 'TONG_HOP!A1:T102',
+    tong_hop: 'TONG_HOP!A1:U102',
     tieu_chi: 'TIEU_CHI!A1:O172',
     dg_a: 'DANH_GIA!A1:B2616',
     dg_b: 'DANH_GIA!J1:L2616',

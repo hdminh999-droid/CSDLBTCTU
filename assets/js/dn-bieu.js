@@ -251,6 +251,12 @@
       b.setAttribute('aria-pressed', r.ma_nd === DN.st.nd ? 'true' : 'false');
       const ten = el('span', 'dn-ndc-t');
       ten.append(el('span', 'dn-ndc-so', r.stt), ` ${r.noi_dung}`);
+      if (r.lech_lon) {
+        const g = (x) => DN.f1(+x).replace(/,0$/, '');
+        const c = el('span', 'dn-ndc-lech', `phường ${g(r.dat_phuong)}%, xã ${g(r.dat_xa)}%`);
+        c.title = `Khối ${r.lech_px > 0 ? 'xã' : 'phường'} đạt thấp hơn ${g(Math.abs(r.lech_px))} điểm phần trăm: nội dung phụ thuộc điều kiện địa bàn, nên xem lại chỉ tiêu giao.`;
+        ten.append(' ', c);
+      }
       const parts = [['Vượt', r.n_v], ['Đạt', r.n_d], ['Không đạt', r.n_kd], ['Chưa có mức', r.n_chua]].map(([t, n]) => ({ten: t, n: +n || 0, c: m[t]}));
       const tong = r.n_dv || d3.sum(parts, (p) => p.n);
       const v = el('b', 'dn-ndc-v', DN.coSo(r.ty_le_dat) ? `${DN.f1(+r.ty_le_dat)}%` : '—');

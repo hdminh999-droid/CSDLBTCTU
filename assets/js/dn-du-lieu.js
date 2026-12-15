@@ -29,8 +29,8 @@ dash.loader('tham_so', {
 dash.loader('tong_hop', {
   description: "Dòng đầu của vùng làm tên cột (đổi sang tên ngắn không dấu); số viết kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn, dấu %) đổi thành số, trừ các cột chữ; ô trống là null; cột dong là số dòng trên trang tính; bỏ dòng trống.",
   fn: ({answer}) => {
-    const K = {"Mã đơn vị": "ma", "Tên đảng bộ": "ten", "Nhóm": "nhom", "Loại hình": "loai_hinh", "Số nội dung": "so_nd", "Số nội dung có dữ liệu": "so_nd_co_dl", "Tỷ lệ có dữ liệu": "ty_le_co_dl", "Kỳ dữ liệu gần nhất": "ky_moi_nhat", "Số \"Vượt\"": "so_v", "Số \"Đạt\"": "so_d", "Số \"Không đạt\"": "so_kd", "Chưa có mức": "chua_co_muc", "Tỷ lệ \"Vượt\"": "ty_le_v", "Tỷ lệ \"Đạt\" trở lên": "ty_le_dat_tl", "Số cảnh báo": "so_canh_bao", "Số chậm tiến độ": "so_cham", "Số nội dung tự đánh giá khác thẩm định": "so_khac_td", "Xếp loại dự báo theo Bộ tiêu chí": "xep_loai_du_bao", "Điểm (thang 100)": "diem", "Xếp hạng trong nhóm theo điểm": "xep_hang"};
-    const CHU = new Set(["ma", "ten", "nhom", "loai_hinh", "xep_loai_du_bao"]);
+    const K = {"Mã đơn vị": "ma", "Tên đảng bộ": "ten", "Nhóm": "nhom", "Loại hình": "loai_hinh", "Số nội dung": "so_nd", "Số nội dung có dữ liệu": "so_nd_co_dl", "Tỷ lệ có dữ liệu": "ty_le_co_dl", "Kỳ dữ liệu gần nhất": "ky_moi_nhat", "Số \"Vượt\"": "so_v", "Số \"Đạt\"": "so_d", "Số \"Không đạt\"": "so_kd", "Chưa có mức": "chua_co_muc", "Tỷ lệ \"Vượt\"": "ty_le_v", "Tỷ lệ \"Đạt\" trở lên": "ty_le_dat_tl", "Số cảnh báo": "so_canh_bao", "Số chậm tiến độ": "so_cham", "Số nội dung tự đánh giá khác thẩm định": "so_khac_td", "Xếp loại dự báo theo Bộ tiêu chí": "xep_loai_du_bao", "Điểm (thang 100)": "diem", "Xếp hạng trong nhóm theo điểm": "xep_hang", "Cụm điều kiện": "cum"};
+    const CHU = new Set(["ma", "ten", "nhom", "loai_hinh", "xep_loai_du_bao", "cum"]);
     const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
     if (a && a.error) throw new Error(a.error.message || String(a.error));
     const v = (a && Array.isArray(a.values)) ? a.values : [];
@@ -353,7 +353,8 @@ dash.calc('don_vi', {
   title: 'Chỉ số theo đảng bộ',
   description: 'Từ TONG_HOP: số nội dung đã có mức; tỷ lệ đạt “Đạt” trở lên và tỷ lệ “Vượt” trên số nội dung đã có mức; xu hướng xếp loại tạm tính (chưa xét chỉ tiêu nghị quyết, vi phạm, tỷ lệ tối đa).',
   inputs: ['tong_hop'],
-  fn: (tong_hop) => tong_hop.filter((r) => r.ma).map((r) => {
+  fn: (tong_hop) => {
+    const ds = tong_hop.filter((r) => r.ma).map((r) => {
     const v = r.so_v || 0;
     const d = r.so_d || 0;
     const kd = r.so_kd || 0;
@@ -370,8 +371,54 @@ dash.calc('don_vi', {
       ty_le_dat: tl == null ? null : Math.round(tl * 1000) / 10, ty_le_vuot: tlv == null ? null : Math.round(tlv * 1000) / 10,
       xu_huong: xu, so_canh_bao: r.so_canh_bao, so_cham: r.so_cham, so_khac: r.so_khac_td, diem: r.diem,
       xep_hang: r.xep_hang, xep_loai_du_bao: r.xep_loai_du_bao,
+      cum: r.cum || null, nhom_ss: r.cum || r.nhom || null,
     };
-  }),
+    });
+    /* So trong nhóm cùng điều kiện: trung vị điểm, hạng theo điểm, độ lệch so với trung vị */
+    const laSo = (x) => x != null && x !== '' && !Number.isNaN(+x);
+    const g = new Map();
+    for (const d of ds) { if (!d.nhom_ss || !laSo(d.diem)) continue; if (!g.has(d.nhom_ss)) g.set(d.nhom_ss, []); g.get(d.nhom_ss).push(+d.diem); }
+    for (const a of g.values()) a.sort((x, y) => y - x);
+    const trungVi = (a) => (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2);
+    const dem = new Map();
+    for (const d of ds) if (d.nhom_ss) dem.set(d.nhom_ss, (dem.get(d.nhom_ss) || 0) + 1);
+    return ds.map((d) => {
+      const a = g.get(d.nhom_ss);
+      const co = a && laSo(d.diem);
+      return {
+        ...d, n_ss: dem.get(d.nhom_ss) || 0, n_ss_diem: a ? a.length : 0,
+        tv_diem: a && a.length >= 5 ? Math.round(trungVi(a) * 10) / 10 : null,
+        hang_ss: co ? a.indexOf(+d.diem) + 1 : null,
+        lech_tv: co && a.length >= 5 ? Math.round((+d.diem - trungVi(a)) * 10) / 10 : null,
+      };
+    });
+  },
+});
+
+dash.calc('boi_canh', {
+  title: 'Bối cảnh cùng điều kiện theo từng nội dung',
+  description: 'Với từng nhóm so sánh (cụm điều kiện ở cột “Cụm điều kiện” của TONG_HOP nếu có, nếu chưa có thì theo Nhóm) và từng nội dung: số đảng bộ đã có mức, số đạt “Đạt” trở lên, trung vị tỷ lệ thực hiện so với chỉ tiêu được giao. Dùng để phân biệt nội dung khó chung của cả nhóm với nội dung chỉ riêng đơn vị chưa đạt.',
+  inputs: ['dg', 'don_vi'],
+  fn: (dg, don_vi) => {
+    const khoa = new Map(don_vi.map((d) => [d.ma, d.nhom_ss]));
+    const g = new Map();
+    for (const r of dg) {
+      const k = khoa.get(r.ma);
+      if (!k) continue;
+      const id = `${k}|${r.ma_nd}`;
+      if (!g.has(id)) g.set(id, {nhom_ss: k, ma_nd: r.ma_nd, n_dv: 0, n_muc: 0, n_dat: 0, tl: []});
+      const o = g.get(id);
+      o.n_dv++;
+      const m = r.muc_tam_tinh || r.muc_chot || r.muc_so_lieu;
+      if (m === 'V' || m === 'Đ' || m === 'KĐ') { o.n_muc++; if (m !== 'KĐ') o.n_dat++; }
+      if (r.ty_le_th != null && r.ty_le_th !== '' && !Number.isNaN(+r.ty_le_th)) o.tl.push(+r.ty_le_th);
+    }
+    return [...g.values()].map((o) => {
+      const a = o.tl.sort((x, y) => x - y);
+      const tv = !a.length ? null : a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
+      return {nhom_ss: o.nhom_ss, ma_nd: o.ma_nd, n_dv: o.n_dv, n_muc: o.n_muc, n_dat: o.n_dat, n_tl: a.length, tv_tl: tv == null ? null : Math.round(tv * 10) / 10};
+    });
+  },
 });
 
 dash.calc('tong_quan', {
@@ -395,9 +442,14 @@ dash.calc('tong_quan', {
 
 dash.calc('theo_nd', {
   title: 'Phân bố mức theo nội dung (xã, phường)',
-  description: 'Với từng nội dung của Phụ lục 1A: số đảng bộ xã, phường có mức chốt Vượt, Đạt, Không đạt, chưa có mức; số chậm tiến độ, có cảnh báo, tự đánh giá khác Tổ thẩm định.',
-  inputs: ['dg', 'tieu_chi'],
-  fn: (dg, tieu_chi) => {
+  description: 'Với từng nội dung của Phụ lục 1A: số đảng bộ xã, phường có mức chốt Vượt, Đạt, Không đạt, chưa có mức; số chậm tiến độ, có cảnh báo, tự đánh giá khác Tổ thẩm định; tỷ lệ đạt “Đạt” trở lên tách riêng khối phường và khối xã, đánh dấu nội dung hai khối chênh nhau từ 20 điểm phần trăm (mỗi khối có ít nhất 5 đơn vị đã có mức).',
+  inputs: ['dg', 'tieu_chi', 'tong_hop'],
+  fn: (dg, tieu_chi, tong_hop) => {
+    const nhomCua = new Map(tong_hop.map((t) => [t.ma, t.nhom]));
+    const tyLe = (rs, nh) => {
+      const a = rs.filter((r) => nhomCua.get(r.ma) === nh && ['V', 'Đ', 'KĐ'].includes(r.muc_chot));
+      return {n: a.length, tl: a.length ? Math.round(a.filter((r) => r.muc_chot !== 'KĐ').length / a.length * 1000) / 10 : null};
+    };
     const g = new Map();
     for (const r of dg) { if (!g.has(r.ma_nd)) g.set(r.ma_nd, []); g.get(r.ma_nd).push(r); }
     return tieu_chi.filter((t) => t.loai_hinh === '1A').map((t) => {
@@ -406,7 +458,11 @@ dash.calc('theo_nd', {
       const nV = dem((r) => r.muc_chot === 'V');
       const nD = dem((r) => r.muc_chot === 'Đ');
       const nKD = dem((r) => r.muc_chot === 'KĐ');
+      const p = tyLe(rs, 'Nhóm 1');
+      const x = tyLe(rs, 'Nhóm 2');
+      const du = p.n >= 5 && x.n >= 5;
       return {
+        dat_phuong: p.tl, dat_xa: x.tl, lech_px: du ? Math.round((p.tl - x.tl) * 10) / 10 : null, lech_lon: du && Math.abs(p.tl - x.tl) >= 20,
         ma_nd: t.ma_nd, stt: t.stt, nhom_lv: t.nhom_lv, noi_dung: t.noi_dung, dang: t.dang, kieu_td: t.kieu_td,
         he_so: t.he_so, n_dv: rs.length, n_v: nV, n_d: nD, n_kd: nKD, n_chua: rs.length - nV - nD - nKD,
         n_cham: dem((r) => r.tien_do === 'Chậm tiến độ'), n_canh_bao: dem((r) => !!r.canh_bao), n_khac: dem((r) => r.khac === 'Có'),
