@@ -1,9 +1,9 @@
 {
   /* Xếp hạng theo từng nội dung đánh giá, ba cách xem:
-     - Theo nội dung: chọn một nội dung, xếp mọi đơn vị (trong nhóm đang lọc);
-     - Theo đơn vị: chọn một đơn vị, kết quả từng nội dung và hạng của đơn vị trong nhóm ở mỗi nội dung;
+     - Theo nội dung: chọn một nội dung, xếp mọi đơn vị (trong cụm hoặc nhóm đang lọc);
+     - Theo đơn vị: chọn một đơn vị, kết quả từng nội dung và hạng của đơn vị trong cụm cùng điều kiện ở mỗi nội dung;
      - Toàn bộ: bảng màu mọi đơn vị × mọi nội dung.
-     Thứ tự: mức chốt (Vượt, Đạt, Không đạt), cùng mức thì tỷ lệ thực hiện so với chỉ tiêu cao hơn đứng trước. */
+     Thứ tự: mức (Vượt, Đạt, Không đạt), cùng mức thì mức thực hiện so với yêu cầu đến kỳ cao hơn đứng trước. */
   const DN = window.DN;
   const el = (tag, cls, text) => {
     const e = document.createElement(tag);
@@ -14,7 +14,6 @@
   const NGUON = ['dg', 'don_vi', 'tieu_chi'];
   const MUC = {V: 0, 'Đ': 1, 'KĐ': 2};
   const TEN_MUC = {V: 'Vượt', 'Đ': 'Đạt', 'KĐ': 'Không đạt', NA: 'Không áp dụng'};
-  const TEN_NHOM = {'Nhóm 1': 'Nhóm 1 – Đảng bộ phường', 'Nhóm 2': 'Nhóm 2 – Đảng bộ xã', 'Nhóm 3': 'Nhóm 3 – Công an, Quân sự', 'Nhóm 4': 'Nhóm 4 – Khối thành phố'};
   const st = {xem: 'nd', nd: null, dv: null};
 
   const mau = (m) => {
@@ -22,7 +21,7 @@
     return m === 'V' ? L[0].c : m === 'Đ' ? L[1].c : m === 'KĐ' ? L[2].c : m === 'NA' ? L[3].c : L[4].c;
   };
   const bac = (r) => MUC[r.muc_chot] ?? 3;
-  const tl = (r) => (DN.coSo(r.ty_le_th) ? +r.ty_le_th : null);
+  const tl = (r) => r.th;
   const coKq = (r) => r.muc_chot !== 'NA' && (bac(r) < 3 || tl(r) != null);
   const ss = (a, b) => bac(a) - bac(b) || ((tl(b) ?? -1) - (tl(a) ?? -1))
     || ((+b.diem || 0) - (+a.diem || 0)) || String(a.ma).localeCompare(String(b.ma));
@@ -39,10 +38,9 @@
   const pt = (v) => `${DN.f1(v).replace(/,0$/, '')}%`;
   const moTa = (r) => {
     const x = [];
-    if (tl(r) != null) x.push(`tỷ lệ thực hiện ${pt(tl(r))}${DN.coSo(r.gia_tri) && DN.coSo(r.chi_tieu) ? ` (${DN.so(r.gia_tri)}/${DN.so(r.chi_tieu)})` : ''}`);
-    x.push(`mức ${(TEN_MUC[r.muc_chot] || 'chưa có').toLowerCase()}`);
-    if (r.tien_do) x.push(String(r.tien_do).toLowerCase());
-    return x.join(' · ');
+    if (tl(r) != null) x.push(`làm được ${pt(tl(r))} yêu cầu đến kỳ${DN.coSo(r.gia_tri) && DN.coSo(r.chi_tieu) ? ` (số liệu ${DN.so(r.gia_tri)}, chỉ tiêu ${DN.so(r.chi_tieu)})` : ''}`);
+    x.push(r.muc_chot === 'NA' ? 'không áp dụng' : DN.tenMuc(r).toLocaleLowerCase('vi'));
+    return x.join(', ');
   };
 
   /* Chỉ mục dựng một lần cho mỗi lần nạp số liệu */
@@ -69,9 +67,9 @@
     bo = {dg, dv, tc, dvMa, theoNd, theoDv, tcMa, ndDs, hangNhom: new Map()};
     return bo;
   };
-  const nhomCua = (b, ma) => (b.dvMa.get(ma) || {}).nhom || '';
-  const trongLoc = (b, ma) => !DN.st.nhom || nhomCua(b, ma) === DN.st.nhom;
-  /* Hạng của mọi đơn vị ở một nội dung, so trong cùng nhóm */
+  const nhomCua = (b, ma) => { const d = b.dvMa.get(ma); return d ? DN.nhomCua(d) || '' : ''; };
+  const trongLoc = (b, ma) => DN.trongNhom(b.dvMa.get(ma));
+  /* Hạng của mọi đơn vị ở một nội dung, so trong cùng cụm (hoặc cùng Nhóm khi đang lọc theo Nhóm) */
   const hangTrongNhom = (b, maNd, nhom) => {
     const k = `${maNd}|${nhom}`;
     if (!b.hangNhom.has(k)) {
@@ -94,7 +92,7 @@
       let g = null;
       let gTen = null;
       for (const t of nds) {
-        const ten = [nhieuLh && t.loai_hinh ? `Phụ lục ${t.loai_hinh}` : '', t.nhom_lv || ''].filter(Boolean).join(' · ') || 'Nội dung';
+        const ten = [nhieuLh && t.loai_hinh ? `Phụ lục ${t.loai_hinh}` : '', t.nhom_lv || ''].filter(Boolean).join(', ') || 'Nội dung';
         if (ten !== gTen) { g = el('optgroup'); g.label = ten; selNd.append(g); gTen = ten; }
         const s = tenNd(t);
         const o = el('option', null, s.length > 110 ? `${s.slice(0, 108)}…` : s);
@@ -107,14 +105,14 @@
     if (selNd && st.nd) selNd.value = st.nd;
 
     const dvs = b.dv.filter((d) => b.theoDv.has(d.ma) && trongLoc(b, d.ma))
-      .sort((x, y) => String(x.nhom).localeCompare(String(y.nhom)) || String(x.ma).localeCompare(String(y.ma)));
-    const khoaDv = dvs.map((d) => d.ma).join(',');
+      .sort((x, y) => DN.sapNhom(DN.nhomCua(x), DN.nhomCua(y)) || String(x.ma).localeCompare(String(y.ma)));
+    const khoaDv = `${/^Nhóm/.test(DN.st.nhom)}|${dvs.map((d) => d.ma).join(',')}`;
     if (selDv && selDv.dataset.khoa !== khoaDv) {
       selDv.replaceChildren();
       let g = null;
       let gTen = null;
       for (const d of dvs) {
-        const ten = TEN_NHOM[d.nhom] || d.nhom || 'Khác';
+        const ten = DN.tenNhom(DN.nhomCua(d));
         if (ten !== gTen) { g = el('optgroup'); g.label = ten; selDv.append(g); gTen = ten; }
         const o = el('option', null, `${DN.tenDv(d.ten)} (${d.ma})`);
         o.value = d.ma;
@@ -133,14 +131,14 @@
     for (const r of rs) { if (r.muc_chot in dem) dem[r.muc_chot]++; else if (r.muc_chot !== 'NA') chua++; }
     const tong = dem.V + dem['Đ'] + dem['KĐ'] + chua;
     const p = el('p', 'xn-tom-chu');
-    p.append(chu);
+    p.append(`${chu}: `);
     for (const [k, ten] of [['V', 'Vượt'], ['Đ', 'Đạt'], ['KĐ', 'Không đạt']]) {
-      p.append(' · ');
+      if (k !== 'V') p.append(', ');
       const s = el('span', `xn-dem xn-dem-${{V: 'v', 'Đ': 'd', 'KĐ': 'kd'}[k]}`);
       s.append(el('b', null, DN.f0(dem[k])), ` ${ten}`);
       p.append(s);
     }
-    if (chua) { p.append(' · '); const s = el('span', 'xn-dem xn-dem-0'); s.append(el('b', null, DN.f0(chua)), ' chưa có mức'); p.append(s); }
+    if (chua) { p.append(', '); const s = el('span', 'xn-dem xn-dem-0'); s.append(el('b', null, DN.f0(chua)), ' chưa có mức'); p.append(s); }
     const co = el('span', 'xn-co');
     co.setAttribute('aria-hidden', 'true');
     for (const [k, n] of [['V', dem.V], ['Đ', dem['Đ']], ['KĐ', dem['KĐ']], ['', chua]]) {
@@ -190,9 +188,9 @@
     const X = thangDo(rs);
     const dau = el('div', 'xn-dau-nd');
     dau.append(el('p', 'xn-tieu-de', `Nội dung ${tenNd(t)}`));
-    dau.append(tomTat(rs, `${DN.f0(rs.length)} đơn vị${DN.st.nhom ? ` (${TEN_NHOM[DN.st.nhom] || DN.st.nhom})` : ''}`));
+    dau.append(tomTat(rs, `${DN.f0(rs.length)} đơn vị${DN.st.nhom ? ` (${DN.tenNhom(DN.st.nhom)})` : ''}`));
     const cuon = el('div', 'xn-cuon');
-    cuon.append(dauCot(['Hạng', 'Đơn vị', `Tỷ lệ thực hiện so với chỉ tiêu (vạch: 100%)`, '%', 'Mức']));
+    cuon.append(dauCot(['Hạng', 'Đơn vị', 'Mức thực hiện so với yêu cầu đến kỳ (vạch: 100%)', '%', 'Mức']));
     const ol = el('ol', 'xn-ds');
     for (const {r, hang} of ds) {
       const li = el('li');
@@ -208,7 +206,7 @@
         tn,
         thanh(r, X),
         el('span', 'xn-so', tl(r) != null ? pt(tl(r)) : '—'),
-        el('span', 'xn-muc', r.muc_chot === 'NA' ? 'Không áp dụng' : TEN_MUC[r.muc_chot] || 'Chưa có'),
+        el('span', 'xn-muc', r.muc_chot === 'NA' ? 'Không áp dụng' : r.muc_chot in MUC ? DN.tenMuc(r) : 'Chưa có'),
       );
       b2.lastChild.dataset.m = r.muc_chot || '';
       li.append(b2);
@@ -227,22 +225,22 @@
     let dauNhom = 0;
     let cuoiNhom = 0;
     const hangs = rs.map((r) => {
-      const h = hangTrongNhom(b, r.ma_nd, d.nhom);
+      const h = hangTrongNhom(b, r.ma_nd, nhomCua(b, d.ma));
       const x = h.theoMa.get(d.ma);
       if (x === 1 && h.n > 1) dauNhom++;
       if (x != null && h.n > 1 && x === h.cuoi && x > 1) cuoiNhom++;
       return {h: x, n: h.n};
     });
     const dau = el('div', 'xn-dau-nd');
-    dau.append(el('p', 'xn-tieu-de', `${DN.tenDv(d.ten)} (${d.ma}) · ${TEN_NHOM[d.nhom] || d.nhom || ''}`));
+    dau.append(el('p', 'xn-tieu-de', `${DN.tenDv(d.ten)} (${d.ma}), ${DN.tenNhom(nhomCua(b, d.ma))}`));
     dau.append(tomTat(rs, `${DN.f0(rs.length)} nội dung`));
     if (dauNhom || cuoiNhom) {
       const p = el('p', 'xn-tom-chu');
-      p.append('Đứng đầu nhóm ở ', el('b', null, DN.f0(dauNhom)), ' nội dung; đứng cuối nhóm ở ', el('b', null, DN.f0(cuoiNhom)), ' nội dung.');
+      p.append('Đứng đầu cụm ở ', el('b', null, DN.f0(dauNhom)), ' nội dung; đứng cuối cụm ở ', el('b', null, DN.f0(cuoiNhom)), ' nội dung.');
       dau.append(p);
     }
     const cuon = el('div', 'xn-cuon');
-    cuon.append(dauCot(['STT', 'Nội dung', 'Tỷ lệ thực hiện so với chỉ tiêu (vạch: 100%)', '%', 'Hạng trong nhóm']));
+    cuon.append(dauCot(['STT', 'Nội dung', 'Mức thực hiện so với yêu cầu đến kỳ (vạch: 100%)', '%', 'Hạng trong cụm']));
     const ol = el('ol', 'xn-ds');
     rs.forEach((r, i) => {
       const t = b.tcMa.get(r.ma_nd) || r;
@@ -250,7 +248,7 @@
       const li = el('li');
       const b2 = el('button', `xn-dong xn-dong-nd${h == null ? ' xn-chua' : ''}${h === 1 && n > 1 ? ' xn-dau' : ''}`);
       b2.type = 'button';
-      b2.title = `${tenNd(t)}: ${moTa(r)}${h != null ? ` · hạng ${h}/${n} trong nhóm` : ''}. Bấm để xem chi tiết nội dung.`;
+      b2.title = `${tenNd(t)}: ${moTa(r)}${h != null ? `, hạng ${h}/${n} trong cụm` : ''}. Bấm để xem chi tiết nội dung.`;
       b2.addEventListener('click', () => { if (DN.chonNd) DN.chonNd(r.ma_nd, true); });
       const hang = el('span', 'xn-hang-nhom');
       hang.dataset.m = r.muc_chot || '';
@@ -331,7 +329,7 @@
         const o = el('span', r ? 'xn-o' : 'xn-o xn-o-k');
         if (r) {
           o.style.background = mau(r.muc_chot);
-          o.title = `${DN.tenDv(d.ten)} · nội dung ${tenNd(t)}: ${moTa(r)}`;
+          o.title = `${DN.tenDv(d.ten)}, nội dung ${tenNd(t)}: ${moTa(r)}`;
           o.dataset.nd = t.ma_nd;
         }
         luoi.append(o);

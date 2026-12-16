@@ -36,5 +36,8 @@ window.DN_CAU_HINH = {
     dg_kq: 'DANH_GIA!M1:M2616',
     bao_cao: 'BAO_CAO!A1:N3000',
     nhan_xet: 'NHAN_XET!A1:H3000',
+    /* Sổ số liệu từng kỳ báo cáo: để so đơn vị với chính mình ở kỳ trước */
+    sl_a: 'SO_LIEU!C1:G',
+    sl_b: 'SO_LIEU!U1:U',
   },
 };

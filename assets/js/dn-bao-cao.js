@@ -47,6 +47,8 @@
     const chay = Array.isArray(noi) ? noi.join('') : r(noi, o);
     return `<w:p><w:pPr>${o.giu ? '<w:keepNext/>' : ''}<w:spacing w:before="${o.truoc ?? 0}" w:after="${o.sau ?? 120}" w:line="${o.dong ?? 276}" w:lineRule="auto"/>${o.thut ? `<w:ind w:firstLine="${o.thut}"/>` : ''}<w:jc w:val="${o.can || 'both'}"/>${o.sz ? `<w:rPr><w:sz w:val="${o.sz * 2}"/><w:szCs w:val="${o.sz * 2}"/></w:rPr>` : ''}</w:pPr>${chay}</w:p>`;
   };
+  /* Trong câu văn chỉ gọi tên nội dung, phần giải thích trong ngoặc đã có ở bảng chi tiết */
+  const goiNd = (t) => String(t || '').replace(/\s*\(.*$/, '').trim();
   const doan = (t, o = {}) => p(Array.isArray(t) ? t : [r(t, o)], {thut: 567, ...o});
   const muc = (t) => p([r(t, {b: true})], {thut: 567, truoc: 120, giu: true});
   const VIEN = '<w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/>';
@@ -62,7 +64,7 @@
         k += gop;
         const noi = c.runs ? c.runs : [r(c.t == null || c.t === '' ? '' : c.t, {b: c.b || d.dau, i: c.i, sz})];
         const doanCo = Array.isArray(noi[0]) ? noi : [noi];
-        const ps = doanCo.map((x) => p(x, {can: c.can || (d.dau ? 'center' : 'left'), sau: 0, dong: 252, sz})).join('');
+        const ps = doanCo.map((x) => p(x, {can: c.can || (d.dau ? 'center' : 'left'), sau: 0, dong: 252, sz, giu: d.giu})).join('');
         return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${gop > 1 ? `<w:gridSpan w:val="${gop}"/>` : ''}${c.nen || d.nen ? `<w:shd w:val="clear" w:color="auto" w:fill="${c.nen || d.nen}"/>` : ''}<w:vAlign w:val="center"/></w:tcPr>${ps}</w:tc>`;
       }).join('');
       return `<w:tr><w:trPr><w:cantSplit/>${d.dau ? '<w:tblHeader/>' : ''}</w:trPr>${tc}</w:tr>`;
@@ -106,7 +108,6 @@
   ]}], {khongVien: true});
   const ghiChu = (ky) => doan([r(`Ghi chú: số liệu tạm tính theo báo cáo của các đơn vị đã cập nhật vào cơ sở dữ liệu theo dõi, đánh giá chất lượng${ky ? ` (kỳ gần nhất ${ky})` : ''}; phục vụ theo dõi, đôn đốc tiến độ thực hiện. Kết quả đánh giá, xếp loại chính thức do cấp có thẩm quyền quyết định.`, {i: true, sz: 13})]);
 
-  const MUC_TEN = {V: 'Vượt', 'Đ': 'Đạt', 'KĐ': 'Không đạt'};
   const mucCua = (x) => x.muc_tam_tinh || x.muc_chot || x.muc_so_lieu || null;
   const coSo = (v) => v != null && v !== '' && !Number.isNaN(+v);
   const so = (v, f) => (coSo(v) ? DN.so(v, f) : '—');
@@ -114,6 +115,8 @@
   const cham = (x) => /chậm/i.test(x.tien_do || '');
   const coSL = (x) => coSo(x.ky) || coSo(x.gia_tri) || !!(x.ket_qua && String(x.ket_qua).trim()) || !!mucCua(x);
   const khongDau = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  /* “hơn mức giữa của cụm 1,4 điểm phần trăm” */
+  const chenh = (v, hon, kem, ngang) => (Math.abs(v) < 1 ? ngang : `${v > 0 ? hon : kem} ${DN.so(Math.abs(v))} điểm phần trăm`);
   const ngayTep = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
   const tai = (blob, ten) => {
     const a = document.createElement('a');
@@ -150,15 +153,20 @@
     b += muc('I. TÌNH HÌNH CHUNG');
     b += doan(`Theo báo cáo của ${ten} đã cập nhật vào cơ sở dữ liệu theo dõi, đánh giá chất lượng năm ${nam}${ky !== '—' ? ` (kỳ gần nhất tháng ${ky})` : ''}, kết quả thực hiện ${nNd} nội dung theo Bộ tiêu chí đánh giá như sau:`);
     b += doan(`- Về số liệu: có số liệu ${nCo}/${nNd} nội dung (${pt(nCo, nNd)}); chưa có số liệu ${nNd - nCo} nội dung.`);
-    b += doan(`- Về mức tạm tính: ${nV + nD} nội dung đạt mức “Đạt” trở lên (Vượt ${nV}; Đạt ${nD}), chiếm ${pt(nV + nD, nV + nD + nKD)} số nội dung đã có mức; ${nKD} nội dung chưa đạt.`);
+    b += doan(`- Về mức tạm tính: ${nV + nD} nội dung đạt mức “Đạt” trở lên (Vượt ${nV}; Đạt ${nD}${u.so_dung_td ? `, trong đó ${u.so_dung_td} nội dung tính cả năm đang đúng tiến độ` : ''}), chiếm ${pt(nV + nD, nV + nD + nKD)} số nội dung đã có mức; ${nKD} nội dung chưa đạt.`);
+    if (u.th != null) b += doan(`- So với yêu cầu tính đến kỳ: bình quân làm được ${so(u.th)}%; ${u.so_du}/${u.so_do_co} nội dung đo được bằng số đã đủ yêu cầu.`);
+    if (u.lech != null) b += doan(`- So với các đảng bộ ${u.cum ? `cùng cụm điều kiện (${u.cum})` : `cùng ${u.nhom}`}: ${chenh(u.lech, 'hơn mức giữa', 'kém mức giữa', 'ngang mức giữa')}${u.hang_cum ? `, xếp thứ ${u.hang_cum}/${u.n_cum}` : ''}, tính trên ${u.n_lech} nội dung cả hai bên cùng có số liệu.`);
+    if (u.tien_bo != null) b += doan(`- So với kỳ trước của chính đơn vị: ${chenh(u.tien_bo, 'tiến', 'lùi', 'giữ nguyên')} (${u.n_tang} nội dung tiến, ${u.n_giam} nội dung lùi).`);
+    const tinhHuong = DN.TINH_HUONG.find((x) => x.k === u.tinh_huong);
+    if (tinhHuong) b += doan(`- Nhận định: ${tinhHuong.l.toLocaleLowerCase('vi')}; ${tinhHuong.goi}.`);
     b += doan(`- Về tiến độ: ${nCham} nội dung chậm so với tiến độ thời gian; ${nCB} nội dung có cảnh báo cần theo dõi.`);
-    b += doan(`- Điểm tạm tính ${so(u.diem)}/100${coSo(u.xep_hang) ? `, xếp thứ ${DN.f0(+u.xep_hang)}/${cungNhom} trong ${u.nhom}` : ''}; xu hướng xếp loại (tạm tính): ${u.xu_huong || 'chưa có mức'}.`);
+    b += doan(`- Điểm tạm tính ${so(u.diem)}/100${!u.du_muc ? ', chưa đủ số liệu để xếp hạng' : u.cum && coSo(u.hang_ss) ? `, xếp thứ ${DN.f0(+u.hang_ss)}/${u.n_ss_diem} trong cụm` : coSo(u.xep_hang) ? `, xếp thứ ${DN.f0(+u.xep_hang)}/${cungNhom} trong ${u.nhom}` : ''}; xu hướng xếp loại (tạm tính): ${(u.xu_huong || 'Chưa đủ số liệu').toLocaleLowerCase('vi')}.`);
 
     b += muc('II. KẾT QUẢ THEO LĨNH VỰC');
     const lv = new Map();
     rs.forEach((x) => { const k = x.nhom_lv || 'Nội dung khác'; if (!lv.has(k)) lv.set(k, []); lv.get(k).push(x); });
     const RLV = [600, 3955, 950, 950, 950, 950, 999];
-    const dongLv = [{dau: true, nen: 'F2F2F2', o: [{t: 'TT'}, {t: 'Lĩnh vực'}, {t: 'Số nội dung'}, {t: 'Vượt'}, {t: 'Đạt'}, {t: 'Không đạt'}, {t: 'Chưa có mức'}]}];
+    const dongLv = [{dau: true, nen: 'F2F2F2', o: [{t: 'TT'}, {t: 'Lĩnh vực'}, {t: 'Số nội dung'}, {t: 'Vượt'}, {t: 'Đạt'}, {t: 'Chưa đạt'}, {t: 'Chưa có mức'}]}];
     [...lv].forEach(([k, xs], i) => {
       const dm = (m) => xs.filter((x) => mucCua(x) === m).length;
       const co = dm('V') + dm('Đ') + dm('KĐ');
@@ -172,31 +180,35 @@
     if (!canQT.length) b += doan('Không có nội dung chưa đạt, chậm tiến độ hoặc có cảnh báo.');
     canQT.forEach((x) => {
       const y = [];
-      if (coSo(x.ty_le_th)) y.push(`tỷ lệ thực hiện ${so(x.ty_le_th)}% chỉ tiêu${coSo(x.gia_tri) && coSo(x.chi_tieu) ? ` (${so(x.gia_tri)}/${so(x.chi_tieu)})` : ''}`);
+      if (x.th != null) y.push(`làm được ${so(x.th)}% yêu cầu đến kỳ (số liệu ${so(x.gia_tri)}${coSo(x.chi_tieu) ? `, chỉ tiêu ${so(x.chi_tieu)}` : ''})`);
       else if (coSo(x.gia_tri)) y.push(`số liệu ${so(x.gia_tri)}`);
       if (coSo(x.ky)) y.push(`kỳ ${DN.ky(x.ky)}`);
-      if (mucCua(x)) y.push(`mức tạm tính ${MUC_TEN[mucCua(x)] || mucCua(x)}`);
+      if (mucCua(x)) y.push(`mức tạm tính: ${DN.tenMuc(x).toLocaleLowerCase('vi')}`);
       if (cham(x)) y.push('chậm so với tiến độ thời gian');
       if (x.canh_bao && !cham(x)) y.push(`cảnh báo: ${String(x.canh_bao).toLocaleLowerCase('vi')}`);
-      b += doan([r(`- Nội dung ${so(x.stt, DN.f0)} (${x.noi_dung}): `, {b: true}), r(`${y.join('; ')}.`)]);
+      const bc = mucCua(x) === 'KĐ' && DN.boiCanh ? DN.boiCanh(u, x) : null;
+      if (bc && bc.loai === 'chung') y.push(`khó chung: ${bc.n - bc.dat}/${bc.n} đơn vị ${u.cum ? 'cùng cụm' : `cùng ${u.nhom}`} cũng chưa đáp ứng`);
+      if (bc && bc.loai === 'rieng') y.push(`việc riêng của đơn vị: ${bc.dat}/${bc.n} đơn vị ${u.cum ? 'cùng cụm' : `cùng ${u.nhom}`} đã đáp ứng`);
+      const them = DN.cauCanThem ? DN.cauCanThem(x) : '';
+      b += doan([r(`- Nội dung ${so(x.stt, DN.f0)}, ${goiNd(x.noi_dung)}: `, {b: true}), r(`${y.join('; ')}.${them ? ` ${them}` : ''}`)]);
     });
     const chua = rs.filter((x) => !coSL(x));
     if (chua.length) b += doan(`- Chưa có số liệu (${chua.length} nội dung): nội dung ${chua.map((x) => so(x.stt, DN.f0)).join(', ')}; đề nghị đơn vị bổ sung trong báo cáo kỳ tới.`);
 
     b += muc('IV. KẾT QUẢ TỪNG NỘI DUNG');
     const RCT = [550, 3555, 1000, 1350, 1000, 950, 950];
-    const dongCt = [{dau: true, nen: 'F2F2F2', o: [{t: 'TT'}, {t: 'Nội dung; kết quả, cách làm'}, {t: 'Kỳ số liệu'}, {t: 'Số liệu / chỉ tiêu'}, {t: 'Tỷ lệ thực hiện (%)'}, {t: 'Tiến độ'}, {t: 'Mức tạm tính'}]}];
+    const dongCt = [{dau: true, nen: 'F2F2F2', o: [{t: 'TT'}, {t: 'Nội dung; kết quả, cách làm'}, {t: 'Kỳ số liệu'}, {t: 'Số liệu / chỉ tiêu'}, {t: 'So với yêu cầu đến kỳ (%)'}, {t: 'Tiến độ'}, {t: 'Mức tạm tính'}]}];
     let nhom = null;
     rs.forEach((x) => {
-      if (x.nhom_lv && x.nhom_lv !== nhom) { nhom = x.nhom_lv; dongCt.push({nen: 'FBEFEF', o: [{t: DN.tenLv ? DN.tenLv(nhom) : nhom, b: true, gop: 7}]}); }
+      if (x.nhom_lv && x.nhom_lv !== nhom) { nhom = x.nhom_lv; dongCt.push({nen: 'EAF1F9', giu: true, o: [{t: DN.tenLv ? DN.tenLv(nhom) : nhom, b: true, gop: 7}]}); }
       const ndRuns = [[r(x.noi_dung || '', {b: true, sz: 12})]];
       if (x.ket_qua && String(x.ket_qua).trim()) ndRuns.push([r(String(x.ket_qua), {i: true, sz: 11})]);
       dongCt.push({o: [
         {t: so(x.stt, DN.f0), can: 'center'}, {runs: ndRuns},
         {t: coSo(x.ky) ? DN.ky(x.ky) : '—', can: 'center'},
         {t: coSo(x.gia_tri) ? `${so(x.gia_tri)}${coSo(x.chi_tieu) ? ` / ${so(x.chi_tieu)}` : ''}` : '—', can: 'center'},
-        {t: so(x.ty_le_th), can: 'center'}, {t: x.tien_do || '—', can: 'center'},
-        {t: coSL(x) ? (MUC_TEN[mucCua(x)] || 'Chưa có mức') : 'Chưa có số liệu', can: 'center', b: mucCua(x) === 'KĐ'},
+        {t: so(x.th), can: 'center'}, {t: x.tien_do || '—', can: 'center'},
+        {t: coSL(x) ? DN.tenMuc(x) : 'Chưa có số liệu', can: 'center', b: mucCua(x) === 'KĐ'},
       ]});
     });
     b += bang(RCT, dongCt);
@@ -207,10 +219,10 @@
   };
 
   /* ---------- Báo cáo toàn thành phố ---------- */
-  const XU = ['Hoàn thành xuất sắc nhiệm vụ', 'Hoàn thành tốt nhiệm vụ', 'Hoàn thành nhiệm vụ', 'Không hoàn thành nhiệm vụ', 'Chưa có mức'];
-  const NHOM = {'Nhóm 1': 'Nhóm 1 – Đảng bộ phường', 'Nhóm 2': 'Nhóm 2 – Đảng bộ xã', 'Nhóm 3': 'Nhóm 3 – Công an, Quân sự', 'Nhóm 4': 'Nhóm 4 – Khối thành phố'};
+  const XU = ['Hoàn thành xuất sắc nhiệm vụ', 'Hoàn thành tốt nhiệm vụ', 'Hoàn thành nhiệm vụ', 'Không hoàn thành nhiệm vụ', 'Chưa đủ số liệu'];
+  const XU_TAT = {'Hoàn thành xuất sắc nhiệm vụ': 'HTXS', 'Hoàn thành tốt nhiệm vụ': 'HTT', 'Hoàn thành nhiệm vụ': 'HT', 'Không hoàn thành nhiệm vụ': 'KHT'};
   const baoCaoThanhPho = () => {
-    can('don_vi', 'tong_quan', 'theo_nd', 'theo_thang', 'tiep_nhan');
+    can('don_vi', 'tong_quan', 'theo_nd', 'theo_thang', 'tiep_nhan', 'cum', 'nd_cum');
     const dv = dash.data('don_vi').data;
     const tq = dash.data('tong_quan').data[0] || {};
     const nd = dash.data('theo_nd').data;
@@ -231,7 +243,9 @@
     b += doan(`- Về số liệu: ${so(tq.co_du_lieu, DN.f0)}/${dv.length} đảng bộ đã có số liệu; cơ sở dữ liệu đã xử lý ${so(tq.so_bao_cao, DN.f0)} báo cáo của các đơn vị trong năm.`);
     b += doan(`- Về mức tạm tính: trên tổng số ${DN.f0(nNd)} nội dung của các đảng bộ, có ${DN.f0(v + d + kd)} nội dung đã có mức (Vượt ${DN.f0(v)}; Đạt ${DN.f0(d)}; Không đạt ${DN.f0(kd)}), tỷ lệ đạt mức “Đạt” trở lên ${pt(v + d, v + d + kd)}; ${DN.f0(Math.max(0, nNd - v - d - kd))} nội dung chưa có số liệu, chưa có mức.`);
     b += doan(`- Về tiến độ: ${DN.f0(tong('so_cham'))} nội dung chậm so với tiến độ thời gian; ${DN.f0(tong('so_canh_bao'))} nội dung có cảnh báo cần theo dõi.`);
-    b += doan(`- Xu hướng xếp loại (tạm tính trên các nội dung đã có mức): Hoàn thành xuất sắc nhiệm vụ ${demXu(XU[0])} đảng bộ; Hoàn thành tốt nhiệm vụ ${demXu(XU[1])}; Hoàn thành nhiệm vụ ${demXu(XU[2])}; Không hoàn thành nhiệm vụ ${demXu(XU[3])}; chưa có mức ${demXu(XU[4])}.`);
+    b += doan(`- Xu hướng xếp loại (tạm tính trên các nội dung đã có mức): Hoàn thành xuất sắc nhiệm vụ ${demXu(XU[0])} đảng bộ; Hoàn thành tốt nhiệm vụ ${demXu(XU[1])}; Hoàn thành nhiệm vụ ${demXu(XU[2])}; Không hoàn thành nhiệm vụ ${demXu(XU[3])}; chưa đủ số liệu ${demXu(XU[4])}.`);
+    const thDv = dv.filter((x) => x.tinh_huong);
+    if (thDv.length) b += doan(`- So yêu cầu chung với mức của cụm cùng điều kiện (${thDv.length} đảng bộ đủ số liệu): ${DN.TINH_HUONG.map((t) => `${t.l.toLocaleLowerCase('vi')} ${thDv.filter((x) => x.tinh_huong === t.k).length} đảng bộ (${t.goi})`).join('; ')}.`);
 
     b += muc('II. TIẾP NHẬN BÁO CÁO THEO THÁNG');
     const RTH = [2155].concat(Array(12).fill(600));
@@ -247,18 +261,20 @@
       b += doan(`Báo cáo tháng ${thangTruoc}/${nam}: còn ${chuaCo.length} đảng bộ chưa có báo cáo${chuaCo.length && chuaCo.length <= 30 ? ` (${chuaCo.map((x) => DN.tenDv(x.ten)).join('; ')})` : ''}.`);
     }
 
-    b += muc('III. KẾT QUẢ THEO NHÓM ĐẢNG BỘ');
-    const RN = [2555, 900, 900, 1000, 1000, 1000, 1000, 1000];
-    const dongN = [{dau: true, nen: 'F2F2F2', o: [{t: 'Nhóm'}, {t: 'Số đảng bộ'}, {t: 'Có số liệu'}, {t: 'Điểm bình quân'}, {t: 'HTXS'}, {t: 'HTT'}, {t: 'HT'}, {t: 'KHT'}]}];
-    Object.keys(NHOM).forEach((k) => {
-      const ds = dv.filter((x) => x.nhom === k);
-      if (!ds.length) return;
-      const diem = ds.filter((x) => coSo(x.diem));
-      dongN.push({o: [{t: NHOM[k]}, {t: ds.length, can: 'center'}, {t: ds.filter((x) => (+x.so_co_dl || 0) > 0).length, can: 'center'},
+    b += muc('III. KẾT QUẢ THEO CỤM ĐẢNG BỘ CÙNG ĐIỀU KIỆN');
+    const cums = dash.data('cum').data.slice().sort((a, c) => DN.sapNhom(a.cum, c.cum));
+    const RN = [2465, 750, 950, 1200, 1050, 880, 720, 600, 740];
+    const dongN = [{dau: true, nen: 'F2F2F2', o: [{t: 'Cụm'}, {t: 'Số đảng bộ'}, {t: 'Điểm bình quân'}, {t: 'Mức thực hiện giữa cụm (%)'}, {t: 'Đủ yêu cầu đến kỳ'}, {t: 'HTXS'}, {t: 'HTT'}, {t: 'HT'}, {t: 'KHT'}]}];
+    cums.forEach((c) => {
+      const ds = dv.filter((x) => x.nhom_ss === c.cum);
+      const diem = ds.filter((x) => coSo(x.diem) && x.du_muc);
+      dongN.push({o: [{t: DN.tenNhom(c.cum)}, {t: ds.length, can: 'center'},
         {t: diem.length ? DN.f1(diem.reduce((s, x) => s + +x.diem, 0) / diem.length) : '—', can: 'center'},
+        {t: c.du ? so(c.tv) : '—', can: 'center'}, {t: c.n_th ? `${c.n_du}/${c.n_th}` : '—', can: 'center'},
         ...XU.slice(0, 4).map((x) => ({t: demXu(x, ds), can: 'center'}))]});
     });
-    b += bang(RN, dongN);
+    b += bang(RN, dongN, {sz: 12});
+    b += doan([r('Mức thực hiện: số liệu báo cáo so với yêu cầu tính đến kỳ, bình quân các nội dung đo được bằng số, 100% là vừa đủ yêu cầu.', {i: true, sz: 12})]);
     b += doan([r('HTXS: Hoàn thành xuất sắc nhiệm vụ; HTT: Hoàn thành tốt nhiệm vụ; HT: Hoàn thành nhiệm vụ; KHT: Không hoàn thành nhiệm vụ (xu hướng tạm tính).', {i: true, sz: 12})]);
 
     b += muc('IV. KẾT QUẢ 26 NỘI DUNG CỦA ĐẢNG BỘ XÃ, PHƯỜNG');
@@ -266,22 +282,33 @@
     const dongNd = [{dau: true, nen: 'F2F2F2', o: [{t: 'TT'}, {t: 'Nội dung'}, {t: 'Vượt'}, {t: 'Đạt'}, {t: 'Không đạt'}, {t: 'Chưa có mức'}, {t: 'Chậm tiến độ'}, {t: 'Tỷ lệ đạt “Đạt” trở lên (%)'}]}];
     let nhomLv = null;
     nd.forEach((x) => {
-      if (x.nhom_lv && x.nhom_lv !== nhomLv) { nhomLv = x.nhom_lv; dongNd.push({nen: 'FBEFEF', o: [{t: DN.tenLv ? DN.tenLv(nhomLv) : nhomLv, b: true, gop: 8}]}); }
+      if (x.nhom_lv && x.nhom_lv !== nhomLv) { nhomLv = x.nhom_lv; dongNd.push({nen: 'EAF1F9', giu: true, o: [{t: DN.tenLv ? DN.tenLv(nhomLv) : nhomLv, b: true, gop: 8}]}); }
       dongNd.push({o: [{t: so(x.stt, DN.f0), can: 'center'}, {t: x.noi_dung}, {t: x.n_v, can: 'center'}, {t: x.n_d, can: 'center'}, {t: x.n_kd, can: 'center'}, {t: x.n_chua, can: 'center'}, {t: x.n_cham, can: 'center'}, {t: so(x.ty_le_dat), can: 'center'}]});
     });
     b += bang(RND, dongNd, {sz: 11});
     const yeu = nd.filter((x) => coSo(x.ty_le_dat)).sort((a, c) => a.ty_le_dat - c.ty_le_dat).slice(0, 3);
-    if (yeu.length) b += doan(`Các nội dung có tỷ lệ đạt thấp nhất: ${yeu.map((x) => `nội dung ${so(x.stt, DN.f0)} (${x.noi_dung}) ${so(x.ty_le_dat)}%`).join('; ')}.`);
+    if (yeu.length) b += doan(`Các nội dung có tỷ lệ đạt thấp nhất: ${yeu.map((x) => `nội dung ${so(x.stt, DN.f0)}, ${goiNd(x.noi_dung)} (${so(x.ty_le_dat)}%)`).join('; ')}.`);
+
+    const ndc = dash.data('nd_cum').data;
+    const tenNd = (x) => `nội dung ${so(x.stt, DN.f0)}, ${goiNd(x.noi_dung)}`;
+    const dk = ndc.filter((x) => x.nhan_dinh === 'dieu_kien');
+    const chung = ndc.filter((x) => x.nhan_dinh === 'chung');
+    if (dk.length) {
+      b += doan('Các nội dung chênh rõ theo điều kiện địa bàn, nên xem xét giao chỉ tiêu riêng cho từng cụm (tính theo tỷ lệ đơn vị đáp ứng yêu cầu đến kỳ):');
+      const tl = (x, c) => `${so(x.theo_cum.get(c).ty_le_du)}% ở cụm ${c}`;
+      for (const x of dk) b += doan(`- N${tenNd(x).slice(1)}: thấp nhất ${tl(x, x.cum_thap)}; cao nhất ${tl(x, x.cum_cao)}.`);
+    }
+    if (chung.length) b += doan(`Các nội dung khó chung, dưới một nửa số đơn vị đáp ứng yêu cầu đến kỳ: ${chung.map((x) => `${tenNd(x)} (${so(x.ty_le_du)}%)`).join('; ')}.`);
 
     b += muc('V. ĐẢNG BỘ CẦN TẬP TRUNG CHỈ ĐẠO, ĐÔN ĐỐC');
     const canDv = dv.filter((x) => x.xu_huong === XU[3] || (+x.so_kd || 0) > 0 || (+x.so_cham || 0) > 0)
       .sort((a, c) => (XU.indexOf(c.xu_huong) === 3) - (XU.indexOf(a.xu_huong) === 3) || (+c.so_canh_bao || 0) - (+a.so_canh_bao || 0)).slice(0, 20);
     if (!canDv.length) b += doan('Không có đảng bộ có nội dung chưa đạt hoặc chậm tiến độ.');
     else {
-      const RC = [550, 3205, 1100, 950, 950, 950, 1650];
-      b += bang(RC, [{dau: true, nen: 'F2F2F2', o: [{t: 'TT'}, {t: 'Đảng bộ'}, {t: 'Nhóm'}, {t: 'Không đạt'}, {t: 'Chậm tiến độ'}, {t: 'Cảnh báo'}, {t: 'Xu hướng (tạm tính)'}]},
-        ...canDv.map((x, i) => ({o: [{t: i + 1, can: 'center'}, {t: DN.tenDv(x.ten)}, {t: x.nhom, can: 'center'}, {t: x.so_kd || 0, can: 'center'}, {t: x.so_cham || 0, can: 'center'}, {t: x.so_canh_bao || 0, can: 'center'}, {t: x.xu_huong}]}))], {sz: 12});
-      b += doan(`Danh sách gồm tối đa 20 đảng bộ có xu hướng không hoàn thành nhiệm vụ, có nội dung chưa đạt hoặc chậm tiến độ, sắp theo số cảnh báo.`, {i: true, sz: 12});
+      const RC = [550, 2755, 2200, 850, 850, 1000, 1150];
+      b += bang(RC, [{dau: true, nen: 'F2F2F2', o: [{t: 'TT'}, {t: 'Đảng bộ'}, {t: 'Cụm'}, {t: 'Chưa đạt'}, {t: 'Chậm tiến độ'}, {t: 'Mức thực hiện (%)'}, {t: 'So với cụm (điểm %)'}]},
+        ...canDv.map((x, i) => ({o: [{t: i + 1, can: 'center'}, {t: DN.tenDv(x.ten)}, {t: x.cum || DN.tenNhom(x.nhom)}, {t: x.so_kd || 0, can: 'center'}, {t: x.so_cham || 0, can: 'center'}, {t: so(x.th), can: 'center'}, {t: DN.dau(x.lech), can: 'center'}]}))], {sz: 12});
+      b += doan(`Danh sách gồm tối đa 20 đảng bộ có xu hướng không hoàn thành nhiệm vụ, có nội dung chưa đạt hoặc chậm tiến độ, sắp theo số cảnh báo. Đơn vị kém cụm cùng điều kiện cần được ưu tiên đôn đốc; đơn vị bằng hoặc hơn cụm mà vẫn chưa đủ yêu cầu là vướng mắc chung của cụm.`, {i: true, sz: 12});
     }
     b += ghiChu(ky !== '—' ? ky : '');
     b += cuoiVanBan(['- Thường trực Thành ủy (để báo cáo);', '- Các đảng ủy trực thuộc Thành ủy (để thực hiện);', '- Lưu Ban Tổ chức Thành ủy.']);
@@ -291,17 +318,17 @@
     b += p([r('Phụ lục', {b: true, sz: 14})], {can: 'center', sau: 0});
     b += p([r(`TIẾN ĐỘ THỰC HIỆN BỘ TIÊU CHÍ NĂM ${nam} CỦA CÁC ĐẢNG BỘ TRỰC THUỘC THÀNH ỦY`, {b: true, sz: 14})], {can: 'center', sau: 0});
     b += p([r(`(Kèm theo Báo cáo của Ban Tổ chức Thành ủy${ky !== '—' ? `; số liệu đến kỳ ${ky}` : ''})`, {i: true, sz: 13})], {can: 'center', sau: 200});
-    const RPL = [500, 750, 3200, 1000, 1050, 800, 800, 900, 900, 900, 850, 950, 1900];
-    const dongPl = [{dau: true, nen: 'F2F2F2', o: [{t: 'TT'}, {t: 'Mã'}, {t: 'Đảng bộ'}, {t: 'Nhóm'}, {t: 'Có số liệu'}, {t: 'Vượt'}, {t: 'Đạt'}, {t: 'Không đạt'}, {t: 'Chậm tiến độ'}, {t: 'Cảnh báo'}, {t: 'Điểm'}, {t: 'Hạng trong nhóm'}, {t: 'Xu hướng (tạm tính)'}]}];
-    const sx = [...dv].sort((a, c) => String(a.nhom).localeCompare(String(c.nhom)) || (+a.xep_hang || 999) - (+c.xep_hang || 999) || String(a.ma).localeCompare(String(c.ma)));
+    const RPL = [500, 750, 3000, 1000, 750, 750, 850, 900, 900, 800, 1000, 1000, 900, 1400];
+    const dongPl = [{dau: true, nen: 'F2F2F2', o: [{t: 'TT'}, {t: 'Mã'}, {t: 'Đảng bộ'}, {t: 'Có số liệu'}, {t: 'Vượt'}, {t: 'Đạt'}, {t: 'Chưa đạt'}, {t: 'Chậm tiến độ'}, {t: 'Cảnh báo'}, {t: 'Điểm'}, {t: 'Hạng theo điểm trong cụm'}, {t: 'Mức thực hiện (%)'}, {t: 'So với cụm (điểm %)'}, {t: 'Xu hướng (tạm tính)'}]}];
+    const sx = [...dv].sort((a, c) => DN.sapNhom(a.nhom_ss, c.nhom_ss) || (+a.hang_ss || 999) - (+c.hang_ss || 999) || String(a.ma).localeCompare(String(c.ma)));
     let nh = null;
     let tt = 0;
     sx.forEach((x) => {
-      if (x.nhom !== nh) { nh = x.nhom; dongPl.push({nen: 'FBEFEF', o: [{t: NHOM[nh] || nh, b: true, gop: 13}]}); }
+      if (x.nhom_ss !== nh) { nh = x.nhom_ss; dongPl.push({nen: 'EAF1F9', giu: true, o: [{t: DN.tenNhom(nh), b: true, gop: 14}]}); }
       tt += 1;
-      dongPl.push({o: [{t: tt, can: 'center'}, {t: x.ma, can: 'center'}, {t: DN.tenDv(x.ten)}, {t: x.nhom, can: 'center'}, {t: `${x.so_co_dl || 0}/${x.so_nd || 0}`, can: 'center'},
+      dongPl.push({o: [{t: tt, can: 'center'}, {t: x.ma, can: 'center'}, {t: DN.tenDv(x.ten)}, {t: `${x.so_co_dl || 0}/${x.so_nd || 0}`, can: 'center'},
         {t: x.so_v || 0, can: 'center'}, {t: x.so_d || 0, can: 'center'}, {t: x.so_kd || 0, can: 'center'}, {t: x.so_cham || 0, can: 'center'}, {t: x.so_canh_bao || 0, can: 'center'},
-        {t: so(x.diem), can: 'center'}, {t: so(x.xep_hang, DN.f0), can: 'center'}, {t: x.xu_huong}]});
+        {t: so(x.diem), can: 'center'}, {t: so(x.hang_ss, DN.f0), can: 'center'}, {t: so(x.th), can: 'center'}, {t: DN.dau(x.lech), can: 'center'}, {t: XU_TAT[x.xu_huong] || x.xu_huong, can: 'center'}]});
     });
     b += bang(RPL, dongPl, {sz: 11});
     b += trang(true);
@@ -309,7 +336,7 @@
   };
 
   const chayAnToan = (f, nut) => {
-    try { f(); if (nut) { nut.dataset.xong = '1'; setTimeout(() => { delete nut.dataset.xong; }, 2500); } } catch (e) { console.error(e); window.alert(e.message || 'Chưa xuất được báo cáo.'); }
+    try { f(); if (nut) { nut.dataset.xong = '1'; setTimeout(() => { delete nut.dataset.xong; }, 2500); } } catch (e) { console.error(e); window.alert(/^(TypeError|ReferenceError|RangeError)$/.test(e.name) ? 'Chưa xuất được báo cáo. Hãy bấm “Làm mới số liệu” rồi thử lại.' : e.message); }
   };
   DN.xuatBaoCao = {donVi: (ma, nut) => chayAnToan(() => baoCaoDonVi(ma || DN.st.sel), nut), thanhPho: (nut) => chayAnToan(baoCaoThanhPho, nut)};
   document.querySelectorAll('[data-xuat="thanh-pho"]').forEach((b) => b.addEventListener('click', () => DN.xuatBaoCao.thanhPho(b)));

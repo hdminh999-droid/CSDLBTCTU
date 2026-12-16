@@ -14,11 +14,10 @@
   const MAU_KY = () => ({V: L()[0].c, 'Đ': L()[1].c, 'KĐ': L()[2].c});
   const XL_NGAN = {
     'Hoàn thành xuất sắc nhiệm vụ': 'Hoàn thành xuất sắc', 'Hoàn thành tốt nhiệm vụ': 'Hoàn thành tốt',
-    'Hoàn thành nhiệm vụ': 'Hoàn thành', 'Không hoàn thành nhiệm vụ': 'Không hoàn thành', 'Chưa có mức': 'Chưa có mức',
+    'Hoàn thành nhiệm vụ': 'Hoàn thành', 'Không hoàn thành nhiệm vụ': 'Không hoàn thành', 'Chưa đủ số liệu': 'Chưa đủ số liệu',
   };
   const mauXl = (x) => { const c = DN.M.xu_huong.lop.find((o) => o.l === XL_NGAN[x]); return c ? c.c : DN.NONE; };
   const seq = () => (dash.colors && dash.colors[0]) || 'var(--color-ok)';
-  const TEN_NHOM = {'Nhóm 1': 'Nhóm 1 – Đảng bộ phường', 'Nhóm 2': 'Nhóm 2 – Đảng bộ xã', 'Nhóm 3': 'Nhóm 3 – Công an, Quân sự', 'Nhóm 4': 'Nhóm 4 – Khối thành phố'};
 
   /* Chú thích nổi, đặt trong khung của biểu đồ */
   const anTip = (host) => { const t = host.querySelector(':scope > .dn-tip'); if (t) t.hidden = true; };
@@ -47,6 +46,8 @@
     node.addEventListener('pointermove', (ev) => hienTip(host, ev, dong()));
     node.addEventListener('pointerleave', () => anTip(host));
   };
+
+  DN.ganTip = ganTip;
 
   /* Thanh chia phần: mỗi phần một khối, cách nhau 2px */
   const thanh = (host, parts, tong, nhan, cls) => {
@@ -137,6 +138,19 @@
     e.append(thanh(e, parts, tong, 'Xu hướng xếp loại các đảng bộ'), chuGiai(parts, tong, 'co_cau_xl', 'xep_loai'));
   });
 
+  /* Số đơn vị đang ở mức xuất sắc so với tỷ lệ tối đa được xét */
+  dash.draw('tran_xs', (e) => {
+    const d = dash.data('don_vi');
+    e.replaceChildren();
+    if (d.status !== 'ok') return;
+    const xs = d.data.filter((r) => r.xu_huong === 'Hoàn thành xuất sắc nhiệm vụ').length;
+    const dien = d.data.filter((r) => r.dien_xs).length;
+    const coXl = d.data.filter((r) => r.xu_huong !== 'Chưa đủ số liệu').length;
+    if (!coXl) { e.append('Nêu xu hướng khi đơn vị có mức ở từ một nửa số nội dung.'); return; }
+    if (!xs) { e.append('Chưa có đảng bộ nào ở mức xuất sắc.'); return; }
+    e.append(el('b', null, DN.f0(dien)), `/${DN.f0(xs)} đảng bộ ở mức xuất sắc nằm trong tỷ lệ tối đa ${DN.f0(d.data[0].tran_xs)}% khi xếp theo điểm trong cụm`);
+  });
+
   /* Cột theo tháng: dùng cho ô 4 (thu nhỏ) và phần Tiếp nhận báo cáo */
   const cotTron = (x, yTren, yDuoi, w, r) => {
     const h = yDuoi - yTren;
@@ -220,7 +234,7 @@
   /* 26 nội dung: thanh phân bố mức của 95 đảng bộ xã, phường */
   const chonNd = (ma, cuon) => {
     DN.st.nd = ma;
-    DN.ve('nd_bieu', 'nd_bang', 'nd_tieu_de', 'nd_muc', 'nd_nhan_xet', 'nd_dv_bang', 'nd_dv_bieu', 'chon_nd', 'chu_giai', 'ban_do', 'khoi');
+    DN.ve('nd_bieu', 'nd_cum_bang', 'nd_bang', 'nd_tieu_de', 'nd_muc', 'nd_nhan_xet', 'nd_dv_bang', 'nd_dv_bieu', 'chon_nd', 'chu_giai', 'ban_do', 'khoi');
     if (cuon) {
       if (DN.moSheet) DN.moSheet('sheet-nd');
     }
@@ -270,122 +284,52 @@
     e.append(ul, dau, list);
   });
 
-  /* Từng đơn vị theo nội dung đang chọn: tỷ lệ thực hiện so với chỉ tiêu, ngưỡng */
-  const xepCho = (pts, r) => {
-    const da = [];
-    for (const p of pts.sort((a, b) => a.x - b.x)) {
-      for (let k = 0; ; k++) {
-        const c = k === 0 ? 0 : (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (2 * r + 1.5);
-        if (!da.some((q) => Math.abs(q.x - p.x) < 2 * r + 1.5 && Math.abs(q.y - c) < 2 * r + 1.5)) { p.y = c; break; }
-      }
-      da.push(p);
-    }
-    return da.length ? [d3.min(da, (p) => p.y), d3.max(da, (p) => p.y)] : [0, 0];
-  };
-  const vach = (svg, x, y0, y1, nhan, cls, neo) => {
-    svg.append('line').attr('class', cls || 'dn-ref').attr('x1', Math.round(x) + 0.5).attr('x2', Math.round(x) + 0.5).attr('y1', y0).attr('y2', y1);
-    if (!nhan) return;
-    const t = svg.append('text').attr('class', 'dn-ref-t').attr('text-anchor', neo || 'middle').attr('x', x + (neo === 'end' ? -4 : neo === 'start' ? 4 : 0)).attr('y', y0 - 6).text(nhan);
-    /* Màn hình hẹp: nhãn không được tràn ra ngoài khung biểu đồ; đổi bên, hết chỗ thì áp sát mép */
-    const node = t.node();
-    const dai = node.getComputedTextLength ? node.getComputedTextLength() : 0;
-    const W = +svg.attr('width') || 0;
-    if (!dai || !W) return;
-    if (neo === 'end' && x - 4 - dai < 2) t.attr('text-anchor', 'start').attr('x', x + 4 + dai <= W - 2 ? x + 4 : 2);
-    else if (neo === 'start' && x + 4 + dai > W - 2) t.attr('text-anchor', 'end').attr('x', x - 4 - dai >= 2 ? x - 4 : W - 2);
-  };
-
+  /* Từng đơn vị theo nội dung đang chọn: mức thực hiện so với yêu cầu đến kỳ, tách theo cụm cùng điều kiện */
   dash.draw('nd_dv_bieu', (e) => {
-    const s = DN.trangThai(['dg', 'tieu_chi']);
-    if (DN.baoLoi(e, s)) return;
+    if (DN.baoLoi(e, DN.trangThai(['dg', 'tieu_chi']))) return;
     e.replaceChildren();
     const t = dash.data('tieu_chi').data.find((x) => x.ma_nd === DN.st.nd);
-    const rs = dash.data('dg').data.filter((r) => r.ma_nd === DN.st.nd && DN.coSo(r.ty_le_th));
+    const tat = dash.data('dg').data.filter((r) => r.ma_nd === DN.st.nd);
+    const rs = tat.filter((r) => r.th != null);
     if (!rs.length) {
-      trong(e, t && t.dang === 'DINHTINH' ? 'Nội dung định tính: đánh giá theo mức, không có tỷ lệ thực hiện để biểu diễn.' : 'Chưa có đảng bộ nào báo cáo số liệu định lượng của nội dung này.');
+      trong(e, t && ['DINHTINH', 'XEPLOAI', 'CHISO'].includes(t.dang) ? 'Nội dung này đánh giá theo mức, không quy ra tỷ lệ. Xem kết quả từng đơn vị ở bảng dưới.' : 'Chưa có đảng bộ nào báo cáo số liệu định lượng của nội dung này.');
       return;
     }
-    const W = Math.max(260, e.clientWidth);
-    const r0 = 5;
-    const m = {l: 10, r: 14, t: 30, b: 28};
-    const ng = t && DN.coSo(t.nguong) ? +t.nguong : null;
-    const x = d3.scaleLinear().domain([0, Math.max(120, d3.max(rs, (r) => +r.ty_le_th) * 1.04)]).nice().range([m.l, W - m.r]);
-    const pts = rs.map((r) => ({r, x: x(Math.max(0, +r.ty_le_th))}));
-    const [y0, y1] = xepCho(pts, r0);
-    const cao = y1 - y0 + 2 * r0;
-    const H = m.t + cao + m.b + 8;
-    const cy = m.t + 4 + r0 - y0;
     const mk = MAU_KY();
-    const svg = d3.select(e).append('svg').attr('class', 'dn-chart-svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H)
-      .attr('role', 'img').attr('aria-label', `Tỷ lệ thực hiện của ${rs.length} đảng bộ so với chỉ tiêu`);
-    const ticks = x.ticks(Math.max(3, Math.min(8, Math.floor(W / 80))));
-    svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'dn-grid')
-      .attr('x1', (v) => Math.round(x(v)) + 0.5).attr('x2', (v) => Math.round(x(v)) + 0.5).attr('y1', m.t).attr('y2', H - m.b);
-    svg.append('g').selectAll('text').data(ticks).join('text').attr('class', 'dn-tick').attr('text-anchor', 'middle')
-      .attr('x', (v) => x(v)).attr('y', H - m.b + 16).text((v) => `${DN.f0(v)}%`);
-    vach(svg, x(100), m.t, H - m.b, '100% chỉ tiêu', 'dn-ref', x(100) > W - 110 || (ng != null && Math.abs(x(ng) - x(100)) < 90 && ng > 100) ? 'end' : 'start');
-    if (ng != null && ng !== 100) vach(svg, x(ng), m.t, H - m.b, `Ngưỡng ${DN.so(ng)}%`, 'dn-ref dn-ref-2', ng < 100 ? 'end' : 'start');
-    for (const p of pts) {
-      const c = svg.append('circle').attr('class', 'dn-cham').attr('cx', p.x).attr('cy', cy + p.y).attr('r', r0)
-        .style('fill', mk[p.r.muc_chot] || DN.NONE);
-      const node = c.node();
-      ganTip(node, e, () => [DN.tenDv(p.r.ten), `Tỷ lệ thực hiện: ${DN.so(p.r.ty_le_th)}%`, `Số liệu ${DN.so(p.r.gia_tri)}${DN.coSo(p.r.chi_tieu) ? ` / chỉ tiêu ${DN.so(p.r.chi_tieu)}` : ''} · kỳ ${DN.ky(p.r.ky)}`, `Mức tạm tính: ${DN.M.noi_dung.chu(p.r.muc_chot)}`]);
-      node.addEventListener('click', () => { DN.chon(p.r.ma, true); });
-    }
+    const g = new Map();
+    for (const r of rs) { if (!g.has(r.nhom_ss)) g.set(r.nhom_ss, []); g.get(r.nhom_ss).push(r); }
+    /* Vượt quá xa thì dồn về mép phải để các đơn vị còn lại không bị ép sát nhau; số thật vẫn ở chú thích */
+    const sap = rs.map((r) => r.th).sort((a, b) => a - b);
+    const tranV = Math.max(120, Math.ceil(d3.quantileSorted(sap, 0.96) / 10) * 10);
+    const dai = [...g].sort((a, b) => DN.sapNhom(a[0], b[0])).map(([ten, xs]) => {
+      const du = xs.filter((r) => r.du).length;
+      return {
+        ten: DN.tenNhom(ten), phu: `${du}/${xs.length} đơn vị đủ yêu cầu`,
+        ds: xs.map((r) => ({ma: r.ma, v: Math.min(tranV, r.th), mau: mk[r.muc_tam_tinh || r.muc_chot] || DN.NONE, tip: [
+          DN.tenDv(r.ten), `Làm được ${DN.so(r.th)}% yêu cầu đến kỳ`,
+          `Số liệu ${DN.so(r.gia_tri)}${DN.coSo(r.chi_tieu) ? `, chỉ tiêu ${DN.so(r.chi_tieu)}` : ''}, kỳ ${DN.ky(r.ky)}`,
+          `Mức tạm tính: ${DN.tenMuc(r)}`]})),
+      };
+    });
+    const chia = rs.some((r) => r.yc_chia);
+    e.append(el('p', 'dn-mo', `${chia ? 'Nội dung tính lũy kế cả năm nên yêu cầu đến kỳ là phần kế hoạch ứng với số tháng đã qua. ' : ''}Vạch đậm là mức giữa của cụm, vùng nền là một nửa số đơn vị ở khoảng giữa.`));
+    DN.veDai(e, {dai, moc: {v: 100, nhan: 'Đủ yêu cầu đến kỳ'}, dv: '%', buoc: 10});
   });
 
-  /* Xếp hạng: điểm từng đảng bộ trong nhóm */
+  /* Xếp hạng: từng đảng bộ theo chỉ số đang chọn, tách theo cụm hoặc theo Nhóm đang lọc */
   dash.draw('xh_bieu', (e) => {
     const d = dash.data('don_vi');
     if (DN.baoLoi(e, d.status)) return;
     e.replaceChildren();
-    const nhoms = ['Nhóm 1', 'Nhóm 2', 'Nhóm 3', 'Nhóm 4'].filter((n) => !DN.st.nhom || n === DN.st.nhom);
-    const rs = d.data.filter((r) => DN.coSo(r.diem) && nhoms.includes(r.nhom));
-    if (!rs.length) { trong(e, 'Chưa có đảng bộ nào có điểm. Điểm được tính khi đơn vị có nội dung đã có mức.'); return; }
-    const W = Math.max(260, e.clientWidth);
-    const r0 = W < 480 ? 4.5 : 5.5;
-    const m = {l: 10, r: 14, t: 34, b: 28};
-    /* Trục điểm bắt đầu từ mốc tròn chục ngay dưới điểm thấp nhất (vị trí chấm không cần gốc 0), để các chấm không dồn về một phía */
-    const thap = Math.max(0, Math.min(60, Math.floor((d3.min(rs, (r) => +r.diem) - 3) / 10) * 10));
-    const x = d3.scaleLinear().domain([thap, 100]).range([m.l + 6, W - m.r]);
-    let yCur = m.t;
-    const bands = nhoms.map((n) => {
-      const pts = rs.filter((r) => r.nhom === n).map((r) => ({r, x: x(Math.max(thap, Math.min(100, +r.diem)))}));
-      const [a, b] = xepCho(pts, r0);
-      const band = {n, pts, nhanY: yCur + 14, cy: yCur + 24 + r0 - a};
-      yCur += 24 + (b - a) + 2 * r0 + 18;
-      return band;
-    });
-    const H = yCur + m.b - 8;
-    const svg = d3.select(e).append('svg').attr('class', 'dn-chart-svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H)
-      .attr('role', 'img').attr('aria-label', `Điểm tạm tính của ${rs.length} đảng bộ theo nhóm`);
-    const ticks = d3.range(thap, 101, 10);
-    svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'dn-grid')
-      .attr('x1', (v) => Math.round(x(v)) + 0.5).attr('x2', (v) => Math.round(x(v)) + 0.5).attr('y1', m.t).attr('y2', H - m.b);
-    svg.append('g').selectAll('text').data(ticks).join('text').attr('class', 'dn-tick').attr('text-anchor', 'middle')
-      .attr('x', (v) => x(v)).attr('y', H - m.b + 16).text((v) => DN.f0(v));
-    if (thap < 66.7) vach(svg, x(66.7), m.t, H - m.b, 'Toàn bộ nội dung “Đạt” = 66,7 điểm', 'dn-ref', 'end');
-    for (const b of bands) {
-      const nhan = svg.append('text').attr('class', 'dn-band-t').attr('x', m.l).attr('y', b.nhanY);
-      nhan.append('tspan').text(TEN_NHOM[b.n] || b.n);
-      nhan.append('tspan').attr('class', 'dn-band-n').attr('dx', 10).text(`${DN.f0(b.pts.length)} đảng bộ có điểm`);
-      for (const p of b.pts) {
-        const c = svg.append('circle').attr('class', 'dn-cham').attr('cx', p.x).attr('cy', b.cy + p.y).attr('r', r0)
-          .style('fill', mauXl(p.r.xu_huong)).classed('dn-cham-chon', p.r.ma === DN.st.sel);
-        const node = c.node();
-        ganTip(node, e, () => [`${DN.tenDv(p.r.ten)} (${p.r.ma})`, `Điểm: ${DN.so(p.r.diem)}${DN.coSo(p.r.xep_hang) ? `, hạng ${DN.f0(p.r.xep_hang)} trong nhóm` : ''}`, `Xu hướng: ${p.r.xu_huong}`]);
-        node.addEventListener('click', () => { DN.chon(p.r.ma, true); });
-      }
-    }
-    const ul = el('ul', 'dn-lgi dn-lgi-ngang');
-    for (const c of DN.M.xu_huong.lop.slice(0, 4)) {
-      const li = el('li');
-      const o = el('span', 'dn-lgi-o dn-lgi-tron');
-      o.style.background = c.c;
-      li.append(o, el('span', 'dn-lgi-l', c.l));
-      ul.append(li);
-    }
-    e.append(ul);
+    /* Trong ô phóng to của xu hướng xếp loại luôn là điểm, không theo lựa chọn ở mục Xếp hạng */
+    const trongPhong = !!e.closest('[data-phong]');
+    const k = trongPhong ? 'diem' : DN.st.xhTheo;
+    const cs = DN.CS_CUM[k];
+    const rs = trongPhong ? d.data : d.data.filter((r) => DN.trongNhom(r));
+    const dai = DN.daiTheoNhom(rs, k).filter((x) => x.ds.length);
+    if (!dai.length) { trong(e, 'Chưa có đảng bộ nào đủ số liệu để xếp theo chỉ số này.'); return; }
+    DN.veDai(e, {dai, moc: cs.moc, dv: cs.dv, dau: cs.dau, buoc: cs.buoc, tenCot: 'Nhóm so sánh'});
+    e.append(DN.chuGiaiCs(k));
   });
 
   /* Thẻ đơn vị: mức theo từng lĩnh vực */
@@ -413,17 +357,18 @@
     e.append(box, el('p', 'dn-lg-n', 'Số bên phải: số nội dung đạt “Đạt” trở lên trên tổng số nội dung của lĩnh vực.'));
   });
 
-  /* Tên lĩnh vực: chữ thường, giữ số hiệu văn bản */
+  /* Tên lĩnh vực: chữ thường, giữ số hiệu văn bản và viết hoa đúng tên cơ quan, tên loại văn bản */
+  const TEN_RIENG = [[/ban chấp hành đảng bộ thành phố/g, 'Ban Chấp hành Đảng bộ thành phố'], [/bộ chính trị/g, 'Bộ Chính trị'], [/ban bí thư/g, 'Ban Bí thư'], [/nghị quyết số/g, 'Nghị quyết số']];
   DN.tenLv = (s) => {
     const m = String(s || '').match(/^([IVXLC]+\.)\s*(.*)$/);
     const than = (m ? m[2] : String(s || '')).split(' ').map((w) => (/[\d/]/.test(w) ? w : w.toLocaleLowerCase('vi'))).join(' ');
-    const hoa = than.charAt(0).toLocaleUpperCase('vi') + than.slice(1);
+    const dung = TEN_RIENG.reduce((t, [a, b]) => t.replace(a, b), than);
+    const hoa = dung.charAt(0).toLocaleUpperCase('vi') + dung.slice(1);
     return m ? `${m[1]} ${hoa}` : hoa;
   };
 
   /* Vẽ lại khi chọn đơn vị, lọc nhóm, đổi tháng */
   const chonGoc = DN.chon;
-  DN.chon = (ma, phong) => { chonGoc(ma, phong); DN.ve('dv_bieu', 'xh_bieu'); };
-  document.querySelectorAll('#loc-nhom').forEach((s) => s.addEventListener('change', () => DN.ve('xh_bieu')));
-  document.querySelectorAll('#tn-thang').forEach((s) => s.addEventListener('change', () => DN.ve('tn_bieu')));
+  DN.chon = (ma, phong) => { chonGoc(ma, phong); DN.ve('dv_bieu', 'xh_bieu', 'cum_bieu'); };
+    document.querySelectorAll('#tn-thang').forEach((s) => s.addEventListener('change', () => DN.ve('tn_bieu')));
 }

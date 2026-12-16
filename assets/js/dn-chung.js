@@ -21,19 +21,19 @@
   const M = {
     xu_huong: {
       ten: 'Xu hướng xếp loại (tạm tính)', ngan: 'Xu hướng xếp loại',
-      ghi: 'Tính trên các nội dung đã có mức: dưới 70% nội dung đạt “Đạt” trở lên là Không hoàn thành; có nội dung Không đạt là Hoàn thành; từ 30% nội dung Vượt là Hoàn thành xuất sắc. Chưa xét chỉ tiêu nghị quyết, vi phạm và tỷ lệ tối đa 20%.',
+      ghi: 'Tính trên các nội dung đã có mức, khi đã có từ một nửa số nội dung trở lên: dưới 70% nội dung đạt “Đạt” trở lên là Không hoàn thành; có nội dung Không đạt là Hoàn thành; từ 30% nội dung Vượt là Hoàn thành xuất sắc. Nội dung tính cả năm đang đúng tiến độ được tính như Đạt. Chưa xét chỉ tiêu nghị quyết, vi phạm và tỷ lệ tối đa.',
       lop: [
         {l: 'Hoàn thành xuất sắc', c: XS, t: (v) => v === 'Hoàn thành xuất sắc nhiệm vụ'},
         {l: 'Hoàn thành tốt', c: TOT, t: (v) => v === 'Hoàn thành tốt nhiệm vụ'},
         {l: 'Hoàn thành', c: HT, t: (v) => v === 'Hoàn thành nhiệm vụ'},
         {l: 'Không hoàn thành', c: KHT, t: (v) => v === 'Không hoàn thành nhiệm vụ'},
-        {l: 'Chưa có mức', c: NONE, t: () => true},
+        {l: 'Chưa đủ số liệu', c: NONE, t: () => true},
       ],
-      chu: (v) => v || 'Chưa có mức',
+      chu: (v) => v || 'Chưa đủ số liệu',
     },
     diem: {
       ten: 'Điểm tạm tính (thang 100)', ngan: 'Điểm tạm tính',
-      ghi: 'Điểm = tổng (điểm mức × hệ số khó) chia tổng điểm tối đa của các nội dung đã có mức, nhân 100. Toàn bộ nội dung ở mức “Đạt” tương ứng 66,7 điểm.',
+      ghi: 'Điểm = tổng (điểm mức × hệ số khó) chia tổng điểm tối đa của các nội dung đã có mức, nhân 100. Toàn bộ nội dung ở mức “Đạt” tương ứng 66,7 điểm. Nội dung tính cả năm đang đúng tiến độ được tính như Đạt.',
       lop: [
         {l: 'Từ 90 điểm', c: XS, t: (v) => coSo(v) && v >= 90},
         {l: 'Từ 80 đến dưới 90', c: TOT, t: (v) => coSo(v) && v >= 80},
@@ -43,6 +43,45 @@
         {l: 'Chưa có điểm', c: NONE, t: () => true},
       ],
       chu: (v) => (coSo(v) ? `${gon(v)} điểm` : 'Chưa có điểm'),
+    },
+    thuc_hien: {
+      ten: 'Mức thực hiện so với yêu cầu', ngan: 'Mức thực hiện',
+      ghi: 'Bình quân theo hệ số khó của các nội dung đo được bằng số: số liệu báo cáo chia cho yêu cầu tính đến kỳ. 100% là vừa đủ yêu cầu; một nội dung vượt chỉ được cộng tối đa đến 120%. Làm được 95% và làm được 40% yêu cầu là hai kết quả khác nhau, dù cùng ở mức Không đạt.',
+      lop: [
+        {l: 'Từ 105% yêu cầu', c: XS, t: (v) => coSo(v) && v >= 105},
+        {l: 'Từ 100% đến dưới 105%', c: TOT, t: (v) => coSo(v) && v >= 100},
+        {l: 'Từ 95% đến dưới 100%', c: HT, t: (v) => coSo(v) && v >= 95},
+        {l: 'Từ 85% đến dưới 95%', c: 'var(--m-cam)', t: (v) => coSo(v) && v >= 85},
+        {l: 'Dưới 85%', c: KHT, t: (v) => coSo(v)},
+        {l: 'Chưa có số liệu', c: NONE, t: () => true},
+      ],
+      chu: (v) => (coSo(v) ? `${gon(v)}% yêu cầu` : 'Chưa có số liệu'),
+    },
+    so_cum: {
+      ten: 'So với các đơn vị cùng cụm điều kiện', ngan: 'So với cụm',
+      ghi: 'Chênh lệch mức thực hiện so với mức giữa của cụm cùng điều kiện, chỉ tính trên những nội dung cả hai bên cùng có số liệu. Dùng để biết đơn vị làm hơn hay kém các nơi có điều kiện tương tự, không thay cho xếp loại.',
+      lop: [
+        {l: 'Hơn cụm từ 5 điểm %', c: XS, t: (v) => coSo(v) && v >= 5},
+        {l: 'Hơn cụm 1 đến dưới 5', c: TOT, t: (v) => coSo(v) && v >= 1},
+        {l: 'Ngang mức giữa của cụm', c: 'var(--m-lime)', t: (v) => coSo(v) && v > -1},
+        {l: 'Kém cụm 1 đến dưới 5', c: HT, t: (v) => coSo(v) && v > -5},
+        {l: 'Kém cụm từ 5 điểm %', c: 'var(--m-cam)', t: (v) => coSo(v)},
+        {l: 'Chưa đủ số liệu để so', c: NONE, t: () => true},
+      ],
+      chu: (v) => (coSo(v) ? DN.chenh(v, 'cụm') : 'Chưa đủ số liệu để so'),
+    },
+    tien_bo: {
+      ten: 'Tiến bộ so với kỳ trước', ngan: 'So với kỳ trước',
+      ghi: 'Chênh lệch mức thực hiện giữa kỳ báo cáo hiện tại và kỳ liền trước của chính đơn vị, bình quân theo hệ số khó. Mỗi kỳ đều tính theo yêu cầu của tháng đó nên không tăng chỉ vì thời gian trôi qua.',
+      lop: [
+        {l: 'Tiến từ 5 điểm %', c: XS, t: (v) => coSo(v) && v >= 5},
+        {l: 'Tiến 1 đến dưới 5', c: TOT, t: (v) => coSo(v) && v >= 1},
+        {l: 'Giữ nguyên', c: 'var(--m-lime)', t: (v) => coSo(v) && v > -1},
+        {l: 'Lùi 1 đến dưới 5', c: HT, t: (v) => coSo(v) && v > -5},
+        {l: 'Lùi từ 5 điểm %', c: 'var(--m-cam)', t: (v) => coSo(v)},
+        {l: 'Chưa có kỳ trước để so', c: NONE, t: () => true},
+      ],
+      chu: (v) => (!coSo(v) ? 'Chưa có kỳ trước để so' : Math.abs(v) < 1 ? 'Giữ nguyên so với kỳ trước' : `${v > 0 ? 'Tiến' : 'Lùi'} ${gon(Math.abs(v))} điểm % so với kỳ trước`),
     },
     ty_le_dat: {
       ten: 'Tỷ lệ nội dung đạt “Đạt” trở lên', ngan: 'Đạt “Đạt” trở lên',
@@ -119,7 +158,7 @@
   };
 
   const DN = window.DN = {
-    st: {metric: 'xu_huong', nd: '1A-03', thang: thangTruoc, sel: null, nhom: '', tnThang: thangTruoc},
+    st: {metric: 'xu_huong', nd: '1A-03', thang: thangTruoc, sel: null, nhom: '', tnThang: thangTruoc, xhTheo: 'diem', cumTheo: 'th', ndXem: 'cum'},
     M, f0, f1, NONE, coSo, theoMa, theoKhoa,
     so: (v, f) => (coSo(v) ? (f ? f(+v) : (Number.isInteger(+v) ? f0(+v) : f1(+v))) : '—'),
     ky: (k) => { if (!coSo(k)) return '—'; const s = String(Math.round(+k)); return s.length === 6 ? `${+s.slice(4)}/${s.slice(0, 4)}` : s; },
@@ -127,10 +166,42 @@
       const t = String(ten || '').replace(/^Đảng bộ\s+/i, '');
       return t.charAt(0).toUpperCase() + t.slice(1);
     },
+    goc: (t) => (/^giữ nguyên/i.test(t) ? 'Giữ nguyên địa giới khi sắp xếp đơn vị hành chính' : `Hình thành từ: ${t}`),
     tenNgan: (ma, du) => {
       const r = DN.dv(ma);
       const t = String((r && r.ten) || du || ma).replace(/^Đảng bộ\s+/i, '').replace(/^(phường|xã)\s+/i, '').replace(/\s+thành phố Đồng Nai$/i, '');
       return t.charAt(0).toUpperCase() + t.slice(1);
+    },
+    /* “hơn cụm 3,2 điểm %”, “kém kỳ trước 1 điểm %”, “ngang cụm” */
+    chenh: (v, voi) => (!coSo(v) ? '—' : Math.abs(+v) < 1 ? `ngang ${voi}` : `${+v > 0 ? 'hơn' : 'kém'} ${voi} ${gon(Math.abs(+v))} điểm %`),
+    dau: (v) => (!coSo(v) ? '—' : `${+v > 0 ? '+' : +v < 0 ? '−' : ''}${gon(Math.abs(+v))}`),
+    /* Nhóm để so sánh trên trang: để trống là so trong từng cụm cùng điều kiện; chọn một cụm hay một Nhóm thì chỉ còn các đơn vị đó */
+    TEN_NHOM: {'Nhóm 1': 'Nhóm 1 – Đảng bộ phường', 'Nhóm 2': 'Nhóm 2 – Đảng bộ xã', 'Nhóm 3': 'Nhóm 3 – Công an, Quân sự', 'Nhóm 4': 'Nhóm 4 – Khối thành phố'},
+    tenNhom: (k) => DN.TEN_NHOM[k] || k || 'Khác',
+    trongNhom: (r) => !DN.st.nhom || (r && (r.nhom === DN.st.nhom || r.nhom_ss === DN.st.nhom)),
+    nhomCua: (r) => (/^Nhóm \d$/.test(DN.st.nhom) ? r.nhom : r.nhom_ss || r.nhom),
+    TEN_CUM_NGAN: {'Phường đô thị, công nghiệp': 'Phường đô thị', 'Phường gắn với nông nghiệp': 'Phường nông nghiệp', 'Xã ven đô thị, công nghiệp': 'Xã ven đô', 'Xã nông thôn, nông nghiệp': 'Xã nông thôn', 'Xã biên giới, khu vực II và III': 'Xã biên giới', 'Nhóm 1': 'Phường', 'Nhóm 2': 'Xã'},
+    cumNgan: (k) => DN.TEN_CUM_NGAN[k] || DN.tenNhom(k),
+    THU_TU_CUM: ['Phường đô thị, công nghiệp', 'Phường gắn với nông nghiệp', 'Xã ven đô thị, công nghiệp', 'Xã nông thôn, nông nghiệp', 'Xã biên giới, khu vực II và III'],
+    sapNhom: (a, b) => {
+      const v = (k) => { const i = DN.THU_TU_CUM.indexOf(k); return i >= 0 ? i : /^Nhóm/.test(k || '') ? 50 : 20; };
+      return v(a) - v(b) || String(a).localeCompare(String(b), 'vi');
+    },
+    dsNhom: (rows) => [...new Set(rows.map((r) => r.nhom_ss).filter(Boolean))].sort(DN.sapNhom),
+    /* Bốn tình huống khi đặt yêu cầu chung cạnh mức của cụm cùng điều kiện: mỗi tình huống một hướng xử lý */
+    TINH_HUONG: [
+      {k: 'nhan_rong', l: 'Đủ yêu cầu, hơn cụm', goi: 'nơi nên rút kinh nghiệm để nhân rộng', c: XS},
+      {k: 'du_dia', l: 'Đủ yêu cầu, kém cụm', goi: 'còn dư địa, có thể giao chỉ tiêu cao hơn', c: TOT},
+      {k: 'kho_chung', l: 'Chưa đủ yêu cầu, hơn cụm', goi: 'vướng điều kiện chung, cần tháo gỡ từ cấp trên', c: HT},
+      {k: 'tap_trung', l: 'Chưa đủ yêu cầu, kém cụm', goi: 'cần tập trung chỉ đạo, đôn đốc', c: KHT},
+    ],
+    /* Tên mức của một nội dung; nội dung tính cả năm chưa hết năm thì nói theo tiến độ */
+    tenMuc: (r) => {
+      const m = r.muc_tam_tinh || r.muc_chot || r.muc_so_lieu;
+      if (m === 'V') return 'Vượt';
+      if (m === 'Đ') return r.dung_td ? 'Đúng tiến độ' : 'Đạt';
+      if (m === 'KĐ') return r.yc_chia ? 'Dưới tiến độ' : 'Không đạt';
+      return 'Chưa có mức';
     },
     coDiaBan: (ma) => /^[PX]\d{2}$/.test(String(ma || '')),
     dv: (ma) => { const d = dash.data('don_vi'); return d.status === 'ok' ? theoMa(d.data).get(ma) || null : null; },
@@ -156,6 +227,9 @@
       if (!r) return null;
       if (mk === 'xu_huong') return r.xu_huong;
       if (mk === 'diem') return r.diem;
+      if (mk === 'thuc_hien') return r.th;
+      if (mk === 'so_cum') return r.lech;
+      if (mk === 'tien_bo') return r.tien_bo;
       if (mk === 'ty_le_dat') return r.ty_le_dat;
       if (mk === 'canh_bao') return (r.so_co_dl || 0) > 0 ? (r.so_canh_bao || 0) : null;
       if (mk === 'do_phu') return r.ty_le_co_dl;

@@ -1,265 +1,50 @@
 {
-/* Bộ đọc dữ liệu từ CSDL Google Sheets và Drive; các phép tính dùng chung cho các phần của trang */
-dash.loader('tham_so', {
-  description: "Dòng đầu của vùng làm tên cột (đổi sang tên ngắn không dấu); số viết kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn, dấu %) đổi thành số, trừ các cột chữ; ô trống là null; cột dong là số dòng trên trang tính; bỏ dòng trống.",
-  fn: ({answer}) => {
-    const K = {"Tham số": "tham_so", "Giá trị": "gia_tri", "Căn cứ, ghi chú": "ghi_chu"};
-    const CHU = new Set(["tham_so", "ghi_chu"]);
-    const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
-    if (a && a.error) throw new Error(a.error.message || String(a.error));
-    const v = (a && Array.isArray(a.values)) ? a.values : [];
-    const cot = (v[0] || []).map((h) => K[String(h).trim()] || String(h).trim());
-    const so = (k, s) => {
-      if (s == null || s === '') return null;
-      const t = String(s).trim();
-      if (CHU.has(k)) return t;
-      return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?$/.test(t) ? Number(t.replace(/\./g, '').replace(',', '.').replace('%', '')) : t;
-    };
-    const rows = [];
-    for (let i = 1; i < v.length; i++) {
-      const r = v[i] || [];
-      if (!r.some((x) => x != null && String(x).trim() !== '')) continue;
-      const o = {dong: i + 1};
-      cot.forEach((k, j) => { o[k] = so(k, r[j]); });
-      rows.push(o);
-    }
-    return {columns: ['dong', ...cot], rows};
-  },
-});
-dash.loader('tong_hop', {
-  description: "Dòng đầu của vùng làm tên cột (đổi sang tên ngắn không dấu); số viết kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn, dấu %) đổi thành số, trừ các cột chữ; ô trống là null; cột dong là số dòng trên trang tính; bỏ dòng trống.",
-  fn: ({answer}) => {
-    const K = {"Mã đơn vị": "ma", "Tên đảng bộ": "ten", "Nhóm": "nhom", "Loại hình": "loai_hinh", "Số nội dung": "so_nd", "Số nội dung có dữ liệu": "so_nd_co_dl", "Tỷ lệ có dữ liệu": "ty_le_co_dl", "Kỳ dữ liệu gần nhất": "ky_moi_nhat", "Số \"Vượt\"": "so_v", "Số \"Đạt\"": "so_d", "Số \"Không đạt\"": "so_kd", "Chưa có mức": "chua_co_muc", "Tỷ lệ \"Vượt\"": "ty_le_v", "Tỷ lệ \"Đạt\" trở lên": "ty_le_dat_tl", "Số cảnh báo": "so_canh_bao", "Số chậm tiến độ": "so_cham", "Số nội dung tự đánh giá khác thẩm định": "so_khac_td", "Xếp loại dự báo theo Bộ tiêu chí": "xep_loai_du_bao", "Điểm (thang 100)": "diem", "Xếp hạng trong nhóm theo điểm": "xep_hang", "Cụm điều kiện": "cum"};
-    const CHU = new Set(["ma", "ten", "nhom", "loai_hinh", "xep_loai_du_bao", "cum"]);
-    const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
-    if (a && a.error) throw new Error(a.error.message || String(a.error));
-    const v = (a && Array.isArray(a.values)) ? a.values : [];
-    const cot = (v[0] || []).map((h) => K[String(h).trim()] || String(h).trim());
-    const so = (k, s) => {
-      if (s == null || s === '') return null;
-      const t = String(s).trim();
-      if (CHU.has(k)) return t;
-      return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?$/.test(t) ? Number(t.replace(/\./g, '').replace(',', '.').replace('%', '')) : t;
-    };
-    const rows = [];
-    for (let i = 1; i < v.length; i++) {
-      const r = v[i] || [];
-      if (!r.some((x) => x != null && String(x).trim() !== '')) continue;
-      const o = {dong: i + 1};
-      cot.forEach((k, j) => { o[k] = so(k, r[j]); });
-      rows.push(o);
-    }
-    return {columns: ['dong', ...cot], rows};
-  },
-});
-dash.loader('tieu_chi', {
-  description: "Dòng đầu của vùng làm tên cột (đổi sang tên ngắn không dấu); số viết kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn, dấu %) đổi thành số, trừ các cột chữ; ô trống là null; cột dong là số dòng trên trang tính; bỏ dòng trống.",
-  fn: ({answer}) => {
-    const K = {"Mã nội dung": "ma_nd", "Loại hình": "loai_hinh", "STT": "stt", "Nhóm lĩnh vực": "nhom_lv", "Nội dung đánh giá": "noi_dung", "Mức \"Vượt\"": "muc_v", "Mức \"Đạt\"": "muc_d", "Mức \"Không đạt\"": "muc_kd", "Dạng": "dang", "Ngưỡng (%)": "nguong", "Kiểu theo dõi": "kieu_td", "Bậc thẩm định": "bac_td", "Dữ liệu cần trích xuất": "du_lieu", "Nguồn đối chiếu (gợi ý)": "nguon", "Hệ số khó (1–4)": "he_so"};
-    const CHU = new Set(["ma_nd", "loai_hinh", "nhom_lv", "noi_dung", "muc_v", "muc_d", "muc_kd", "dang", "kieu_td", "du_lieu", "nguon"]);
-    const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
-    if (a && a.error) throw new Error(a.error.message || String(a.error));
-    const v = (a && Array.isArray(a.values)) ? a.values : [];
-    const cot = (v[0] || []).map((h) => K[String(h).trim()] || String(h).trim());
-    const so = (k, s) => {
-      if (s == null || s === '') return null;
-      const t = String(s).trim();
-      if (CHU.has(k)) return t;
-      return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?$/.test(t) ? Number(t.replace(/\./g, '').replace(',', '.').replace('%', '')) : t;
-    };
-    const rows = [];
-    for (let i = 1; i < v.length; i++) {
-      const r = v[i] || [];
-      if (!r.some((x) => x != null && String(x).trim() !== '')) continue;
-      const o = {dong: i + 1};
-      cot.forEach((k, j) => { o[k] = so(k, r[j]); });
-      rows.push(o);
-    }
-    return {columns: ['dong', ...cot], rows};
-  },
-});
-dash.loader('dg_a', {
-  description: "Dòng đầu của vùng làm tên cột (đổi sang tên ngắn không dấu); số viết kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn, dấu %) đổi thành số, trừ các cột chữ; ô trống là null; cột dong là số dòng trên trang tính; bỏ dòng trống.",
-  fn: ({answer}) => {
-    const K = {"Mã đơn vị": "ma", "Mã nội dung": "ma_nd"};
-    const CHU = new Set(["ma", "ma_nd"]);
-    const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
-    if (a && a.error) throw new Error(a.error.message || String(a.error));
-    const v = (a && Array.isArray(a.values)) ? a.values : [];
-    const cot = (v[0] || []).map((h) => K[String(h).trim()] || String(h).trim());
-    const so = (k, s) => {
-      if (s == null || s === '') return null;
-      const t = String(s).trim();
-      if (CHU.has(k)) return t;
-      return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?$/.test(t) ? Number(t.replace(/\./g, '').replace(',', '.').replace('%', '')) : t;
-    };
-    const rows = [];
-    for (let i = 1; i < v.length; i++) {
-      const r = v[i] || [];
-      if (!r.some((x) => x != null && String(x).trim() !== '')) continue;
-      const o = {dong: i + 1};
-      cot.forEach((k, j) => { o[k] = so(k, r[j]); });
-      rows.push(o);
-    }
-    return {columns: ['dong', ...cot], rows};
-  },
-});
-dash.loader('dg_b', {
-  description: "Dòng đầu của vùng làm tên cột (đổi sang tên ngắn không dấu); số viết kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn, dấu %) đổi thành số, trừ các cột chữ; ô trống là null; cột dong là số dòng trên trang tính; bỏ dòng trống.",
-  fn: ({answer}) => {
-    const K = {"Kỳ dữ liệu": "ky", "Giá trị số": "gia_tri", "Chỉ tiêu": "chi_tieu"};
-    const CHU = new Set([]);
-    const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
-    if (a && a.error) throw new Error(a.error.message || String(a.error));
-    const v = (a && Array.isArray(a.values)) ? a.values : [];
-    const cot = (v[0] || []).map((h) => K[String(h).trim()] || String(h).trim());
-    const so = (k, s) => {
-      if (s == null || s === '') return null;
-      const t = String(s).trim();
-      if (CHU.has(k)) return t;
-      return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?$/.test(t) ? Number(t.replace(/\./g, '').replace(',', '.').replace('%', '')) : t;
-    };
-    const rows = [];
-    for (let i = 1; i < v.length; i++) {
-      const r = v[i] || [];
-      if (!r.some((x) => x != null && String(x).trim() !== '')) continue;
-      const o = {dong: i + 1};
-      cot.forEach((k, j) => { o[k] = so(k, r[j]); });
-      rows.push(o);
-    }
-    return {columns: ['dong', ...cot], rows};
-  },
-});
-dash.loader('dg_c', {
-  description: "Dòng đầu của vùng làm tên cột (đổi sang tên ngắn không dấu); số viết kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn, dấu %) đổi thành số, trừ các cột chữ; ô trống là null; cột dong là số dòng trên trang tính; bỏ dòng trống.",
-  fn: ({answer}) => {
-    const K = {"Mức đề xuất": "muc_de_xuat", "Mức theo số liệu": "muc_so_lieu", "Mức tạm tính": "muc_tam_tinh", "Tỷ lệ thực hiện (%)": "ty_le_th", "Tiến độ": "tien_do", "Độ tin cậy": "do_tin_cay", "Trạng thái số liệu": "trang_thai", "Cảnh báo": "canh_bao", "Đơn vị tự đánh giá": "tu_danh_gia", "Tổ thẩm định kết luận": "tham_dinh", "Mức chốt": "muc_chot", "Tự đánh giá khác thẩm định": "khac"};
-    const CHU = new Set(["muc_de_xuat", "muc_so_lieu", "muc_tam_tinh", "tien_do", "do_tin_cay", "trang_thai", "canh_bao", "tu_danh_gia", "tham_dinh", "muc_chot", "khac"]);
-    const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
-    if (a && a.error) throw new Error(a.error.message || String(a.error));
-    const v = (a && Array.isArray(a.values)) ? a.values : [];
-    const cot = (v[0] || []).map((h) => K[String(h).trim()] || String(h).trim());
-    const so = (k, s) => {
-      if (s == null || s === '') return null;
-      const t = String(s).trim();
-      if (CHU.has(k)) return t;
-      return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?$/.test(t) ? Number(t.replace(/\./g, '').replace(',', '.').replace('%', '')) : t;
-    };
-    const rows = [];
-    for (let i = 1; i < v.length; i++) {
-      const r = v[i] || [];
-      if (!r.some((x) => x != null && String(x).trim() !== '')) continue;
-      const o = {dong: i + 1};
-      cot.forEach((k, j) => { o[k] = so(k, r[j]); });
-      rows.push(o);
-    }
-    return {columns: ['dong', ...cot], rows};
-  },
-});
-dash.loader('dg_d', {
-  description: "Dòng đầu của vùng làm tên cột (đổi sang tên ngắn không dấu); số viết kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn, dấu %) đổi thành số, trừ các cột chữ; ô trống là null; cột dong là số dòng trên trang tính; bỏ dòng trống.",
-  fn: ({answer}) => {
-    const K = {"Hệ số khó": "he_so", "Điểm": "diem", "Điểm tối đa": "diem_toi_da"};
-    const CHU = new Set([]);
-    const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
-    if (a && a.error) throw new Error(a.error.message || String(a.error));
-    const v = (a && Array.isArray(a.values)) ? a.values : [];
-    const cot = (v[0] || []).map((h) => K[String(h).trim()] || String(h).trim());
-    const so = (k, s) => {
-      if (s == null || s === '') return null;
-      const t = String(s).trim();
-      if (CHU.has(k)) return t;
-      return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?$/.test(t) ? Number(t.replace(/\./g, '').replace(',', '.').replace('%', '')) : t;
-    };
-    const rows = [];
-    for (let i = 1; i < v.length; i++) {
-      const r = v[i] || [];
-      if (!r.some((x) => x != null && String(x).trim() !== '')) continue;
-      const o = {dong: i + 1};
-      cot.forEach((k, j) => { o[k] = so(k, r[j]); });
-      rows.push(o);
-    }
-    return {columns: ['dong', ...cot], rows};
-  },
-});
-dash.loader('dg_kq', {
-  description: "Dòng đầu của vùng làm tên cột (đổi sang tên ngắn không dấu); số viết kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn, dấu %) đổi thành số, trừ các cột chữ; ô trống là null; cột dong là số dòng trên trang tính; bỏ dòng trống.",
-  fn: ({answer}) => {
-    const K = {"Kết quả (văn bản)": "ket_qua"};
-    const CHU = new Set(["ket_qua"]);
-    const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
-    if (a && a.error) throw new Error(a.error.message || String(a.error));
-    const v = (a && Array.isArray(a.values)) ? a.values : [];
-    const cot = (v[0] || []).map((h) => K[String(h).trim()] || String(h).trim());
-    const so = (k, s) => {
-      if (s == null || s === '') return null;
-      const t = String(s).trim();
-      if (CHU.has(k)) return t;
-      return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?$/.test(t) ? Number(t.replace(/\./g, '').replace(',', '.').replace('%', '')) : t;
-    };
-    const rows = [];
-    for (let i = 1; i < v.length; i++) {
-      const r = v[i] || [];
-      if (!r.some((x) => x != null && String(x).trim() !== '')) continue;
-      const o = {dong: i + 1};
-      cot.forEach((k, j) => { o[k] = so(k, r[j]); });
-      rows.push(o);
-    }
-    return {columns: ['dong', ...cot], rows};
-  },
-});
-dash.loader('bao_cao', {
-  description: "Dòng đầu của vùng làm tên cột (đổi sang tên ngắn không dấu); số viết kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn, dấu %) đổi thành số, trừ các cột chữ; ô trống là null; cột dong là số dòng trên trang tính; bỏ dòng trống.",
-  fn: ({answer}) => {
-    const K = {"ID báo cáo": "id", "Ngày nhận": "ngay_nhan", "Mã đơn vị": "ma", "Loại báo cáo": "loai", "Kỳ (YYYYMM)": "ky", "Số, ký hiệu": "so_ky_hieu", "Ngày văn bản": "ngay_vb", "Trích yếu": "trich_yeu", "Tên tệp": "ten_tep", "Số nội dung trích xuất": "so_nd", "Người xử lý": "nguoi_xu_ly", "Ngày xử lý": "ngay_xu_ly", "Trạng thái": "trang_thai", "Ghi chú": "ghi_chu"};
-    const CHU = new Set(["id", "ngay_nhan", "ma", "loai", "so_ky_hieu", "ngay_vb", "trich_yeu", "ten_tep", "nguoi_xu_ly", "ngay_xu_ly", "trang_thai", "ghi_chu"]);
-    const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
-    if (a && a.error) throw new Error(a.error.message || String(a.error));
-    const v = (a && Array.isArray(a.values)) ? a.values : [];
-    const cot = (v[0] || []).map((h) => K[String(h).trim()] || String(h).trim());
-    const so = (k, s) => {
-      if (s == null || s === '') return null;
-      const t = String(s).trim();
-      if (CHU.has(k)) return t;
-      return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?$/.test(t) ? Number(t.replace(/\./g, '').replace(',', '.').replace('%', '')) : t;
-    };
-    const rows = [];
-    for (let i = 1; i < v.length; i++) {
-      const r = v[i] || [];
-      if (!r.some((x) => x != null && String(x).trim() !== '')) continue;
-      const o = {dong: i + 1};
-      cot.forEach((k, j) => { o[k] = so(k, r[j]); });
-      rows.push(o);
-    }
-    return {columns: ['dong', ...cot], rows};
-  },
-});
-dash.loader('nhan_xet', {
-  description: "Dòng đầu của vùng làm tên cột (đổi sang tên ngắn không dấu); số viết kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn, dấu %) đổi thành số, trừ các cột chữ; ô trống là null; cột dong là số dòng trên trang tính; bỏ dòng trống.",
-  fn: ({answer}) => {
-    const K = {"Kỳ (YYYYMM)": "ky", "Mã nội dung": "ma_nd", "Nhận xét chung": "nhan_xet", "Đơn vị tiêu biểu": "tieu_bieu", "Đơn vị cần quan tâm": "can_quan_tam", "Cách làm hay, mô hình": "cach_lam_hay", "Người lập": "nguoi_lap", "Ngày lập": "ngay_lap"};
-    const CHU = new Set(["ma_nd", "nhan_xet", "tieu_bieu", "can_quan_tam", "cach_lam_hay", "nguoi_lap", "ngay_lap"]);
-    const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
-    if (a && a.error) throw new Error(a.error.message || String(a.error));
-    const v = (a && Array.isArray(a.values)) ? a.values : [];
-    const cot = (v[0] || []).map((h) => K[String(h).trim()] || String(h).trim());
-    const so = (k, s) => {
-      if (s == null || s === '') return null;
-      const t = String(s).trim();
-      if (CHU.has(k)) return t;
-      return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?$/.test(t) ? Number(t.replace(/\./g, '').replace(',', '.').replace('%', '')) : t;
-    };
-    const rows = [];
-    for (let i = 1; i < v.length; i++) {
-      const r = v[i] || [];
-      if (!r.some((x) => x != null && String(x).trim() !== '')) continue;
-      const o = {dong: i + 1};
-      cot.forEach((k, j) => { o[k] = so(k, r[j]); });
-      rows.push(o);
-    }
-    return {columns: ['dong', ...cot], rows};
-  },
-});
+/* Bộ đọc dữ liệu từ CSDL Google Sheets và Drive; các phép cộng gộp dùng chung cho các phần của trang.
+   Mức thực hiện, so sánh trong cụm, tiến bộ và xu hướng xếp loại: xem dn-tinh.js */
+/* Tên cột trên trang tính → tên ngắn dùng trong mã, theo từng vùng đọc khai báo ở config.js */
+const COT = {
+  tham_so: {"Tham số": "tham_so", "Giá trị": "gia_tri", "Căn cứ, ghi chú": "ghi_chu"},
+  tong_hop: {"Mã đơn vị": "ma", "Tên đảng bộ": "ten", "Nhóm": "nhom", "Loại hình": "loai_hinh", "Số nội dung": "so_nd", "Số nội dung có dữ liệu": "so_nd_co_dl", "Tỷ lệ có dữ liệu": "ty_le_co_dl", "Kỳ dữ liệu gần nhất": "ky_moi_nhat", "Số \"Vượt\"": "so_v", "Số \"Đạt\"": "so_d", "Số \"Không đạt\"": "so_kd", "Chưa có mức": "chua_co_muc", "Tỷ lệ \"Vượt\"": "ty_le_v", "Tỷ lệ \"Đạt\" trở lên": "ty_le_dat_tl", "Số cảnh báo": "so_canh_bao", "Số chậm tiến độ": "so_cham", "Số nội dung tự đánh giá khác thẩm định": "so_khac_td", "Xếp loại dự báo theo Bộ tiêu chí": "xep_loai_du_bao", "Điểm (thang 100)": "diem", "Xếp hạng trong nhóm theo điểm": "xep_hang", "Cụm điều kiện": "cum"},
+  tieu_chi: {"Mã nội dung": "ma_nd", "Loại hình": "loai_hinh", "STT": "stt", "Nhóm lĩnh vực": "nhom_lv", "Nội dung đánh giá": "noi_dung", "Mức \"Vượt\"": "muc_v", "Mức \"Đạt\"": "muc_d", "Mức \"Không đạt\"": "muc_kd", "Dạng": "dang", "Ngưỡng (%)": "nguong", "Kiểu theo dõi": "kieu_td", "Bậc thẩm định": "bac_td", "Dữ liệu cần trích xuất": "du_lieu", "Nguồn đối chiếu (gợi ý)": "nguon", "Hệ số khó (1–4)": "he_so"},
+  dg_a: {"Mã đơn vị": "ma", "Mã nội dung": "ma_nd"},
+  dg_b: {"Kỳ dữ liệu": "ky", "Giá trị số": "gia_tri", "Chỉ tiêu": "chi_tieu"},
+  dg_c: {"Mức đề xuất": "muc_de_xuat", "Mức theo số liệu": "muc_so_lieu", "Mức tạm tính": "muc_tam_tinh", "Tỷ lệ thực hiện (%)": "ty_le_th", "Tiến độ": "tien_do", "Độ tin cậy": "do_tin_cay", "Trạng thái số liệu": "trang_thai", "Cảnh báo": "canh_bao", "Đơn vị tự đánh giá": "tu_danh_gia", "Tổ thẩm định kết luận": "tham_dinh", "Mức chốt": "muc_chot", "Tự đánh giá khác thẩm định": "khac"},
+  dg_d: {"Hệ số khó": "he_so", "Điểm": "diem", "Điểm tối đa": "diem_toi_da"},
+  dg_kq: {"Kết quả (văn bản)": "ket_qua"},
+  bao_cao: {"ID báo cáo": "id", "Ngày nhận": "ngay_nhan", "Mã đơn vị": "ma", "Loại báo cáo": "loai", "Kỳ (YYYYMM)": "ky", "Số, ký hiệu": "so_ky_hieu", "Ngày văn bản": "ngay_vb", "Trích yếu": "trich_yeu", "Tên tệp": "ten_tep", "Số nội dung trích xuất": "so_nd", "Người xử lý": "nguoi_xu_ly", "Ngày xử lý": "ngay_xu_ly", "Trạng thái": "trang_thai", "Ghi chú": "ghi_chu"},
+  nhan_xet: {"Kỳ (YYYYMM)": "ky", "Mã nội dung": "ma_nd", "Nhận xét chung": "nhan_xet", "Đơn vị tiêu biểu": "tieu_bieu", "Đơn vị cần quan tâm": "can_quan_tam", "Cách làm hay, mô hình": "cach_lam_hay", "Người lập": "nguoi_lap", "Ngày lập": "ngay_lap"},
+  sl_a: {"Mã đơn vị": "ma", "Mã nội dung": "ma_nd", "Kỳ (YYYYMM)": "ky", "Loại báo cáo": "loai", "Giá trị số (tỷ lệ ghi theo %)": "gia_tri"},
+  sl_b: {"Được tính": "duoc_tinh"},
+};
+/* Các cột chữ: giữ nguyên, không đổi sang số */
+const COT_CHU = new Set(["cach_lam_hay", "can_quan_tam", "canh_bao", "cum", "dang", "do_tin_cay", "du_lieu", "ghi_chu", "id", "ket_qua", "khac", "kieu_td", "loai", "loai_hinh", "ma", "ma_nd", "muc_chot", "muc_d", "muc_de_xuat", "muc_kd", "muc_so_lieu", "muc_tam_tinh", "muc_v", "ngay_lap", "ngay_nhan", "ngay_vb", "ngay_xu_ly", "nguoi_lap", "nguoi_xu_ly", "nguon", "nhan_xet", "nhom", "nhom_lv", "noi_dung", "so_ky_hieu", "ten", "ten_tep", "tham_dinh", "tham_so", "tien_do", "tieu_bieu", "trang_thai", "trich_yeu", "tu_danh_gia", "xep_loai_du_bao"]);
+/* Số viết kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn, dấu %) đổi thành số */
+const docO = (k, s) => {
+  if (s == null || s === '') return null;
+  const t = String(s).trim();
+  if (COT_CHU.has(k)) return t;
+  return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?$/.test(t) ? Number(t.replace(/\./g, '').replace(',', '.').replace('%', '')) : t;
+};
+for (const [id, K] of Object.entries(COT)) {
+  dash.loader(id, {
+    description: 'Dòng đầu của vùng làm tên cột (đổi sang tên ngắn không dấu); ô trống là null; cột dong là số dòng trên trang tính; bỏ dòng trống.',
+    fn: ({answer}) => {
+      const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
+      if (a && a.error) throw new Error(a.error.message || String(a.error));
+      const v = (a && Array.isArray(a.values)) ? a.values : [];
+      const cot = (v[0] || []).map((h) => K[String(h).trim()] || String(h).trim());
+      const rows = [];
+      for (let i = 1; i < v.length; i++) {
+        const r = v[i] || [];
+        if (!r.some((x) => x != null && String(x).trim() !== '')) continue;
+        const o = {dong: i + 1};
+        cot.forEach((k, j) => { o[k] = docO(k, r[j]); });
+        rows.push(o);
+      }
+      return {columns: ['dong', ...cot], rows};
+    },
+  });
+}
 
 dash.loader('drive_tep', {
   description: 'Gộp các trang kết quả tìm kiếm (tối đa 20 trang), bỏ tệp trùng; tách mã đơn vị, kỳ (YYYYMM), loại báo cáo từ tên tệp theo quy ước Mã_Kỳ_Loại_Số ký hiệu; đánh dấu phụ lục (_PL), văn bản chung (TU_), tệp hướng dẫn và tệp chưa đúng quy ước.',
@@ -307,38 +92,6 @@ dash.loader('ban_do', {
   },
 });
 
-dash.calc('dg', {
-  title: 'Đánh giá từng đảng bộ theo từng nội dung',
-  description: 'Ghép các vùng cột của bảng DANH_GIA theo số dòng; thêm tên đảng bộ (TONG_HOP), số thứ tự, tên nội dung, nhóm lĩnh vực (TIEU_CHI).',
-  inputs: ['dg_a', 'dg_b', 'dg_c', 'dg_d', 'tieu_chi', 'tong_hop'],
-  fn: (khoa, so_lieu, muc, diem, tieu_chi, tong_hop) => {
-    const theoDong = (rows) => new Map(rows.map((r) => [r.dong, r]));
-    const b = theoDong(so_lieu);
-    const c = theoDong(muc);
-    const d = theoDong(diem);
-    const tc = new Map(tieu_chi.map((t) => [t.ma_nd, t]));
-    const dv = new Map(tong_hop.map((t) => [t.ma, t]));
-    const lay = (o, k) => (o && o[k] != null ? o[k] : null);
-    return khoa.filter((r) => r.ma && r.ma_nd).map((r) => {
-      const x = b.get(r.dong);
-      const y = c.get(r.dong);
-      const z = d.get(r.dong);
-      const t = tc.get(r.ma_nd);
-      const u = dv.get(r.ma);
-      return {
-        ma: r.ma, ma_nd: r.ma_nd, ten: lay(u, 'ten'), loai_hinh: lay(t, 'loai_hinh'), stt: lay(t, 'stt'),
-        nhom_lv: lay(t, 'nhom_lv'), noi_dung: lay(t, 'noi_dung'),
-        ky: lay(x, 'ky'), gia_tri: lay(x, 'gia_tri'), chi_tieu: lay(x, 'chi_tieu'),
-        muc_de_xuat: lay(y, 'muc_de_xuat'), muc_so_lieu: lay(y, 'muc_so_lieu'), muc_tam_tinh: lay(y, 'muc_tam_tinh'),
-        ty_le_th: lay(y, 'ty_le_th'), tien_do: lay(y, 'tien_do'), do_tin_cay: lay(y, 'do_tin_cay'),
-        trang_thai: lay(y, 'trang_thai'), canh_bao: lay(y, 'canh_bao'), tu_danh_gia: lay(y, 'tu_danh_gia'),
-        tham_dinh: lay(y, 'tham_dinh'), muc_chot: lay(y, 'muc_chot'), khac: lay(y, 'khac'),
-        he_so: lay(z, 'he_so'), diem: lay(z, 'diem'), diem_toi_da: lay(z, 'diem_toi_da'), dong: r.dong,
-      };
-    });
-  },
-});
-
 dash.calc('dg_ct', {
   title: 'Đánh giá kèm kết quả, cách làm',
   description: 'Bảng đánh giá từng đảng bộ theo từng nội dung, thêm cột Kết quả (văn bản) của bảng DANH_GIA.',
@@ -346,78 +99,6 @@ dash.calc('dg_ct', {
   fn: (dg, ket_qua) => {
     const m = new Map(ket_qua.map((r) => [r.dong, r.ket_qua]));
     return dg.map((r) => ({...r, ket_qua: m.has(r.dong) ? m.get(r.dong) : null}));
-  },
-});
-
-dash.calc('don_vi', {
-  title: 'Chỉ số theo đảng bộ',
-  description: 'Từ TONG_HOP: số nội dung đã có mức; tỷ lệ đạt “Đạt” trở lên và tỷ lệ “Vượt” trên số nội dung đã có mức; xu hướng xếp loại tạm tính (chưa xét chỉ tiêu nghị quyết, vi phạm, tỷ lệ tối đa).',
-  inputs: ['tong_hop'],
-  fn: (tong_hop) => {
-    const ds = tong_hop.filter((r) => r.ma).map((r) => {
-    const v = r.so_v || 0;
-    const d = r.so_d || 0;
-    const kd = r.so_kd || 0;
-    const co = v + d + kd;
-    const tl = co ? (v + d) / co : null;
-    const tlv = co ? v / co : null;
-    const xu = !co ? 'Chưa có mức'
-      : tl < 0.7 ? 'Không hoàn thành nhiệm vụ'
-        : kd > 0 ? 'Hoàn thành nhiệm vụ'
-          : tlv >= 0.3 ? 'Hoàn thành xuất sắc nhiệm vụ' : 'Hoàn thành tốt nhiệm vụ';
-    return {
-      ma: r.ma, ten: r.ten, nhom: r.nhom, loai_hinh: r.loai_hinh, so_nd: r.so_nd, so_co_dl: r.so_nd_co_dl || 0,
-      ty_le_co_dl: r.ty_le_co_dl, ky_moi_nhat: r.ky_moi_nhat, so_v: v, so_d: d, so_kd: kd, so_co_muc: co,
-      ty_le_dat: tl == null ? null : Math.round(tl * 1000) / 10, ty_le_vuot: tlv == null ? null : Math.round(tlv * 1000) / 10,
-      xu_huong: xu, so_canh_bao: r.so_canh_bao, so_cham: r.so_cham, so_khac: r.so_khac_td, diem: r.diem,
-      xep_hang: r.xep_hang, xep_loai_du_bao: r.xep_loai_du_bao,
-      cum: r.cum || null, nhom_ss: r.cum || r.nhom || null,
-    };
-    });
-    /* So trong nhóm cùng điều kiện: trung vị điểm, hạng theo điểm, độ lệch so với trung vị */
-    const laSo = (x) => x != null && x !== '' && !Number.isNaN(+x);
-    const g = new Map();
-    for (const d of ds) { if (!d.nhom_ss || !laSo(d.diem)) continue; if (!g.has(d.nhom_ss)) g.set(d.nhom_ss, []); g.get(d.nhom_ss).push(+d.diem); }
-    for (const a of g.values()) a.sort((x, y) => y - x);
-    const trungVi = (a) => (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2);
-    const dem = new Map();
-    for (const d of ds) if (d.nhom_ss) dem.set(d.nhom_ss, (dem.get(d.nhom_ss) || 0) + 1);
-    return ds.map((d) => {
-      const a = g.get(d.nhom_ss);
-      const co = a && laSo(d.diem);
-      return {
-        ...d, n_ss: dem.get(d.nhom_ss) || 0, n_ss_diem: a ? a.length : 0,
-        tv_diem: a && a.length >= 5 ? Math.round(trungVi(a) * 10) / 10 : null,
-        hang_ss: co ? a.indexOf(+d.diem) + 1 : null,
-        lech_tv: co && a.length >= 5 ? Math.round((+d.diem - trungVi(a)) * 10) / 10 : null,
-      };
-    });
-  },
-});
-
-dash.calc('boi_canh', {
-  title: 'Bối cảnh cùng điều kiện theo từng nội dung',
-  description: 'Với từng nhóm so sánh (cụm điều kiện ở cột “Cụm điều kiện” của TONG_HOP nếu có, nếu chưa có thì theo Nhóm) và từng nội dung: số đảng bộ đã có mức, số đạt “Đạt” trở lên, trung vị tỷ lệ thực hiện so với chỉ tiêu được giao. Dùng để phân biệt nội dung khó chung của cả nhóm với nội dung chỉ riêng đơn vị chưa đạt.',
-  inputs: ['dg', 'don_vi'],
-  fn: (dg, don_vi) => {
-    const khoa = new Map(don_vi.map((d) => [d.ma, d.nhom_ss]));
-    const g = new Map();
-    for (const r of dg) {
-      const k = khoa.get(r.ma);
-      if (!k) continue;
-      const id = `${k}|${r.ma_nd}`;
-      if (!g.has(id)) g.set(id, {nhom_ss: k, ma_nd: r.ma_nd, n_dv: 0, n_muc: 0, n_dat: 0, tl: []});
-      const o = g.get(id);
-      o.n_dv++;
-      const m = r.muc_tam_tinh || r.muc_chot || r.muc_so_lieu;
-      if (m === 'V' || m === 'Đ' || m === 'KĐ') { o.n_muc++; if (m !== 'KĐ') o.n_dat++; }
-      if (r.ty_le_th != null && r.ty_le_th !== '' && !Number.isNaN(+r.ty_le_th)) o.tl.push(+r.ty_le_th);
-    }
-    return [...g.values()].map((o) => {
-      const a = o.tl.sort((x, y) => x - y);
-      const tv = !a.length ? null : a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
-      return {nhom_ss: o.nhom_ss, ma_nd: o.ma_nd, n_dv: o.n_dv, n_muc: o.n_muc, n_dat: o.n_dat, n_tl: a.length, tv_tl: tv == null ? null : Math.round(tv * 10) / 10};
-    });
   },
 });
 
@@ -518,7 +199,7 @@ dash.calc('co_cau_xl', {
   title: 'Số đảng bộ theo xu hướng xếp loại (tạm tính)',
   description: 'Đếm các đảng bộ trực thuộc theo xu hướng xếp loại tạm tính của bảng Chỉ số theo đảng bộ.',
   inputs: ['don_vi'],
-  fn: (don_vi) => ['Hoàn thành xuất sắc nhiệm vụ', 'Hoàn thành tốt nhiệm vụ', 'Hoàn thành nhiệm vụ', 'Không hoàn thành nhiệm vụ', 'Chưa có mức']
+  fn: (don_vi) => ['Hoàn thành xuất sắc nhiệm vụ', 'Hoàn thành tốt nhiệm vụ', 'Hoàn thành nhiệm vụ', 'Không hoàn thành nhiệm vụ', 'Chưa đủ số liệu']
     .map((x) => ({xep_loai: x, so: don_vi.filter((d) => d.xu_huong === x).length})),
 });
 

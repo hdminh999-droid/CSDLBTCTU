@@ -137,7 +137,7 @@
       b.type = 'button';
       const t = el('span', 'app-ds-t');
       const kht = x.xu_huong === 'Không hoàn thành nhiệm vụ';
-      t.append(el('b', null, DN.tenDv(x.ten)), el('small', null, x.xu_huong || 'Chưa có mức'));
+      t.append(el('b', null, DN.tenDv(x.ten)), el('small', null, x.xu_huong || 'Chưa đủ số liệu'));
       const so = el('span', kht ? 'app-ds-so app-ds-so-kht' : 'app-ds-so', String(x.so_canh_bao || 0));
       so.title = 'Số nội dung có cảnh báo';
       b.setAttribute('aria-label', `${DN.tenDv(x.ten)}, ${x.xu_huong || 'chưa có mức'}, ${x.so_canh_bao || 0} nội dung có cảnh báo`);

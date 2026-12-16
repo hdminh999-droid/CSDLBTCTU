@@ -8,18 +8,18 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#10305f">
-  <title>Bản đồ thực hiện nhiệm vụ – Đảng bộ thành phố Đồng Nai</title>
-  <script src="assets/js/dn-dau.js?v=20261216a"></script>
+  <title>Cơ sở dữ liệu Ban Tổ chức Thành ủy Đồng Nai</title>
+  <script src="assets/js/dn-dau.js?v=20261216b"></script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/fonts.css?v=20261216a">
-  <link rel="stylesheet" href="assets/css/nen.css?v=20261216a">
-  <link rel="stylesheet" href="assets/css/khung.css?v=20261216a">
-  <link rel="stylesheet" href="assets/css/thanh-phan.css?v=20261216a">
-  <link rel="stylesheet" href="assets/css/khung-noi.css?v=20261216a">
-  <link rel="stylesheet" href="assets/css/chuyen-dong.css?v=20261216a">
-  <script src="assets/js/config.js?v=20261216a"></script>
-  <script src="assets/js/vendor/d3.v7.min.js?v=20261216a"></script>
-  <script src="assets/js/dn-runtime.js?v=20261216a"></script>
+  <link rel="stylesheet" href="assets/css/fonts.css?v=20261216b">
+  <link rel="stylesheet" href="assets/css/nen.css?v=20261216b">
+  <link rel="stylesheet" href="assets/css/khung.css?v=20261216b">
+  <link rel="stylesheet" href="assets/css/thanh-phan.css?v=20261216b">
+  <link rel="stylesheet" href="assets/css/khung-noi.css?v=20261216b">
+  <link rel="stylesheet" href="assets/css/chuyen-dong.css?v=20261216b">
+  <script src="assets/js/config.js?v=20261216b"></script>
+  <script src="assets/js/vendor/d3.v7.min.js?v=20261216b"></script>
+  <script src="assets/js/dn-runtime.js?v=20261216b"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -99,13 +99,22 @@
               <div class="dn-ctrls">
                 <label class="dn-ctl dn-ctl-day">Tô màu bản đồ theo
                   <select class="dash-select" id="chon-chi-so">
-                    <option value="xu_huong">Xu hướng xếp loại (tạm tính)</option>
-                    <option value="diem">Điểm tạm tính (thang 100)</option>
-                    <option value="ty_le_dat">Tỷ lệ nội dung đạt “Đạt” trở lên</option>
-                    <option value="noi_dung">Kết quả một nội dung</option>
-                    <option value="canh_bao">Số nội dung có cảnh báo</option>
-                    <option value="do_phu">Độ phủ số liệu</option>
-                    <option value="tiep_nhan">Tiếp nhận báo cáo theo tháng</option>
+                    <optgroup label="Theo mức của bộ tiêu chí">
+                      <option value="xu_huong">Xu hướng xếp loại (tạm tính)</option>
+                      <option value="diem">Điểm tạm tính (thang 100)</option>
+                      <option value="ty_le_dat">Tỷ lệ nội dung đạt “Đạt” trở lên</option>
+                      <option value="noi_dung">Kết quả một nội dung</option>
+                    </optgroup>
+                    <optgroup label="Theo mức độ làm được">
+                      <option value="thuc_hien">Mức thực hiện so với yêu cầu</option>
+                      <option value="so_cum">So với các đơn vị cùng cụm điều kiện</option>
+                      <option value="tien_bo">Tiến bộ so với kỳ trước</option>
+                    </optgroup>
+                    <optgroup label="Theo dõi số liệu">
+                      <option value="canh_bao">Số nội dung có cảnh báo</option>
+                      <option value="do_phu">Độ phủ số liệu</option>
+                      <option value="tiep_nhan">Tiếp nhận báo cáo theo tháng</option>
+                    </optgroup>
                   </select>
                 </label>
                 <label class="dn-ctl dn-ctl-day" id="ctl-noi-dung" hidden>Nội dung
@@ -170,7 +179,7 @@
           <span class="dn-tile-mo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span>
             <p class="dn-tile-t">Xu hướng xếp loại, tạm tính</p>
             <div class="dn-chart" data-draw="cc_xl" data-source="co_cau_xl"></div>
-            <p class="dn-tile-n"><b data-draw="kpi" data-k="so_cham" data-source="tong_quan" data-field="so_cham" data-row="0">—</b> nội dung chậm so với tiến độ thời gian</p>
+            <p class="dn-tile-n" data-draw="tran_xs" data-source="don_vi"></p>
           </div>
           <div class="dn-tile" id="o-bao-cao" data-phong-o tabindex="0" role="button" aria-label="Phóng to: báo cáo theo tháng">
           <span class="dn-tile-mo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span>
@@ -180,15 +189,33 @@
             <p class="dn-tile-n">số đảng bộ có báo cáo theo từng tháng</p>
           </div>
         </div>
+        <div class="dn-card tt-the" id="so-cum">
+          <div class="tt-dau">
+            <div>
+              <h3 class="dn-h3">So trong từng cụm cùng điều kiện</h3>
+              <p class="dn-mo">Mỗi chấm là một đảng bộ xã, phường, chỉ so với các nơi có điều kiện tương tự. Vạch đậm là mức giữa của cụm, vùng nền là một nửa số đơn vị ở khoảng giữa.</p>
+            </div>
+            <div class="tt-nhom" role="group" aria-label="Chỉ số so sánh">
+              <button type="button" data-cum-theo="th" aria-pressed="true">Mức thực hiện</button>
+              <button type="button" data-cum-theo="tien_bo" aria-pressed="false">Tiến bộ</button>
+              <button type="button" data-cum-theo="diem" aria-pressed="false">Điểm</button>
+            </div>
+          </div>
+          <div data-draw="tinh_huong" data-source="don_vi"></div>
+          <div class="dn-chart" data-draw="cum_bieu" data-source="don_vi"></div>
+        </div>
         <div class="dn-card tt-the" id="tot-te">
           <div class="tt-dau">
             <div>
               <h3 class="dn-h3">Đơn vị làm tốt và đơn vị cần quan tâm</h3>
-              <p class="dn-mo">Thanh chia theo số nội dung đã có mức: <span class="tt-chu-v">Vượt</span>, <span class="tt-chu-d">Đạt</span>, <span class="tt-chu-kd">Không đạt</span>. Vạch dọc là ngưỡng 70%. Bấm vào một đơn vị để mở hồ sơ.</p>
+              <p class="dn-mo" data-tt-chu="ty_le">Thanh chia theo số nội dung đã có mức: <span class="tt-chu-v">Vượt</span>, <span class="tt-chu-d">Đạt</span>, <span class="tt-chu-kd">Không đạt</span>. Vạch dọc là ngưỡng 70%. Bấm vào một đơn vị để mở hồ sơ.</p>
+              <p class="dn-mo" data-tt-chu="cum" hidden>Chênh lệch mức thực hiện so với mức giữa của cụm cùng điều kiện, trên những nội dung cả hai bên cùng có số liệu. Thanh sang phải là hơn cụm, sang trái là kém cụm.</p>
+              <p class="dn-mo" data-tt-chu="diem" hidden>Điểm tạm tính trên thang 100, chưa tính đến khác biệt về điều kiện địa bàn. Bấm vào một đơn vị để mở hồ sơ.</p>
             </div>
             <div class="tt-loc">
               <div class="tt-nhom" role="group" aria-label="Xếp theo">
                 <button type="button" data-tt-theo="ty_le" aria-pressed="true">Tỷ lệ đạt</button>
+                <button type="button" data-tt-theo="cum" aria-pressed="false">So với cụm</button>
                 <button type="button" data-tt-theo="diem" aria-pressed="false">Điểm</button>
               </div>
               <div class="tt-nhom" role="group" aria-label="Nhóm đơn vị">
@@ -208,11 +235,21 @@
         <header class="dn-dai son">
         <div class="dn-dai-in">
         <h2 class="dn-h2">Kết quả 26 nội dung đánh giá đảng bộ xã, phường</h2>
-        <p class="dn-mo">Phân bố mức tạm tính của 95 đảng bộ xã, phường theo từng nội dung tại Phụ lục 1A. Bấm vào một nội dung để xem từng đơn vị thực hiện thế nào và nhận xét tổng hợp.</p>
+        <p class="dn-mo">Nội dung nào cả thành phố cùng khó, nội dung nào khó vì điều kiện từng nơi. Bấm vào một nội dung để xem từng đơn vị thực hiện thế nào và nhận xét tổng hợp.</p>
+        <div class="dn-ctrls">
+          <div class="tt-nhom nc-xem" role="group" aria-label="Cách xem">
+            <button type="button" data-nd-xem="cum" aria-pressed="true">Theo cụm cùng điều kiện</button>
+            <button type="button" data-nd-xem="muc" aria-pressed="false">Phân bố mức</button>
+          </div>
+        </div>
         </div>
         </header>
         <div class="dn-khung dn-khung-duoi">
-        <div class="dn-card">
+        <div class="dn-card" data-nd-cho="cum">
+          <h3 class="dn-h3">Tỷ lệ đơn vị đáp ứng yêu cầu đến kỳ</h3>
+          <div class="dn-chart" id="bang-cum" data-draw="nd_cum_bang" data-source="nd_cum"></div>
+        </div>
+        <div class="dn-card" data-nd-cho="muc" hidden>
           <div class="dn-chart" id="bieu-noi-dung" data-draw="nd_bieu" data-source="theo_nd"></div>
         </div>
         <details class="dn-sl">
@@ -243,32 +280,34 @@
       <section class="dn-sec" id="xep-hang" role="tabpanel" aria-labelledby="tab-xep-hang" hidden>
         <header class="dn-dai son">
         <div class="dn-dai-in">
-        <h2 class="dn-h2">Xếp hạng các đảng bộ trong từng nhóm</h2>
-        <p class="dn-mo">Điểm phục vụ so sánh, xếp thứ tự trong nhóm; không thay thế kết quả xếp loại chính thức. Bấm vào một dòng hoặc một chấm để mở hồ sơ đơn vị.</p>
+        <h2 class="dn-h2">Xếp hạng các đảng bộ trong từng cụm cùng điều kiện</h2>
+        <p class="dn-mo">Phường đô thị so với phường đô thị, xã biên giới so với xã biên giới. Thứ hạng phục vụ theo dõi, đôn đốc; không thay thế kết quả xếp loại chính thức. Bấm vào một dòng hoặc một chấm để mở hồ sơ đơn vị.</p>
         <div class="dn-ctrls">
-          <label class="dn-ctl">Nhóm
-            <select class="dash-select" id="loc-nhom">
-              <option value="">Tất cả các nhóm</option>
-              <option value="Nhóm 1">Nhóm 1 – Đảng bộ phường</option>
-              <option value="Nhóm 2">Nhóm 2 – Đảng bộ xã</option>
-              <option value="Nhóm 3">Nhóm 3 – Công an, Quân sự</option>
-              <option value="Nhóm 4">Nhóm 4 – Khối thành phố</option>
-            </select>
+          <label class="dn-ctl">Phạm vi so sánh
+            <select class="dash-select" id="loc-nhom" data-draw="loc_nhom" data-source="don_vi"><option value="">Tất cả</option></select>
           </label>
+          <div class="dn-ctl">Xếp theo
+            <div class="tt-nhom" role="group" aria-label="Xếp theo">
+              <button type="button" data-xh-theo="diem" aria-pressed="true">Điểm</button>
+              <button type="button" data-xh-theo="th" aria-pressed="false">Mức thực hiện</button>
+              <button type="button" data-xh-theo="lech" aria-pressed="false">So với cụm</button>
+              <button type="button" data-xh-theo="tien_bo" aria-pressed="false">Tiến bộ</button>
+            </div>
+          </div>
         </div>
         </div>
         </header>
         <div class="dn-khung dn-khung-duoi">
         <div class="dn-card">
-          <h3 class="dn-h3">Điểm tạm tính của từng đảng bộ</h3>
-          <p class="dn-mo">Mỗi chấm là một đảng bộ, màu theo xu hướng xếp loại.</p>
+          <h3 class="dn-h3">Vị trí của từng đảng bộ</h3>
+          <p class="dn-mo" data-draw="xh_ghi" data-source="don_vi"></p>
           <div class="dn-chart" id="bieu-xep-hang" data-draw="xh_bieu" data-source="don_vi"></div>
         </div>
         <div class="dn-card tt-the xn-the" id="xh-noi-dung">
           <div class="tt-dau">
             <div>
               <h3 class="dn-h3">Xếp hạng theo từng nội dung đánh giá</h3>
-              <p class="dn-mo">Xếp theo mức của nội dung (<span class="tt-chu-v">Vượt</span>, <span class="tt-chu-d">Đạt</span>, <span class="tt-chu-kd">Không đạt</span>); cùng mức thì tỷ lệ thực hiện so với chỉ tiêu cao hơn đứng trước. Lọc nhóm ở ô “Nhóm” phía trên.</p>
+              <p class="dn-mo">Xếp theo mức của nội dung (<span class="tt-chu-v">Vượt</span>, <span class="tt-chu-d">Đạt</span>, <span class="tt-chu-kd">Không đạt</span>); cùng mức thì mức thực hiện so với yêu cầu đến kỳ cao hơn đứng trước. Đổi nhóm ở ô “Phạm vi so sánh” phía trên.</p>
             </div>
             <div class="tt-nhom" role="group" aria-label="Cách xem">
               <button type="button" data-xn-xem="nd" aria-pressed="true">Theo nội dung</button>
@@ -292,14 +331,15 @@
           <table class="dn-table dn-xh" data-source="don_vi" data-row-key="ma">
             <thead>
               <tr>
-                <th data-field="xep_hang" class="dn-n">Hạng</th>
+                <th class="dn-n">Hạng</th>
                 <th data-field="ten">Đảng bộ</th>
-                <th data-field="so_co_dl" class="dn-n">Có số liệu</th>
-                <th data-field="so_v" class="dn-n">Vượt</th>
-                <th data-field="so_d" class="dn-n">Đạt</th>
-                <th data-field="so_kd" class="dn-n">Không đạt</th>
+                <th data-field="diem" data-cot="diem">Điểm tạm tính</th>
+                <th data-field="th" data-cot="th" class="dn-n" title="Bình quân số liệu báo cáo so với yêu cầu đến kỳ, trên các nội dung đo được bằng số">Mức thực hiện</th>
+                <th data-field="lech" data-cot="lech" class="dn-n" title="Chênh lệch với mức giữa của cụm cùng điều kiện, điểm phần trăm">So với cụm</th>
+                <th data-field="tien_bo" data-cot="tien_bo" class="dn-n" title="Chênh lệch với chính đơn vị ở kỳ trước, điểm phần trăm">So với kỳ trước</th>
+                <th class="dn-n">Vượt / Đạt / Không đạt</th>
                 <th data-field="so_canh_bao" class="dn-n">Cảnh báo</th>
-                <th data-field="diem">Điểm tạm tính</th>
+                <th data-field="so_co_dl" class="dn-n">Có số liệu</th>
                 <th data-field="xu_huong">Xu hướng xếp loại</th>
               </tr>
             </thead>
@@ -400,7 +440,7 @@
                   <th class="dn-n">Kỳ số liệu</th>
                   <th data-field="gia_tri" class="dn-n">Số liệu</th>
                   <th data-field="chi_tieu" class="dn-n">Chỉ tiêu</th>
-                  <th data-field="ty_le_th" class="dn-n">Tỷ lệ thực hiện (%)</th>
+                  <th data-field="th" class="dn-n">So với yêu cầu đến kỳ (%)</th>
                   <th data-field="tien_do">Tiến độ</th>
                   <th data-field="muc_so_lieu" class="dn-c">Theo số liệu</th>
                   <th data-field="muc_chot" class="dn-c">Mức tạm tính</th>
@@ -566,7 +606,7 @@
             <button type="button" class="nut" id="nd-to-ban-do">Tô bản đồ theo nội dung này</button>
           </div>
           <div data-draw="nd_muc" data-source="tieu_chi"></div>
-          <h4 class="dn-h4">Tỷ lệ thực hiện của từng đơn vị so với chỉ tiêu</h4>
+          <h4 class="dn-h4">Mức thực hiện của từng đơn vị so với yêu cầu đến kỳ</h4>
           <p class="dn-mo">Mỗi chấm là một đảng bộ, màu theo mức tạm tính; bấm vào chấm để xem đơn vị trên bản đồ.</p>
           <div class="dn-chart" id="bieu-nd-dv" data-draw="nd_dv_bieu" data-source="dg tieu_chi"></div>
           <div class="dn-nx-wrap" data-draw="nd_nhan_xet" data-source="nhan_xet"></div>
@@ -581,7 +621,7 @@
                   <th class="dn-n">Kỳ số liệu</th>
                   <th data-field="gia_tri" class="dn-n">Số liệu</th>
                   <th data-field="chi_tieu" class="dn-n">Chỉ tiêu</th>
-                  <th data-field="ty_le_th" class="dn-n">Tỷ lệ thực hiện (%)</th>
+                  <th data-field="th" class="dn-n">So với yêu cầu đến kỳ (%)</th>
                   <th data-field="ket_qua">Kết quả, cách làm</th>
                   <th data-field="tien_do">Tiến độ</th>
                   <th data-field="muc_chot" class="dn-c">Mức tạm tính</th>
@@ -648,20 +688,22 @@
       <button class="nut nut-rong nut-lon" type="button" data-mo-nop hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><span>Đơn vị nộp báo cáo</span></button>
     </div>
   </div>
-  <script src="assets/js/dn-chung.js?v=20261216a"></script>
-  <script src="assets/js/dn-du-lieu.js?v=20261216a"></script>
-  <script src="assets/js/dn-ban-do.js?v=20261216a"></script>
-  <script src="assets/js/dn-bang.js?v=20261216a"></script>
-  <script src="assets/js/dn-bieu.js?v=20261216a"></script>
-  <script src="assets/js/dn-lien-ket.js?v=20261216a"></script>
-  <script src="assets/js/dn-hieu-ung.js?v=20261216a"></script>
-  <script src="assets/js/dn-giao-dien.js?v=20261216a"></script>
-  <script src="assets/js/dn-nhip.js?v=20261216a"></script>
-  <script src="assets/js/dn-ho-so.js?v=20261216a"></script>
-  <script src="assets/js/dn-bao-cao.js?v=20261216a"></script>
-  <script src="assets/js/dn-tot-te.js?v=20261216a"></script>
-  <script src="assets/js/dn-xh-nd.js?v=20261216a"></script>
-  <script src="assets/js/dn-nop.js?v=20261216a"></script>
-  <script src="assets/js/dn-khoi-dong.js?v=20261216a"></script>
+  <script src="assets/js/dn-chung.js?v=20261216b"></script>
+  <script src="assets/js/dn-du-lieu.js?v=20261216b"></script>
+  <script src="assets/js/dn-tinh.js?v=20261216b"></script>
+  <script src="assets/js/dn-ban-do.js?v=20261216b"></script>
+  <script src="assets/js/dn-bang.js?v=20261216b"></script>
+  <script src="assets/js/dn-bieu.js?v=20261216b"></script>
+  <script src="assets/js/dn-cum.js?v=20261216b"></script>
+  <script src="assets/js/dn-lien-ket.js?v=20261216b"></script>
+  <script src="assets/js/dn-hieu-ung.js?v=20261216b"></script>
+  <script src="assets/js/dn-giao-dien.js?v=20261216b"></script>
+  <script src="assets/js/dn-nhip.js?v=20261216b"></script>
+  <script src="assets/js/dn-ho-so.js?v=20261216b"></script>
+  <script src="assets/js/dn-bao-cao.js?v=20261216b"></script>
+  <script src="assets/js/dn-tot-te.js?v=20261216b"></script>
+  <script src="assets/js/dn-xh-nd.js?v=20261216b"></script>
+  <script src="assets/js/dn-nop.js?v=20261216b"></script>
+  <script src="assets/js/dn-khoi-dong.js?v=20261216b"></script>
 </body>
 </html>

@@ -305,6 +305,8 @@
   .dn-tabs button:focus-visible { outline-color: var(--color-fg); outline-offset: -2px; }
   .dn-tabs .tab-dai { display: none; }
   .dn-tabs .tab-ngan { display: block; }
+  /* Chữ lật có hai bản chồng lên nhau: phải giữ dạng lưới, nếu không nhãn rộng gấp đôi và lệch khỏi biểu tượng */
+  .dn-tabs .tab-ngan.cl { display: inline-grid; }
   .app-tab-chi { display: none; }
   .app-foot { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .dn-khung { padding-top: var(--k-6); }

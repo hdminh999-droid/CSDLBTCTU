@@ -21,7 +21,9 @@ Trang tĩnh theo dõi thực hiện Bộ tiêu chí ban hành kèm Quy định s
 | `assets/js/dn-tot-te.js` | Biểu đơn vị làm tốt và đơn vị cần quan tâm (dưới Tổng quan toàn thành phố) |
 | `assets/js/dn-nop.js`, `apps-script/NopBaoCao.gs` | Khung nộp báo cáo của đơn vị và ứng dụng nhận tệp (xem mục Nộp báo cáo của đơn vị) |
 | `assets/js/dn-xh-nd.js` | Xếp hạng theo từng nội dung đánh giá: theo nội dung, theo đơn vị, bảng màu toàn bộ |
-| `assets/js/dn-*.js` (còn lại) | Biểu đồ, bảng, cách tính xu hướng xếp loại, điểm |
+| `assets/js/dn-tinh.js` | **Toàn bộ phép tính**: yêu cầu đến kỳ, mức thực hiện, so với cụm, tiến bộ, xu hướng xếp loại, hạng trong cụm; tham số ở đầu tệp |
+| `assets/js/dn-cum.js` | Biểu đồ chấm so trong từng cụm, bốn tình huống, bảng 26 nội dung theo cụm |
+| `assets/js/dn-*.js` (còn lại) | Đọc dữ liệu, biểu đồ, bảng |
 | `assets/css/nen.css` | **Bảng màu, phông chữ, khoảng cách, bo góc, bóng** dùng chung. Muốn đổi màu, cỡ chữ toàn trang thì sửa ở đây |
 | `assets/css/khung.css` | Thanh trên, thanh chọn phần, sân bản đồ và các bảng điều khiển nổi, cửa đăng nhập, bố cục theo cỡ màn hình |
 | `assets/css/thanh-phan.css` | Nút, ô chọn, ô tìm, thẻ, ô tổng quan, bản đồ, chú giải, bảng, biểu đồ |
@@ -99,19 +101,43 @@ Mở http://localhost:8000 (đã thêm vào Authorized JavaScript origins ở B�
 
 ## Xuất báo cáo
 
-- **Toàn thành phố:** nút *Xuất báo cáo toàn thành phố* ở bảng bên trái bản đồ. Tệp Word gồm: tình hình chung; tiếp nhận báo cáo theo tháng (kèm danh sách đơn vị chưa có báo cáo tháng đang chọn ở mục Tiếp nhận báo cáo); kết quả theo nhóm; kết quả 26 nội dung của đảng bộ xã, phường; đảng bộ cần tập trung đôn đốc; phụ lục khổ ngang toàn bộ 101 đảng bộ.
+- **Toàn thành phố:** nút *Xuất báo cáo toàn thành phố* ở bảng bên trái bản đồ. Tệp Word gồm: tình hình chung; tiếp nhận báo cáo theo tháng (kèm danh sách đơn vị chưa có báo cáo tháng đang chọn ở mục Tiếp nhận báo cáo); kết quả theo cụm cùng điều kiện; kết quả 26 nội dung của đảng bộ xã, phường, nêu rõ nội dung chênh theo điều kiện; đảng bộ cần tập trung đôn đốc; phụ lục khổ ngang toàn bộ 101 đảng bộ.
 - **Từng đơn vị:** mở hồ sơ đơn vị (bấm xã, phường trên bản đồ, tìm trong ô tìm đảng bộ hoặc bấm một dòng ở bảng xếp hạng), bấm *Xuất báo cáo đơn vị*. Tệp gồm: tình hình chung; kết quả theo lĩnh vực; nội dung cần tập trung chỉ đạo, đôn đốc; kết quả từng nội dung.
 - Thể thức văn bản Đảng: khổ A4, Times New Roman, lề trên, dưới 2 cm, trái 3 cm, phải 1,5 cm, số trang giữa đầu trang từ trang 2. Số ký hiệu, nơi nhận, chữ ký để trống hoặc ghi sẵn để chỉnh trong Word trước khi ban hành.
+- **In trang (Ctrl+P):** in đúng phần đang mở, khổ A4, nền trắng; mục Xếp hạng và Tiếp nhận báo cáo in ngang.
 - Tệp tạo ngay trên máy người xem từ số liệu đang hiển thị, không gửi đi đâu; số liệu là tạm tính phục vụ theo dõi tiến độ, không gồm kết quả thẩm định.
 
-## So sánh cùng điều kiện
+## Cách tính và so sánh cùng điều kiện
 
-Mức Vượt, Đạt, Không đạt vẫn tính theo Bộ tiêu chí, trên chỉ tiêu giao riêng cho từng đơn vị; trang không đổi công thức xếp loại. Trang chỉ thêm bối cảnh để đọc kết quả cho đúng thực chất:
+Mã tính nằm trong `assets/js/dn-tinh.js`, chạy ngay trong trình duyệt, không ghi gì vào bảng tính. Công thức mức, điểm, xếp loại của CSDL giữ nguyên; từ kỳ tháng 12 các số trên trang trùng khớp với CSDL.
 
-- Hồ sơ đơn vị: mỗi nội dung ghi bao nhiêu đơn vị cùng nhóm đã đạt và trung vị tỷ lệ thực hiện của nhóm. Nội dung “Không đạt” mà dưới một nửa nhóm đạt được ghi **Khó chung** (xem lại chỉ tiêu giao, điều kiện địa bàn); từ 80% nhóm đã đạt ghi **Riêng đơn vị**. Cần ít nhất 5 đơn vị cùng nhóm đã có mức mới kết luận; không tính chính đơn vị đang xem.
-- Điểm tạm tính ghi kèm độ lệch so với trung vị của nhóm.
-- 26 nội dung: tách tỷ lệ đạt của khối phường và khối xã; chênh từ 20 điểm phần trăm thì đánh dấu.
-- Nhóm so sánh mặc định là Nhóm trong TONG_HOP. Muốn so theo điều kiện sát hơn, thêm cột **Cụm điều kiện** vào cột U của TONG_HOP (ví dụ: Đô thị, công nghiệp; Nông thôn; Miền núi, biên giới); trang tự so trong cụm, không cần sửa mã.
+**Ba câu hỏi cho mỗi đảng bộ**
+
+| Chỉ số | Cách tính | Trả lời câu hỏi |
+|---|---|---|
+| Mức thực hiện (%) | Số liệu ÷ yêu cầu tính đến kỳ, bình quân theo hệ số khó của các nội dung đo được bằng số; 100% là vừa đủ yêu cầu | Làm được bao nhiêu phần việc được giao? |
+| So với cụm (điểm %) | Chênh so với mức giữa (trung vị) của cụm, chỉ trên những nội dung cả hai bên cùng có số liệu | Hơn hay kém các nơi có điều kiện tương tự? |
+| Tiến bộ (điểm %) | Chênh so với chính đơn vị ở kỳ báo cáo trước | Đang tiến hay lùi? |
+
+- **Yêu cầu đến kỳ.** Nội dung lũy kế cả năm (thu ngân sách, giải ngân, kết nạp đảng viên...) lấy kế hoạch năm chia đều theo số tháng đã qua, không đòi cao hơn mức “Đạt”. Đơn vị đang đúng tiến độ ghi là **Đúng tiến độ** và tính như Đạt, không bị ghi “Không đạt” chỉ vì chưa hết năm. Giao quân làm theo đợt nên không chia theo tháng.
+- **Nội dung định tính, xếp loại, chỉ số** do cấp trên công bố không đổi thành phần trăm, chỉ xét theo mức.
+- **Bốn tình huống** ghép hai chỉ số đầu: đủ yêu cầu, hơn cụm (nhân rộng); đủ yêu cầu, kém cụm (còn dư địa, có thể giao cao hơn); chưa đủ yêu cầu, hơn cụm (vướng điều kiện chung, cấp trên cần tháo gỡ); chưa đủ yêu cầu, kém cụm (tập trung đôn đốc).
+- **Nội dung chênh theo điều kiện** (mục 26 nội dung): tỷ lệ đơn vị đáp ứng ở cụm cao nhất và cụm thấp nhất chênh từ 30 điểm phần trăm, và chênh lệch vượt mức ngẫu nhiên (kiểm định khi bình phương, mức ý nghĩa 1%). Đây là những nội dung nên giao chỉ tiêu riêng cho từng cụm.
+- **Khó chung, riêng đơn vị** (hồ sơ đơn vị): nội dung chưa đạt mà dưới một nửa cụm đáp ứng được ghi *Khó chung*; từ 80% cụm đã đáp ứng ghi *Riêng đơn vị*.
+- **Tỷ lệ xuất sắc** (mặc định 20%, lấy từ THAM_SO) tính ngay trong từng cụm: nhãn *trong 20%* ở bảng xếp hạng. Đây là số tham khảo khi xét, không phải kết quả xếp loại.
+
+**Cụm điều kiện** lấy ở cột U “Cụm điều kiện” của TONG_HOP; đổi cụm cho một đơn vị thì sửa ô đó rồi bấm làm mới. Cột trống thì trang so theo Nhóm.
+
+**Tham số** (đầu tệp `dn-tinh.js`, sửa một chỗ là đổi toàn trang):
+
+| Tên | Giá trị | Ý nghĩa |
+|---|---|---|
+| `tran` | 120 | Một nội dung chỉ được tính tối đa 120% khi lấy bình quân, để một khoản đột biến không che các nội dung yếu |
+| `toiThieuCum` | 5 | Cụm phải có ít nhất 5 đơn vị có số liệu mới so |
+| `phuToiThieu` | 50 | Đơn vị phải có số liệu ở từ 50% trọng số các nội dung cụm đã báo cáo mới so với cụm |
+| `mucToiThieu` | 50 | Phải có mức ở từ 50% số nội dung mới nêu xu hướng xếp loại và xếp hạng theo điểm |
+| `bangNhau` | 1 | Chênh dưới 1 điểm % coi như ngang nhau |
+| `chiTieuThap` | 0,6 | Chỉ tiêu đơn vị tự đề ra dưới 60% mức giữa của cụm thì nhắc kiểm tra lại |
 
 ## Giao diện
 
@@ -167,7 +193,7 @@ Nút **Đơn vị nộp báo cáo** (ở cửa đăng nhập), nút mũi tên l�
 | Hiện tượng | Cách xử lý |
 |---|---|
 | Google báo `origin_mismatch` hoặc `redirect_uri_mismatch` | Địa chỉ trang chưa có trong Authorized JavaScript origins, hoặc thừa dấu `/` cuối |
-| "chưa được chia sẻ CSDL hoặc thư mục báo cáo" | Chia sẻ đích danh bảng tính và thư mục cho email đó; với External, thêm vào Test users |
+| "chưa được chia sẻ cơ sở dữ liệu hoặc thư mục báo cáo" | Chia sẻ đích danh bảng tính và thư mục cho email đó; với External, thêm vào Test users |
 | Bấm Đăng nhập không có gì xảy ra | Trình duyệt chặn cửa sổ bật lên, hoặc tiện ích chặn quảng cáo chặn `accounts.google.com` |
 | Bản đồ không hiện | Mở trang qua `http(s)://`, không mở bằng `file://` |
 | Phần Tiếp nhận báo cáo thiếu tệp | Tên tệp chưa đúng quy ước `Mã_Kỳ_Loại_Số ký hiệu`, hoặc tệp tạo trước mốc `tuNgay` |

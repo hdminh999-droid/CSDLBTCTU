@@ -62,7 +62,7 @@
       DN.td(tr, DN.ky(r.ky), 'dn-n');
       DN.td(tr, DN.so(r.gia_tri), 'dn-n');
       DN.td(tr, DN.so(r.chi_tieu), 'dn-n');
-      DN.td(tr, DN.so(r.ty_le_th), 'dn-n');
+      DN.td(tr, DN.so(r.th), 'dn-n');
       DN.td(tr, r.tien_do, 'dn-nw');
       DN.td(tr, DN.chip(r.muc_so_lieu), 'dn-c');
       DN.td(tr, DN.chip(r.muc_tam_tinh || r.muc_chot), 'dn-c');
@@ -183,7 +183,7 @@
       DN.td(tr, DN.ky(r.ky), 'dn-n');
       DN.td(tr, DN.so(r.gia_tri), 'dn-n');
       DN.td(tr, DN.so(r.chi_tieu), 'dn-n');
-      DN.td(tr, DN.so(r.ty_le_th), 'dn-n');
+      DN.td(tr, DN.so(r.th), 'dn-n');
       DN.td(tr, r.ket_qua, 'dn-w dn-kq');
       DN.td(tr, r.tien_do, 'dn-nw');
       DN.td(tr, DN.chip(r.muc_chot), 'dn-c');
@@ -192,54 +192,87 @@
   });
 
   /* Xếp hạng */
-  /* Bảng xếp hạng: mỗi nhóm một đoạn, điểm kèm thanh ngang tô theo xu hướng xếp loại */
-  const TEN_NHOM_XH = {'Nhóm 1': 'Nhóm 1 – Đảng bộ phường', 'Nhóm 2': 'Nhóm 2 – Đảng bộ xã', 'Nhóm 3': 'Nhóm 3 – Công an, Quân sự', 'Nhóm 4': 'Nhóm 4 – Khối thành phố'};
+  /* Bảng xếp hạng: mỗi nhóm so sánh một đoạn, xếp theo chỉ số đang chọn */
   const XU_NGAN = {'Hoàn thành xuất sắc nhiệm vụ': 'Hoàn thành xuất sắc', 'Hoàn thành tốt nhiệm vụ': 'Hoàn thành tốt', 'Hoàn thành nhiệm vụ': 'Hoàn thành', 'Không hoàn thành nhiệm vụ': 'Không hoàn thành'};
+  const gon = (v) => DN.f1(+v).replace(/,0$/, '');
   dash.draw('xh_bang', (tb) => {
     const d = dash.data('don_vi');
     if (DN.baoLoi(tb, d.status)) return;
-    const rs = d.data.filter((r) => !DN.st.nhom || r.nhom === DN.st.nhom)
-      .sort((a, b) => String(a.nhom).localeCompare(String(b.nhom)) || (DN.coSo(b.diem) - DN.coSo(a.diem)) || ((+b.diem || 0) - (+a.diem || 0)) || String(a.ma).localeCompare(String(b.ma)));
+    const k = DN.st.xhTheo;
+    const co = DN.CS_CUM[k].can;
+    const g = new Map();
+    for (const r of d.data.filter((x) => DN.trongNhom(x))) { const n = DN.nhomCua(r) || 'Khác'; if (!g.has(n)) g.set(n, []); g.get(n).push(r); }
+    document.querySelectorAll('.dn-xh [data-cot]').forEach((th) => th.classList.toggle('xh-cot-chon', th.dataset.cot === k));
     tb.replaceChildren();
-    let nhom = null;
-    for (const r of rs) {
-      if (r.nhom !== nhom) {
-        nhom = r.nhom;
-        const g = el('tr', 'dn-grp');
-        const td = el('td', null, TEN_NHOM_XH[nhom] || nhom || 'Khác');
-        td.colSpan = 9;
-        g.append(td);
-        tb.append(g);
+    for (const [nhom, rs] of [...g].sort((a, b) => DN.sapNhom(a[0], b[0]))) {
+      const xep = rs.filter(co).sort((a, b) => b[k] - a[k] || (+b.diem || 0) - (+a.diem || 0) || String(a.ma).localeCompare(String(b.ma)));
+      const chua = rs.filter((r) => !co(r)).sort((a, b) => String(a.ma).localeCompare(String(b.ma)));
+      const tr0 = el('tr', 'dn-grp');
+      const td0 = el('td', null, DN.tenNhom(nhom));
+      td0.append(el('small', 'xh-grp-n', `${DN.f0(rs.length)} đảng bộ${chua.length ? `, ${DN.f0(chua.length)} chưa đủ số liệu để xếp hạng` : ''}`));
+      td0.colSpan = 10;
+      tr0.append(td0);
+      tb.append(tr0);
+      for (const r of [...xep, ...chua]) {
+        const hang = co(r) ? xep.filter((x) => +x[k] > +r[k]).length + 1 : null;
+        const tr = el('tr', `dn-r-bam${r.ma === DN.st.sel ? ' dn-r-chon' : ''}`);
+        tr.dataset.key = r.ma;
+        if (r.xep_loai_du_bao) tr.title = `Xếp loại dự báo theo Bộ tiêu chí: ${r.xep_loai_du_bao}`;
+        tr.addEventListener('click', () => { DN.chon(r.ma, true); });
+        DN.td(tr, hang == null ? '—' : DN.f0(hang), 'dn-n xh-hang');
+        const ten = el('span', 'xh-ten');
+        ten.append(el('b', null, DN.tenDv(r.ten)), el('small', null, r.ma));
+        DN.td(tr, ten, 'xh-dv');
+        const mau = DN.mau('xu_huong', r.ma);
+        const o = el('span', 'xh-diem');
+        const thanh = el('span', 'xh-thanh');
+        const i = el('i');
+        i.style.width = `${DN.coSo(r.diem) ? Math.max(0, Math.min(100, +r.diem)) : 0}%`;
+        i.style.background = mau;
+        thanh.append(i);
+        o.append(el('b', null, DN.coSo(r.diem) ? DN.f1(+r.diem) : '—'), thanh);
+        DN.td(tr, o, 'xh-diem-o');
+        DN.td(tr, DN.coSo(r.th) ? `${gon(r.th)}%` : '—', `dn-n${r.th != null && !r.du_so ? ' xh-mo' : ''}`);
+        DN.td(tr, DN.dau(r.lech), 'dn-n');
+        DN.td(tr, DN.dau(r.tien_bo), 'dn-n');
+        DN.td(tr, `${DN.f0(r.so_v)} / ${DN.f0(r.so_d)} / ${DN.f0(r.so_kd)}`, 'dn-n');
+        DN.td(tr, DN.so(r.so_canh_bao, DN.f0), 'dn-n');
+        DN.td(tr, `${DN.f0(r.so_co_dl || 0)}/${DN.so(r.so_nd, DN.f0)}`, 'dn-n');
+        const xu = el('span', 'xh-xu');
+        const cham = el('i');
+        cham.style.background = mau;
+        xu.append(cham, XU_NGAN[r.xu_huong] || r.xu_huong || 'Chưa đủ số liệu');
+        if (r.dien_xs) { const x = el('span', 'xh-dien', `trong ${DN.f0(r.tran_xs)}%`); x.title = `Nằm trong tỷ lệ tối đa ${DN.f0(r.tran_xs)}% được xét hoàn thành xuất sắc khi xếp theo điểm trong cụm`; xu.append(x); }
+        DN.td(tr, xu);
+        tb.append(tr);
       }
-      const tr = el('tr', `dn-r-bam${r.ma === DN.st.sel ? ' dn-r-chon' : ''}`);
-      tr.dataset.key = r.ma;
-      if (r.xep_loai_du_bao) tr.title = `Xếp loại dự báo theo Bộ tiêu chí: ${r.xep_loai_du_bao}`;
-      tr.addEventListener('click', () => { DN.chon(r.ma, true); });
-      DN.td(tr, DN.so(r.xep_hang, DN.f0), 'dn-n xh-hang');
-      const ten = el('span', 'xh-ten');
-      ten.append(el('b', null, DN.tenDv(r.ten)), el('small', null, r.ma));
-      DN.td(tr, ten, 'xh-dv');
-      DN.td(tr, `${DN.f0(r.so_co_dl || 0)}/${DN.so(r.so_nd, DN.f0)}`, 'dn-n');
-      DN.td(tr, DN.f0(r.so_v), 'dn-n');
-      DN.td(tr, DN.f0(r.so_d), 'dn-n');
-      DN.td(tr, DN.f0(r.so_kd), `dn-n${r.so_kd > 0 ? ' xh-kd' : ''}`);
-      DN.td(tr, DN.so(r.so_canh_bao, DN.f0), 'dn-n');
-      const mau = DN.mau('xu_huong', r.ma);
-      const o = el('span', 'xh-diem');
-      const thanh = el('span', 'xh-thanh');
-      const i = el('i');
-      i.style.width = `${DN.coSo(r.diem) ? Math.max(0, Math.min(100, +r.diem)) : 0}%`;
-      i.style.background = mau;
-      thanh.append(i);
-      o.append(el('b', null, DN.coSo(r.diem) ? DN.f1(+r.diem) : '—'), thanh);
-      DN.td(tr, o, 'xh-diem-o');
-      const xu = el('span', 'xh-xu');
-      const cham = el('i');
-      cham.style.background = mau;
-      xu.append(cham, XU_NGAN[r.xu_huong] || r.xu_huong || 'Chưa có mức');
-      DN.td(tr, xu);
-      tb.append(tr);
     }
+  });
+  document.querySelectorAll('[data-xh-theo]').forEach((b) => b.addEventListener('click', () => {
+    DN.st.xhTheo = b.dataset.xhTheo;
+    document.querySelectorAll('[data-xh-theo]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    DN.ve('xh_bieu', 'xh_bang', 'xh_ghi');
+  }));
+  dash.draw('xh_ghi', (e) => { e.textContent = DN.M[DN.CS_CUM[DN.st.xhTheo].mk].ghi; });
+
+  /* Ô lọc nhóm: các cụm cùng điều kiện có trong CSDL, sau đó là các Nhóm của Bộ tiêu chí */
+  dash.draw('loc_nhom', (s) => {
+    const d = dash.data('don_vi');
+    if (d.status !== 'ok') return;
+    const cums = DN.dsNhom(d.data).filter((k) => !/^Nhóm \d$/.test(k));
+    const khoa = cums.join('|');
+    if (s.dataset.khoa === khoa) { s.value = DN.st.nhom; return; }
+    s.dataset.khoa = khoa;
+    s.replaceChildren();
+    const them = (cha, v, t) => { const o = el('option', null, t); o.value = v; cha.append(o); };
+    them(s, '', cums.length ? 'Tất cả, so trong từng cụm cùng điều kiện' : 'Tất cả các nhóm');
+    if (cums.length) { const g1 = el('optgroup'); g1.label = 'Cụm cùng điều kiện'; cums.forEach((k) => them(g1, k, k)); s.append(g1); }
+    const g2 = el('optgroup');
+    g2.label = 'Nhóm của Bộ tiêu chí';
+    Object.keys(DN.TEN_NHOM).forEach((k) => them(g2, k, DN.TEN_NHOM[k]));
+    s.append(g2);
+    s.value = DN.st.nhom;
+    if (s.value !== DN.st.nhom) { DN.st.nhom = ''; s.value = ''; }
   });
 
   /* Tiếp nhận báo cáo */
@@ -307,7 +340,7 @@
   document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => DN.moTab(b.dataset.tab)));
   document.querySelectorAll('#loc-nhom').forEach((s) => {
     s.value = DN.st.nhom;
-    s.addEventListener('change', () => { DN.st.nhom = s.value; DN.ve('xh_bang'); });
+    s.addEventListener('change', () => { DN.st.nhom = s.value; DN.ve('xh_bang', 'xh_bieu'); });
   });
   document.querySelectorAll('#tn-thang').forEach((s) => {
     s.value = String(DN.st.tnThang);
@@ -334,18 +367,7 @@
     try { await navigator.clipboard.writeText(text); bao(true); } catch (err) { bao(false); }
   }));
 
-  /* Mở đúng phần theo đường dẫn; in đủ các phần */
+  /* Mở đúng phần theo đường dẫn. Bản in lấy đúng phần đang mở (quy tắc in ở cuối chuyen-dong.css) */
   const h = (location.hash || '').replace('#', '');
   if (h) DN.moTab(h);
-  let truocIn = null;
-  window.addEventListener('beforeprint', () => {
-    if (truocIn) return;
-    truocIn = [...document.querySelectorAll('.dn-sec')].map((s) => [s, s.hidden]);
-    truocIn.forEach(([s]) => { s.hidden = false; });
-  });
-  window.addEventListener('afterprint', () => {
-    if (!truocIn) return;
-    truocIn.forEach(([s, an]) => { s.hidden = an; });
-    truocIn = null;
-  });
 }

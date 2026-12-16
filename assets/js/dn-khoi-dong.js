@@ -180,7 +180,8 @@
     nutMoi.classList.remove('dang-quay');
     if (e.ma === 401) { thoatPhien('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.'); return; }
     if (e.ma === 403 || e.ma === 404) {
-      thoatPhien(`Tài khoản ${email || 'vừa đăng nhập'} chưa được chia sẻ CSDL hoặc thư mục báo cáo (${e.message}). Liên hệ người quản trị để được chia sẻ đích danh.`);
+      thoatPhien(`Tài khoản ${email || 'vừa đăng nhập'} chưa được chia sẻ cơ sở dữ liệu hoặc thư mục báo cáo. Liên hệ người quản trị để được chia sẻ đích danh.`);
+      console.warn(e.message);
       return;
     }
     cap.textContent = '';

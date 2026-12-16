@@ -162,3 +162,37 @@ html.vt-mau::view-transition-old(dao-bieu) { display: none; }
   .cl-lo-in { transform: none !important; }
   .dn-title { visibility: visible !important; }
 }
+
+/* ---------- Bản in: phần đang mở, khổ A4, nền trắng. Mục có bảng rộng in ngang ---------- */
+@page { size: A4; margin: 13mm 12mm; }
+@page ngang { size: A4 landscape; margin: 11mm 12mm; }
+@media print {
+  .dn-sl:not([open]) { display: none; }
+  .dn-sec::before { content: "Cơ sở dữ liệu Ban Tổ chức Thành ủy Đồng Nai"; display: block; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #c5cdd8; font-size: 12px; font-weight: 600; color: #465263; }
+  #xep-hang, #tiep-nhan { page: ngang; }
+  .dn-ctrls, .tt-nhom, [data-xuat], .dn-lg-ct, .dn-dau-muc .dn-mo, .dn-chon, .xn-chon, .app-foot { display: none !important; }
+  .dn-khung, .dn-dai-in { max-width: none; padding-left: 0; padding-right: 0; }
+  .dn-dai-in { padding-top: 0; padding-bottom: 10px; }
+  .dn-khung { padding-top: 10px; gap: 12px; }
+  .dn-dai.son + .dn-khung-duoi { margin-top: 0; }
+  .dn-card, .dn-tile, .th4-o, .tt-dong, .cd-r, .nc-r, .dn-table tr, #tot-te { break-inside: avoid; }
+  .dn-h2, .dn-h3, .nc-g, .tt-cot-dau, .dn-table .dn-grp { break-after: avoid; }
+  #so-cum, .dn-card:has(#bieu-xep-hang), #xh-noi-dung, .dn-card:has(.nc), .dn-card-bang, .dn-sl { break-inside: auto; }
+  .dn-card, .dn-sl { border: 0; padding: 0; background: none; }
+  .san { display: block; padding: 0; }
+  .san-bando { height: 500px; border: 0; border-radius: 0; background: none; }
+  .san-dau, .san-chu, .san-tim, .san-khoi { break-inside: avoid; }
+  .dn-tq { break-before: page; }
+  .tt-luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .tt-ten-c { white-space: normal; overflow: visible; }
+  .tt-ma { display: none; }
+  .xn-cuon { max-height: none; overflow: visible; border: 0; }
+  .xn-ds { display: block; columns: 2; column-gap: 28px; }
+  .xn-cuon:has(> .xn-ds) > :not(.xn-ds) { display: none; }
+  .xn-dong { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) 50px 82px; gap: 0 8px; padding: 3px 0; font-size: 11px; break-inside: avoid; }
+  .dn-scroll { overflow: visible !important; }
+  .dn-table thead th { position: static !important; }
+  .dn-xh, .dn-tnb, .dn-ndt { min-width: 0; width: 100%; font-size: 11px; }
+  .dn-xh td, .dn-xh th, .dn-tnb td, .dn-tnb th, .dn-ndt td, .dn-ndt th { padding: 4px 6px; }
+  * { animation: none !important; transition: none !important; }
+}

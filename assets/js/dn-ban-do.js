@@ -548,7 +548,7 @@
     }
     const chu = el('p', 'dn-bar-chu');
     phan.forEach(([k, n, l], i) => {
-      if (i) chu.append(' · ');
+      if (i) chu.append(', ');
       chu.append(el('span', `dn-dot dn-dot-${k}`), `${l} `, el('b', null, DN.f0(n || 0)));
     });
     return [box, chu];
@@ -572,7 +572,7 @@
         const btn = el('button', 'dn-link', `${x.ma} – ${DN.tenDv(x.ten)}`);
         btn.type = 'button';
         btn.addEventListener('click', () => DN.chon(x.ma, true));
-        const n = el('span', 'dn-mo', `${DN.f0(x.so_canh_bao || 0)} cảnh báo · ${x.xu_huong}`);
+        const n = el('span', 'dn-mo', `${DN.f0(x.so_canh_bao || 0)} cảnh báo, ${x.xu_huong}`);
         li.append(btn, n);
         ul.append(li);
       }
@@ -580,16 +580,16 @@
       return;
     }
     const h = el('h3', 'dn-card-h');
-    h.append(el('span', null, DN.tenDv(r.ten)), el('span', 'dn-tag', `${r.ma} · ${r.nhom || ''}`));
+    h.append(el('span', null, DN.tenDv(r.ten)), el('span', 'dn-tag', `${r.ma}${r.nhom ? `, ${r.nhom}` : ''}`));
     e.append(h);
     const bd = dash.data('ban_do');
     const f = bd.status === 'ok' && Array.isArray(bd.data) ? bd.data.find((x) => x && x.ma === r.ma) : null;
-    if (f && f.truoc_sap_xep) e.append(el('p', 'dn-mo', `Hình thành từ: ${f.truoc_sap_xep}`));
+    if (f && f.truoc_sap_xep) e.append(el('p', 'dn-mo', DN.goc(f.truoc_sap_xep)));
     const dl = el('dl', 'dn-dl');
-    theDong(dl, 'Điểm tạm tính', DN.so(r.diem), DN.coSo(r.xep_hang) ? `hạng ${DN.f0(r.xep_hang)} trong ${r.nhom}` : 'chưa xếp hạng', {f: 'diem', ma: r.ma});
+    theDong(dl, 'Điểm tạm tính', DN.so(r.diem), DN.coSo(r.hang_ss) ? `hạng ${DN.f0(r.hang_ss)}/${DN.f0(r.n_ss_diem)} trong ${r.cum ? 'cụm' : r.nhom}` : 'chưa xếp hạng', {f: 'diem', ma: r.ma});
     theDong(dl, 'Xu hướng xếp loại', r.xu_huong, '(tạm tính)', {f: 'xu_huong', ma: r.ma});
     theDong(dl, 'Đạt “Đạt” trở lên', DN.coSo(r.ty_le_dat) ? `${DN.so(r.ty_le_dat)}%` : '—', `trên ${DN.f0(r.so_co_muc)} nội dung đã có mức`, {f: 'ty_le_dat', ma: r.ma});
-    theDong(dl, 'Có số liệu', DN.f0(r.so_co_dl || 0), `/${DN.so(r.so_nd, DN.f0)} nội dung · kỳ gần nhất ${DN.ky(r.ky_moi_nhat)}`, {f: 'so_co_dl', ma: r.ma});
+    theDong(dl, 'Có số liệu', DN.f0(r.so_co_dl || 0), `/${DN.so(r.so_nd, DN.f0)} nội dung, kỳ gần nhất ${DN.ky(r.ky_moi_nhat)}`, {f: 'so_co_dl', ma: r.ma});
     theDong(dl, 'Cảnh báo', DN.f0(r.so_canh_bao || 0), `trong đó chậm tiến độ ${DN.f0(r.so_cham || 0)}`, {f: 'so_canh_bao', ma: r.ma});
     e.append(dl, ...thanhMuc(r));
     const xl = el('p', 'dn-mo');
